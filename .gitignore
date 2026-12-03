@@ -6,3 +6,4 @@ dev-dist
 .verify-state.json
 .tdd-state.json
 *.tsbuildinfo
+lh.json

@@ -10,10 +10,11 @@ UI auf Deutsch, Code auf Englisch. **Alle Daten bleiben lokal auf dem Gerät.** 
 | Schritte | manuell (+/−, Direkteingabe, Schnellwerte), experimenteller Sensor-Zähler (Generic Sensor API oder DeviceMotion), Anzeige in Schritten, km oder beidem, Schrittlänge einstellbar (Auto-Vorschlag: Männer ×0,415, Frauen ×0,413, divers ×0,414), Woche/Monat als Chart |
 | Kalorien | Mifflin-St Jeor, Aktivitätsfaktoren 1,2 bis 1,9, Ziel −15 % / halten / +10 % (anpassbar), Schnellerfassung mit Favoriten und Zuletzt-Liste, optionale Makros, Rechnung **Ziel − Gegessen + Aktivität = übrig**, Ring wird bei Überschreitung rot |
 | Verbrannt | Grundumsatz (anteilig zur Uhrzeit) + Schritte (0,5 kcal/kg/km) + Training (MET × kg × h) |
-| Wasser | Tagesziel (35 ml × kg, überschreibbar), Glasgröße, animiertes Glas, Erinnerungen im Zeitfenster, Pause bei erreichtem Ziel |
+| Wasser | Tagesziel (35 ml × kg, überschreibbar), Schnellwahl 150/250/500 ml, Glasgröße, animiertes Glas, Erinnerungen im Zeitfenster, Pause bei erreichtem Ziel |
 | Supplements | CRUD mit Dosis, Einheit, mehreren Uhrzeiten, Wochentagen, Farbe/Icon, Toggle „genommen" mit Zeitstempel, verpasst-Markierung, Serie, 7/30-Tage-Quote, 14-Tage-Verlauf |
 | Schlaf | „Gute Nacht"/„Guten Morgen", nachträgliche Einträge, Mitternacht- und Zeitumstellungs-korrekt, Schlafschuld, 7-Tage-Chart, Qualität 1 bis 5, Notiz, Bedtime-Reminder |
-| Profil | Körperdaten, Einheiten (metrisch/imperial), Theme (Dunkel/Hell/Auto), Erfolge, JSON-Export und -Import, Demo-Modus, „Alles löschen" |
+| Start & Statistik | Begrüßung, Schritte-Hero, vier Kennzahl-Karten mit Mini-Chart und Veränderung zu gestern, Heute-noch-Routinen; eigene Seiten `/steps` (Eingabe, Schrittlänge, Sensor) und `/stats` (Woche/Monat: Schritte, Kalorien, Wasser, Schlaf) |
+| Profil | Körperdaten, Einheiten (metrisch/imperial), Theme (Hell/Dunkel/Auto, Standard Hell), manuelles Kalorienziel, Bewegung reduzieren, Erfolge, JSON-Export und -Import, Demo-Modus, „Alles löschen" |
 
 ## Start
 
@@ -77,6 +78,16 @@ Shortcuts (Android, langer Druck auf das Icon): **Wasser +1**, **Mahlzeit**, **G
 
 ## Qualität (gemessen)
 
-- Lighthouse (mobil, Produktionsbuild): Performance 98, Barrierefreiheit 100, Best Practices 100, SEO 100. (Lighthouse 13 hat keine eigene PWA-Kategorie mehr; Manifest, Service Worker und Offline-Reload sind per Browser-Test geprüft.)
-- 61 Unit-Tests, TypeScript strict, ESLint ohne Befunde.
+- Lighthouse (mobil, Produktionsbuild): Performance 99, Barrierefreiheit 100, Best Practices 100, SEO 100. (Lighthouse 13 hat keine eigene PWA-Kategorie mehr; Manifest, Service Worker und Offline-Reload sind per Browser-Test geprüft.)
+- 65 Unit-Tests, TypeScript strict, ESLint ohne Befunde.
 - Design-Referenz: `design/reference.png`.
+
+## Test auf dem iPhone (manuell)
+
+Gemessen wurde per Emulation (402 × 874, Safe-Area oben 59 px, unten 34 px): kein horizontaler Überlauf auf allen 14 Routen, Inhalt endet über der Tab-Leiste, Offline-Reload, Export, Interaktionen. Echte Geräte-Eigenheiten brauchen deinen Blick:
+
+1. Safari öffnen, **Teilen → Zum Home-Bildschirm**, als App starten (kein Balken oben/unten, Notch frei).
+2. Wasser → Einstellungen: Von/Bis-Felder liegen in der Karte.
+3. Jede Seite bis unten scrollen: letzte Karte bleibt über der Leiste sichtbar.
+4. Flugmodus an, App neu starten: Daten und Seiten laden.
+5. Einstellungen → Bewegung reduzieren (oder iOS-Einstellung): Hintergründe und Zähler stehen still.

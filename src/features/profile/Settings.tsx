@@ -75,6 +75,8 @@ export default function Settings() {
         <dl className="m-0 grid grid-cols-3 gap-2 text-center">
           {[['Grundumsatz', der.bmr], ['Tagesbedarf', der.tdee], ['Kalorienziel', der.goalKcal]].map(([k, v]) => <div key={k as string} className="rounded-2xl p-2" style={{ background: 'var(--field)' }}><dd className="m-0 text-lg font-black">{int(v as number)}</dd><dt className="muted text-xs">{k}</dt></div>)}
         </dl>
+        <NumberField label={settings.kcalGoalManual == null ? 'Kalorienziel (automatisch berechnet)' : 'Kalorienziel (manuell)'} value={Math.round(der.goalKcal)} step={50} min={1000} max={6000} suffix="kcal" onChange={(n) => setSettings({ kcalGoalManual: n })} hint="Überschreibt die Berechnung aus Grundumsatz und Aktivität." />
+        {settings.kcalGoalManual != null && <Btn onClick={() => setSettings({ kcalGoalManual: null })}>Automatische Berechnung nutzen ({int(der.autoGoalKcal)} kcal)</Btn>}
         <div className="flex items-start justify-between gap-3"><div><div className="font-bold">Aktivität zum Budget addieren</div><div className="muted text-xs">Ziel − Gegessen + Aktivität. Bei höherem Aktivitätslevel zählt ein Teil doppelt, dann besser ausschalten.</div></div><Toggle checked={settings.addActiveToBudget} onChange={(v) => setSettings({ addActiveToBudget: v })} label="Aktivität zum Budget addieren" /></div>
       </Card>
 
@@ -87,6 +89,7 @@ export default function Settings() {
         <NumberField label="Wasserziel" value={der.waterGoal} step={100} min={500} max={8000} suffix="ml" onChange={(waterGoalMl) => setSettings({ waterGoalMl })} />
         <NumberField label="Glasgröße" value={settings.glassMl} step={50} min={100} max={1000} suffix="ml" onChange={(glassMl) => setSettings({ glassMl })} />
         <NumberField label="Schlafziel" value={settings.sleepGoalMin / 60} decimals={1} step={0.5} min={4} max={12} suffix="h" onChange={(h) => setSettings({ sleepGoalMin: Math.round(h * 60) })} />
+        <div className="flex items-center justify-between"><span className="font-bold">Bewegung reduzieren</span><Toggle checked={settings.reduceMotion} onChange={(reduceMotion) => setSettings({ reduceMotion })} label="Bewegung reduzieren" /></div>
         <div className="flex items-center justify-between"><span className="font-bold">Haptisches Feedback</span><Toggle checked={settings.haptics} onChange={(haptics) => setSettings({ haptics })} label="Haptisches Feedback" /></div>
       </Card>
 

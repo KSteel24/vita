@@ -102,3 +102,33 @@ describe('sleep debt and units', () => {
     expect(kmToMi(10)).toBeCloseTo(6.21371, 4)
   })
 })
+
+import { pctDelta } from './index'
+import { litersText, sleepText } from '../format'
+
+describe('pctDelta', () => {
+  it('is the rounded percent change vs the previous value', () => {
+    expect(pctDelta(112, 100)).toBe(12)
+    expect(pctDelta(80, 100)).toBe(-20)
+    expect(pctDelta(100, 100)).toBe(0)
+  })
+  it('is null when there is no baseline', () => {
+    expect(pctDelta(50, 0)).toBeNull()
+    expect(pctDelta(0, 0)).toBeNull()
+    expect(pctDelta(Number.NaN, 10)).toBeNull()
+  })
+})
+
+describe('display text', () => {
+  it('formats liters with a decimal comma', () => {
+    expect(litersText(1800)).toBe('1,8 L')
+    expect(litersText(700)).toBe('0,7 L')
+    expect(litersText(0)).toBe('0 L')
+  })
+  it('formats sleep as "7h 48min"', () => {
+    expect(sleepText(468)).toBe('7h 48min')
+    expect(sleepText(480)).toBe('8h 00min')
+    expect(sleepText(45)).toBe('45min')
+    expect(sleepText(0)).toBe('–')
+  })
+})

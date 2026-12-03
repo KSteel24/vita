@@ -25,3 +25,15 @@ export function durText(min: number): string {
 }
 
 export const timeText = (ts: number) => new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+
+export function litersText(ml: number): string {
+  if (ml <= 0) return '0 L'
+  return `${nf1.format(ml / 1000)} L`
+}
+
+export function sleepText(min: number): string {
+  const m = Math.max(0, Math.round(min))
+  if (m === 0) return '–'
+  const h = Math.floor(m / 60)
+  return h > 0 ? `${h}h ${String(m % 60).padStart(2, '0')}min` : `${m}min`
+}

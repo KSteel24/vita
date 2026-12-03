@@ -59,7 +59,11 @@ export default function Water() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Eigene Menge</h2>
+        <h2 className="m-0 text-lg font-extrabold">Schnell hinzufügen</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} onClick={() => void add(n)}>+{n} ml</Btn>)}
+        </div>
+        <h2 className="m-0 mt-1 text-lg font-extrabold">Eigene Menge</h2>
         <NumberField label="Menge" value={custom} step={50} min={10} max={2000} suffix="ml" onChange={setCustom} />
         <Btn onClick={() => void add(custom)}>{custom} ml eintragen</Btn>
       </Card>

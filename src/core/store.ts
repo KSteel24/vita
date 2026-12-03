@@ -19,14 +19,16 @@ export interface Settings {
   addActiveToBudget: boolean
   sleepGoalMin: number
   haptics: boolean
+  reduceMotion: boolean
+  kcalGoalManual: number | null
   demo: boolean
   reminders: Reminders
 }
 
 export const defaultProfile: Profile = { sex: 'diverse', age: 30, heightCm: 175, weightKg: 70, activity: 1, goal: 'maintain', goalPct: null }
 export const defaultSettings: Settings = {
-  units: 'metric', theme: 'dark', stepGoal: 10000, stepLengthCm: null, stepView: 'both',
-  waterGoalMl: null, glassMl: 250, addActiveToBudget: true, sleepGoalMin: 480, haptics: true, demo: false,
+  units: 'metric', theme: 'light', stepGoal: 10000, stepLengthCm: null, stepView: 'both',
+  waterGoalMl: null, glassMl: 250, addActiveToBudget: true, sleepGoalMin: 480, haptics: true, reduceMotion: false, kcalGoalManual: null, demo: false,
   reminders: {
     water: { enabled: false, intervalMin: 90, from: '08:00', to: '22:00' },
     supplements: { enabled: false },
@@ -73,8 +75,13 @@ export const useApp = create<State>()(
     }),
     {
       name: 'vita.settings',
-      version: 1,
-      migrate: (persisted) => persisted as State,
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = persisted as State
+        // v1 shipped with a dark default; the atmospheric light design is the new default.
+        if (version < 2 && p?.settings?.theme === 'dark') p.settings = { ...p.settings, theme: 'light' }
+        return p
+      },
       partialize: (s) => ({ sleepStart: s.sleepStart, onboarded: s.onboarded, profile: s.profile, settings: s.settings, lastReminderCheck: s.lastReminderCheck }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>

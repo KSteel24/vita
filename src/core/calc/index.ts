@@ -78,3 +78,9 @@ export const lbToKg = (lb: number) => lb / 2.2046226218
 export const cmToIn = (cm: number) => cm / 2.54
 export const inToCm = (i: number) => i * 2.54
 export const kmToMi = (km: number) => km * 0.6213711922
+
+/** Rounded percent change vs. a baseline; null without a usable baseline. */
+export function pctDelta(now: number, prev: number): number | null {
+  if (!Number.isFinite(now) || !Number.isFinite(prev) || prev <= 0) return null
+  return Math.round(((now - prev) / prev) * 100)
+}

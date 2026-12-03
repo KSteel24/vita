@@ -11,11 +11,12 @@ export function useDerived() {
     const stepLen = settings.stepLengthCm ?? autoStepLen
     const bmrKcal = bmr({ sex: profile.sex, kg: profile.weightKg, cm: profile.heightCm, age: profile.age })
     const tdeeKcal = tdee(bmrKcal, profile.activity)
-    const goal = goalKcal(tdeeKcal, profile.goal, profile.goalPct ?? undefined)
+    const autoGoal = goalKcal(tdeeKcal, profile.goal, profile.goalPct ?? undefined)
+    const goal = settings.kcalGoalManual ?? autoGoal
     const autoWater = waterGoalMl(profile.weightKg)
     return {
-      autoStepLen, stepLen, bmr: bmrKcal, tdee: tdeeKcal, goalKcal: goal,
+      autoStepLen, stepLen, bmr: bmrKcal, tdee: tdeeKcal, goalKcal: goal, autoGoalKcal: autoGoal,
       autoWater, waterGoal: settings.waterGoalMl ?? autoWater,
     }
-  }, [profile, settings.stepLengthCm, settings.waterGoalMl])
+  }, [profile, settings.stepLengthCm, settings.waterGoalMl, settings.kcalGoalManual])
 }

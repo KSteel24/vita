@@ -1,4 +1,4 @@
-import { AnimatePresence, m } from 'framer-motion'
+import { AnimatePresence, MotionConfig, m } from 'framer-motion'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop } from './components/ui/Backdrop'
@@ -15,6 +15,8 @@ import { Banners } from './features/profile/Banners'
 import Home from './features/steps/Home'
 import Onboarding from './features/onboarding/Onboarding'
 
+const Steps = lazy(() => import('./features/steps/Steps'))
+const Stats = lazy(() => import('./features/stats/Stats'))
 const Burn = lazy(() => import('./features/calories/Burn'))
 const Food = lazy(() => import('./features/calories/Food'))
 const Water = lazy(() => import('./features/water/Water'))
@@ -49,23 +51,42 @@ export function App() {
   const onboarded = useApp((s) => s.onboarded)
   const scene = onboarded ? sceneFor(loc.pathname) : SCENES.welcome
   const mode = useMode(!!scene.forceDark)
+  const reduce = useApp((s) => s.settings.reduceMotion)
   const banners = useReminders()
   const mainRef = useRef<HTMLElement>(null)
   useEffect(() => { mainRef.current?.scrollTo({ top: 0 }) }, [loc.pathname])
+  const shellRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    let raf = 0
+    const on = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => shellRef.current?.style.setProperty('--par', String(Math.min(el.scrollTop, 400))))
+    }
+    el.addEventListener('scroll', on, { passive: true })
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [])
   useTodayTicker()
   useShortcuts(onboarded)
 
   useEffect(() => {
-    document.documentElement.style.background = scene.sky[0]
+    document.documentElement.style.background = `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[scene.sky.length - 1]}) fixed`
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', scene.sky[0])
   }, [scene])
 
   return (
-    <div className="fixed inset-0 grid place-items-center sm:p-4" style={{ background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }}>
-      <div className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode}
+    <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
+    <div className="fixed inset-x-0 top-0 grid place-items-center sm:p-4" style={{ height: '100dvh', background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
+      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode}
         style={{ '--accent': scene.accent, '--accent-2': scene.accent2, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
         <Backdrop scene={scene} mode={mode} />
-        <main ref={mainRef} className="scroll absolute inset-0" style={{ padding: 'calc(var(--sat) + 14px) 16px calc(100px + var(--sab))' }}>
+        <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
+          bottom: onboarded ? 'calc(86px + var(--sab))' : 0,
+          padding: onboarded ? 'calc(var(--sat) + 14px) 16px 28px' : 'calc(var(--sat) + 14px) 16px calc(24px + var(--sab))',
+          WebkitMaskImage: onboarded ? 'linear-gradient(#000 calc(100% - 22px), transparent)' : undefined,
+          maskImage: onboarded ? 'linear-gradient(#000 calc(100% - 22px), transparent)' : undefined,
+        }}>
           {onboarded && <Banners banners={banners} />}
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={loc.pathname} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
@@ -75,6 +96,8 @@ export function App() {
                     <>
                       <Route path="/welcome" element={<Navigate to="/" replace />} />
                       <Route path="/" element={<Home />} />
+                      <Route path="/steps" element={<Steps />} />
+                      <Route path="/stats" element={<Stats />} />
                       <Route path="/burn" element={<Burn />} />
                       <Route path="/food" element={<Food />} />
                       <Route path="/water" element={<Water />} />
@@ -104,5 +127,6 @@ export function App() {
         <Toaster />
       </div>
     </div>
+    </MotionConfig>
   )
 }
