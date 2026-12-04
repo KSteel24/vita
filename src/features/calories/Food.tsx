@@ -104,6 +104,7 @@ function MealSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [macros, setMacros] = useState(false)
   const [p, setP] = useState(0); const [c, setC] = useState(0); const [f, setF] = useState(0)
   const [fav, setFav] = useState(false)
+  const [more, setMore] = useState(false)
   useEffect(() => { if (open) setType(guessType()) }, [open])
 
   const add = async (m: { name: string; kcal: number; protein?: number; carbs?: number; fat?: number; type: MealType }) => {
@@ -111,12 +112,12 @@ function MealSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     toast(`${m.name}: ${int(m.kcal)} kcal eingetragen`)
   }
   const save = async () => {
-    const n = name.trim()
-    if (!n || kcal <= 0) return
+    const n = name.trim() || TYPE_NAME[type]
+    if (kcal <= 0) return
     const m = { name: n, kcal, type, ...(macros ? { protein: p, carbs: c, fat: f } : {}) }
     await add(m)
     if (fav) await db.favorites.add(m)
-    setName(''); setMacros(false); setFav(false); onClose()
+    setName(''); setMacros(false); setFav(false); setMore(false); onClose()
   }
   const chip = (m: { name: string; kcal: number; protein?: number; carbs?: number; fat?: number; type: MealType }, key: string | number, star?: boolean) => (
     <button key={key} className="btn min-h-[44px] px-3 text-sm" onClick={() => { void add({ ...m, type }); onClose() }}>{star && <Star size={14} aria-hidden="true" />}{m.name} · {int(m.kcal)}</button>
@@ -125,13 +126,16 @@ function MealSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Sheet open={open} onClose={onClose} title="Mahlzeit eintragen">
       {!!favs?.length && <div><div className="label mb-1">Favoriten</div><div className="flex flex-wrap gap-2">{favs.map((m) => chip(m, 'f' + m.id, true))}</div></div>}
       {!!recent?.length && <div><div className="label mb-1">Zuletzt</div><div className="flex flex-wrap gap-2">{recent.map((m) => chip(m, 'r' + m.id))}</div></div>}
-      <Segmented<MealType> label="Mahlzeit" value={type} onChange={setType} options={TYPES} />
-      <TextField label="Name" value={name} onChange={setName} placeholder="z. B. Müsli mit Joghurt" />
       <NumberField label="Kalorien" value={kcal} step={10} max={5000} suffix="kcal" onChange={setKcal} />
+      <TextField label="Name (optional)" value={name} onChange={setName} placeholder={TYPE_NAME[type]} />
+      <Segmented<MealType> label="Mahlzeit" value={type} onChange={setType} options={TYPES} />
+      <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="btn min-h-[44px] border-0 bg-transparent text-sm" style={{ color: 'var(--fg2)' }}>{more ? 'Weniger' : 'Mehr Optionen'}</button>
+      {more && <>
       <div className="flex items-center justify-between"><span className="font-bold">Makros angeben</span><Toggle checked={macros} onChange={setMacros} label="Makros angeben" /></div>
       {macros && <div className="grid grid-cols-3 gap-2"><NumberField compact label="Eiweiß" value={p} max={500} suffix="g" onChange={setP} /><NumberField compact label="Kohlenh." value={c} max={800} suffix="g" onChange={setC} /><NumberField compact label="Fett" value={f} max={500} suffix="g" onChange={setF} /></div>}
       <div className="flex items-center justify-between"><span className="font-bold">Als Favorit speichern</span><Toggle checked={fav} onChange={setFav} label="Als Favorit speichern" /></div>
-      <Btn variant="primary" disabled={!name.trim() || kcal <= 0} onClick={() => void save()}>Speichern</Btn>
+      </>}
+      <Btn variant="primary" disabled={kcal <= 0} onClick={() => void save()}>Speichern</Btn>
     </Sheet>
   )
 }

@@ -1,14 +1,13 @@
-import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Undo2 } from 'lucide-react'
 import { NumberField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Dial, Dock, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
 import { haptic } from '../../core/haptics'
-import { int, litersText, timeText } from '../../core/format'
+import { int, timeText } from '../../core/format'
 import { useApp } from '../../core/store'
 import { useDaySummary, useRange } from '../../core/summary'
 import { useToday } from '../../core/today'
@@ -22,7 +21,6 @@ export default function Water() {
   const der = useDerived()
   const s = useDaySummary()
   const week = useRange(7)
-  const [amount, setAmount] = useState(settings.glassMl)
   const goal = der.waterGoal
   const glasses = glassCount(goal, settings.glassMl)
   const filled = Math.floor(s.waterMl / settings.glassMl)
@@ -44,15 +42,9 @@ export default function Water() {
         caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
       </AuraCard>
 
-      <Dock cancelLabel="Letztes Glas rückgängig" onCancel={() => void undo()} cancelDisabled={!s.water.length} confirmLabel={`${amount} Milliliter trinken`} onConfirm={() => void add(amount)}>
-        <Dial value={amount} min={50} max={1000} step={50} onChange={setAmount} label="Menge wählen" unit="ml" />
-      </Dock>
-
-      <div className="flex flex-col gap-2">
-        <p className="m-0 text-center text-[13px]" style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }}>Ziel {litersText(goal)}. Schnell eintragen:</p>
-        <div className="grid grid-cols-3 gap-2">
-          {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }} onClick={() => void add(n)}>+{n} ml</Btn>)}
-        </div>
+      <div className="flex items-center gap-2">
+        <button type="button" aria-label="Letztes Glas rückgängig" disabled={!s.water.length} onClick={() => void undo()} className="press grid h-12 w-12 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: '.75px solid rgba(255,255,255,.6)', color: '#fff' }}><Undo2 size={18} /></button>
+        {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} className="flex-1" style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }} onClick={() => void add(n)}>+{n} ml</Btn>)}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
