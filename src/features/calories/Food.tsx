@@ -43,8 +43,8 @@ export default function Food() {
       {s.meals.length > 0 && (
         <ul className="m-0 flex list-none flex-col p-0" aria-label="Heute gegessen">
           {[...s.meals].sort((a, b) => b.ts - a.ts).map((m) => (
-            <li key={m.id} className="flex items-center gap-3 py-1" style={{ borderBottom: '.75px solid rgba(255,255,255,.2)' }}>
-              <span className="min-w-0 flex-1 truncate text-[15px]">{m.name}</span>
+            <li key={m.id} className="flex flex-col items-center gap-0.5 py-2" style={{ borderBottom: '.75px solid rgba(255,255,255,.2)' }}>
+              <span className="max-w-full truncate text-[15px]">{m.name}</span>
               <span className="tabnum text-[15px]">{int(m.kcal)}</span>
               <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.72)' }}>{timeText(m.ts)}</span>
               <Btn icon aria-label={`${m.name} löschen`} onClick={() => void db.meals.delete(m.id!)}><Trash2 size={16} /></Btn>
@@ -123,9 +123,9 @@ function MealSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       <Segmented<MealType> label="Mahlzeit" value={type} onChange={setType} options={TYPES} />
       <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="btn min-h-[44px] border-0 bg-transparent text-sm" style={{ color: 'var(--fg2)' }}>{more ? 'Weniger' : 'Mehr Optionen'}</button>
       {more && <>
-      <div className="flex items-center justify-between"><span className="font-bold">Makros angeben</span><Toggle checked={macros} onChange={setMacros} label="Makros angeben" /></div>
+      <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Makros angeben</span><Toggle checked={macros} onChange={setMacros} label="Makros angeben" /></div>
       {macros && <div className="grid grid-cols-3 gap-2"><NumberField compact label="Eiweiß" value={p} max={500} suffix="g" onChange={setP} /><NumberField compact label="Kohlenh." value={c} max={800} suffix="g" onChange={setC} /><NumberField compact label="Fett" value={f} max={500} suffix="g" onChange={setF} /></div>}
-      <div className="flex items-center justify-between"><span className="font-bold">Als Favorit speichern</span><Toggle checked={fav} onChange={setFav} label="Als Favorit speichern" /></div>
+      <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Als Favorit speichern</span><Toggle checked={fav} onChange={setFav} label="Als Favorit speichern" /></div>
       </>}
       <Btn variant="primary" disabled={kcal <= 0} onClick={() => void save()}>Speichern</Btn>
     </Sheet>

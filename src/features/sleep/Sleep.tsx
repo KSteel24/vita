@@ -69,7 +69,7 @@ export default function Sleep() {
           <h2 className="m-0 text-lg font-extrabold">Einträge</h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {entries.map((e) => (
-              <li key={e.id} className="flex items-center gap-2 rounded-2xl py-1.5 pl-3 pr-1.5" style={{ background: 'var(--field)' }}>
+              <li key={e.id} className="flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2.5 text-center" style={{ background: 'var(--field)' }}>
                 <div className="flex-1"><div className="font-bold">{durText(e.minutes)} {e.quality ? <span aria-label={`${e.quality} von 5 Sternen`}>{'★'.repeat(e.quality)}</span> : null}</div>
                   <div className="muted text-xs">{e.day === today ? 'Heute' : e.day}, {timeText(e.bed)} bis {timeText(e.wake)}{e.note ? `, ${e.note}` : ''}</div></div>
                 <Btn icon aria-label={`Eintrag vom ${e.day} löschen`} onClick={() => void db.sleep.delete(e.id!)}><Trash2 size={18} /></Btn>

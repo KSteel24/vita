@@ -77,7 +77,7 @@ export default function Settings() {
         </dl>
         <NumberField label={settings.kcalGoalManual == null ? 'Kalorienziel (automatisch berechnet)' : 'Kalorienziel (manuell)'} value={Math.round(der.goalKcal)} step={50} min={1000} max={6000} suffix="kcal" onChange={(n) => setSettings({ kcalGoalManual: n })} hint="Überschreibt die Berechnung aus Grundumsatz und Aktivität." />
         {settings.kcalGoalManual != null && <Btn onClick={() => setSettings({ kcalGoalManual: null })}>Automatische Berechnung nutzen ({int(der.autoGoalKcal)} kcal)</Btn>}
-        <div className="flex items-start justify-between gap-3"><div><div className="font-bold">Aktivität zum Budget addieren</div><div className="muted text-xs">Ziel − Gegessen + Aktivität. Bei höherem Aktivitätslevel zählt ein Teil doppelt, dann besser ausschalten.</div></div><Toggle checked={settings.addActiveToBudget} onChange={(v) => setSettings({ addActiveToBudget: v })} label="Aktivität zum Budget addieren" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><div><div className="font-bold">Aktivität zum Budget addieren</div><div className="muted text-xs">Ziel − Gegessen + Aktivität. Bei höherem Aktivitätslevel zählt ein Teil doppelt, dann besser ausschalten.</div></div><Toggle checked={settings.addActiveToBudget} onChange={(v) => setSettings({ addActiveToBudget: v })} label="Aktivität zum Budget addieren" /></div>
       </Card>
 
       <Card className="flex flex-col gap-4">
@@ -88,18 +88,18 @@ export default function Settings() {
         <NumberField label="Wasserziel" value={der.waterGoal} step={100} min={500} max={8000} suffix="ml" onChange={(waterGoalMl) => setSettings({ waterGoalMl })} />
         <NumberField label="Glasgröße" value={settings.glassMl} step={50} min={100} max={1000} suffix="ml" onChange={(glassMl) => setSettings({ glassMl })} />
         <NumberField label="Schlafziel" value={settings.sleepGoalMin / 60} decimals={1} step={0.5} min={4} max={12} suffix="h" onChange={(h) => setSettings({ sleepGoalMin: Math.round(h * 60) })} />
-        <div className="flex items-center justify-between"><span className="font-bold">Bewegung reduzieren</span><Toggle checked={settings.reduceMotion} onChange={(reduceMotion) => setSettings({ reduceMotion })} label="Bewegung reduzieren" /></div>
-        <div className="flex items-center justify-between"><span className="font-bold">Haptisches Feedback</span><Toggle checked={settings.haptics} onChange={(haptics) => setSettings({ haptics })} label="Haptisches Feedback" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Bewegung reduzieren</span><Toggle checked={settings.reduceMotion} onChange={(reduceMotion) => setSettings({ reduceMotion })} label="Bewegung reduzieren" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Haptisches Feedback</span><Toggle checked={settings.haptics} onChange={(haptics) => setSettings({ haptics })} label="Haptisches Feedback" /></div>
       </Card>
 
       <Card className="flex flex-col gap-4">
         <h2 className="m-0 text-lg font-extrabold">Erinnerungen</h2>
-        <div className="flex items-center justify-between"><span className="font-bold">Wasser</span><Toggle checked={settings.reminders.water.enabled} onChange={(enabled) => setReminders('water', { enabled })} label="Wasser-Erinnerung" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Wasser</span><Toggle checked={settings.reminders.water.enabled} onChange={(enabled) => setReminders('water', { enabled })} label="Wasser-Erinnerung" /></div>
         {settings.reminders.water.enabled && <>
           <NumberField label="Intervall" value={settings.reminders.water.intervalMin} step={15} min={15} max={480} suffix="min" onChange={(intervalMin) => setReminders('water', { intervalMin })} />
           <div className="grid grid-cols-2 gap-3"><TimeField label="Von" value={settings.reminders.water.from} onChange={(from) => setReminders('water', { from })} /><TimeField label="Bis" value={settings.reminders.water.to} onChange={(to) => setReminders('water', { to })} /></div></>}
-        <div className="flex items-center justify-between"><span className="font-bold">Supplements</span><Toggle checked={settings.reminders.supplements.enabled} onChange={(enabled) => setReminders('supplements', { enabled })} label="Supplement-Erinnerung" /></div>
-        <div className="flex items-center justify-between"><span className="font-bold">Schlafenszeit</span><Toggle checked={settings.reminders.sleep.enabled} onChange={(enabled) => setReminders('sleep', { enabled })} label="Schlafenszeit-Erinnerung" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Supplements</span><Toggle checked={settings.reminders.supplements.enabled} onChange={(enabled) => setReminders('supplements', { enabled })} label="Supplement-Erinnerung" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Schlafenszeit</span><Toggle checked={settings.reminders.sleep.enabled} onChange={(enabled) => setReminders('sleep', { enabled })} label="Schlafenszeit-Erinnerung" /></div>
         {settings.reminders.sleep.enabled && <TimeField label="Schlafenszeit" value={settings.reminders.sleep.time} onChange={(time) => setReminders('sleep', { time })} />}
         <PermissionBlock />
       </Card>
@@ -109,7 +109,7 @@ export default function Settings() {
         <Btn onClick={() => void exportData()}><Download size={18} /> Als JSON exportieren</Btn>
         <Btn onClick={() => file.current?.click()}><Upload size={18} /> Sicherung importieren</Btn>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Sicherungsdatei wählen" onChange={(e) => void pick(e.target.files?.[0])} />
-        <div className="flex items-start justify-between gap-3"><div><div className="font-bold">Demo-Modus</div><div className="muted text-xs">Beispieldaten für 14 Tage. Ausschalten entfernt nur diese.</div></div><Toggle checked={settings.demo} onChange={(v) => !busy && void demo(v)} label="Demo-Modus" /></div>
+        <div className="flex flex-col items-center gap-2 text-center"><div><div className="font-bold">Demo-Modus</div><div className="muted text-xs">Beispieldaten für 14 Tage. Ausschalten entfernt nur diese.</div></div><Toggle checked={settings.demo} onChange={(v) => !busy && void demo(v)} label="Demo-Modus" /></div>
         <Btn variant="danger" onClick={() => setWipe(true)}><Trash2 size={18} /> Alles löschen</Btn>
       </Card>
 

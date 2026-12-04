@@ -34,7 +34,7 @@ export default function Burn() {
 
       <Card className="flex flex-col gap-2">
         {rows.map(([icon, label, v]) => (
-          <div key={label} className="flex items-center gap-3 rounded-2xl px-4 py-3" style={{ background: 'var(--field)' }}>
+          <div key={label} className="flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2.5 text-center" style={{ background: 'var(--field)' }}>
             <span aria-hidden="true">{icon}</span><span className="flex-1 font-semibold">{label}</span><strong className="tabnum">{int(v)} kcal</strong>
           </div>
         ))}
@@ -48,7 +48,7 @@ export default function Burn() {
         {s.workouts.length === 0 ? <Empty icon={<Dumbbell size={34} />} title="Noch kein Training" /> : (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {s.workouts.map((w) => (
-              <li key={w.id} className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: 'var(--field)' }}>
+              <li key={w.id} className="flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2.5 text-center" style={{ background: 'var(--field)' }}>
                 <div className="flex-1"><div className="font-bold">{w.name}</div><div className="muted text-xs">{timeText(w.ts)}, {durText(w.minutes)}, {int(w.kcal)} kcal</div></div>
                 <Btn icon aria-label={`${w.name} löschen`} onClick={() => void db.workouts.delete(w.id!)}><Trash2 size={18} /></Btn>
               </li>

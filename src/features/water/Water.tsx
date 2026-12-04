@@ -50,8 +50,8 @@ export default function Water() {
       {s.water.length > 0 && (
         <ul className="m-0 flex list-none flex-col p-0" aria-label="Heute getrunken">
           {[...s.water].reverse().map((e) => (
-            <li key={e.id} className="flex items-center gap-3 py-1" style={{ borderBottom: '.75px solid rgba(255,255,255,.2)' }}>
-              <span className="tabnum flex-1 text-[15px]">{e.ml} ml</span>
+            <li key={e.id} className="flex flex-col items-center gap-0.5 py-2" style={{ borderBottom: '.75px solid rgba(255,255,255,.2)' }}>
+              <span className="tabnum text-[15px]">{e.ml} ml</span>
               <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.72)' }}>{timeText(e.ts)}</span>
               <Btn icon aria-label={`${e.ml} ml um ${timeText(e.ts)} löschen`} onClick={() => void db.water.delete(e.id!)}><Trash2 size={16} /></Btn>
             </li>

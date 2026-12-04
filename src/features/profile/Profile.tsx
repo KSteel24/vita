@@ -1,4 +1,4 @@
-import { BarChart3, ChevronRight, Info, Pencil, Settings, Trophy, User } from 'lucide-react'
+import { BarChart3, Info, Pencil, Settings, Trophy, User } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Glass'
 import { heightText, weightText } from '../../core/format'
@@ -27,8 +27,8 @@ export default function Profile() {
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {rows.map(({ to, Icon, t, s }) => (
           <li key={to}>
-            <Link to={to} className="glass flex min-h-[64px] items-center gap-3 px-4 no-underline" style={{ borderRadius: 24, color: 'var(--fg)' }}>
-              <Icon size={24} aria-hidden="true" /><span className="flex-1"><span className="block font-extrabold">{t}</span><span className="muted block text-xs">{s}</span></span><ChevronRight size={20} aria-hidden="true" />
+            <Link to={to} className="glass flex min-h-[88px] flex-col items-center justify-center gap-1 px-4 py-3 text-center no-underline" style={{ borderRadius: 24, color: 'var(--fg)' }}>
+              <Icon size={24} aria-hidden="true" /><span><span className="block font-extrabold">{t}</span><span className="muted block text-xs">{s}</span></span>
             </Link>
           </li>
         ))}

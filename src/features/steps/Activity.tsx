@@ -80,10 +80,10 @@ export default function Activity() {
           <div className="flex flex-col gap-3">
             {byDay.map(({ d, items, min, kcal }) => (
               <section key={d} aria-label={d === day ? 'Heute' : d}>
-                <div className="mb-1 flex items-baseline justify-between px-1"><h3 className="m-0 text-sm font-extrabold">{d === day ? 'Heute' : new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })}</h3><span className="muted text-xs">{durText(min)}, {int(kcal)} kcal</span></div>
+                <div className="mb-1 flex flex-col items-center px-1"><h3 className="m-0 text-sm font-extrabold">{d === day ? 'Heute' : new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })}</h3><span className="muted text-xs">{durText(min)}, {int(kcal)} kcal</span></div>
                 <ul className="m-0 flex list-none flex-col gap-2 p-0">
                   {items.map((x) => (
-                    <li key={x.id} className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: 'var(--field)' }}>
+                    <li key={x.id} className="flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2.5 text-center" style={{ background: 'var(--field)' }}>
                       <div className="min-w-0 flex-1"><div className="truncate font-bold">{x.name}</div><div className="muted text-xs">{timeText(x.ts)}, {durText(x.minutes)}, {int(x.kcal)} kcal</div></div>
                       <Btn icon aria-label={`${x.name} löschen`} onClick={() => void db.workouts.delete(x.id!)}><Trash2 size={18} /></Btn>
                     </li>
@@ -106,7 +106,7 @@ export default function Activity() {
         </div>
         <TextField label="Eigener Name (optional)" value={custom} onChange={setCustom} placeholder={w.name} />
         <div>
-          <label htmlFor="dur" className="label mb-1 flex justify-between"><span>Dauer</span><strong className="tabnum">{durText(minutes)}</strong></label>
+          <label htmlFor="dur" className="label mb-1 flex flex-col items-center"><span>Dauer</span><strong className="tabnum">{durText(minutes)}</strong></label>
           <input id="dur" type="range" min={5} max={180} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="h-11 w-full" style={{ accentColor: 'var(--accent)' }} />
           <p className="muted m-0 text-sm">ca. {int(workoutKcal(w.met, kg, minutes))} kcal (MET {w.met})</p>
         </div>

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChevronRight, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Utensils } from 'lucide-react'
+import { Check, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Utensils } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
@@ -57,10 +57,9 @@ function Tile({ to, label, icon, value, sub, delta, neutral, style, wide }: { to
 
 function Routine({ to, icon, title, text, done }: { to: string; icon: ReactNode; title: string; text: string; done: boolean }) {
   return (
-    <Link to={to} className="flex items-center gap-3 rounded-2xl p-3 no-underline" style={{ background: 'var(--field)', color: 'inherit' }}>
+    <Link to={to} className="flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center no-underline" style={{ background: 'var(--field)', color: 'inherit' }}>
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: done ? 'color-mix(in srgb, var(--ok) 22%, transparent)' : 'var(--glass-strong)' }} aria-hidden="true">{done ? <Check size={20} color="var(--ok)" /> : icon}</span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block truncate text-sm" style={{ color: 'var(--fg2)' }}>{text}</span></span>
-      <ChevronRight size={18} aria-hidden="true" style={{ color: 'var(--fg3)' }} />
+      <span className="min-w-0"><span className="block font-semibold">{title}</span><span className="block text-sm" style={{ color: 'var(--fg2)' }}>{text}</span></span>
     </Link>
   )
 }

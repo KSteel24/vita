@@ -75,7 +75,7 @@ export default function Supplements() {
             const missed = !t && atTime(today, time).getTime() + 30 * 60000 < now
             const Icon = ICONS[s.icon] ?? Pill
             return (
-              <li key={`${s.id}-${time}`} className="flex items-center gap-3 rounded-2xl py-1.5 pl-3 pr-2" style={{ background: 'var(--field)', borderLeft: `5px solid ${s.color}` }}>
+              <li key={`${s.id}-${time}`} className="flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2.5 text-center" style={{ background: 'var(--field)', borderBottom: `3px solid ${s.color}` }}>
                 <span aria-hidden="true"><Icon size={22} color={s.color} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-bold">{s.name} <span className="muted font-normal">{s.dose} {s.unit}</span></div>
@@ -100,7 +100,7 @@ export default function Supplements() {
         <Card className="flex flex-col gap-2">
           <h2 className="m-0 text-lg font-extrabold">Meine Supplements</h2>
           {S.map((s) => (
-            <div key={s.id} className="flex items-center gap-2 rounded-2xl py-1.5 pl-3 pr-1.5" style={{ background: 'var(--field)', opacity: s.active ? 1 : 0.6 }}>
+            <div key={s.id} className="flex flex-col items-center gap-1.5 rounded-2xl px-3 py-2.5 text-center" style={{ background: 'var(--field)', opacity: s.active ? 1 : 0.6 }}>
               <div className="min-w-0 flex-1"><div className="truncate font-bold">{s.name}</div><div className="muted truncate text-xs">{s.dose} {s.unit}, {s.times.join(', ')}{s.active ? '' : ', pausiert'}</div></div>
               <Btn icon aria-label={`${s.name} bearbeiten`} onClick={() => setEdit(s)}><Pencil size={18} /></Btn>
             </div>
@@ -162,7 +162,7 @@ function SupSheet({ item, onClose }: { item: Supplement | 'new' | null; onClose:
         <div className="mt-2 flex flex-wrap gap-2">{Object.entries(ICONS).map(([k, I]) => <button key={k} type="button" aria-label={`Symbol ${k}`} aria-pressed={form.icon === k} className="grid h-11 w-11 place-items-center rounded-xl border" style={{ background: form.icon === k ? 'var(--field)' : 'transparent', borderColor: form.icon === k ? 'var(--fg)' : 'var(--glass-border)' }} onClick={() => set({ icon: k })}><I size={22} color={form.color} /></button>)}</div>
       </div>
       <TextField label="Notiz (optional)" value={form.note} onChange={(note) => set({ note })} maxLength={120} placeholder="z. B. zum Essen" />
-      <div className="flex items-center justify-between"><span className="font-bold">Aktiv</span><Toggle checked={form.active} onChange={(active) => set({ active })} label="Aktiv" /></div>
+      <div className="flex flex-col items-center gap-2 text-center"><span className="font-bold">Aktiv</span><Toggle checked={form.active} onChange={(active) => set({ active })} label="Aktiv" /></div>
       <Btn variant="primary" disabled={!valid} onClick={() => void save()}>Speichern</Btn>
       {item !== 'new' && item && <Btn variant="danger" onClick={() => void remove()}><Trash2 size={18} /> Löschen samt Verlauf</Btn>}
     </Sheet>
