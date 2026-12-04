@@ -189,7 +189,7 @@ export function ActionPill({ label, onClick, icon, disabled, aria }: { label: st
 }
 
 /* Width of a dot-matrix text in dot units, and the height that makes it fit inside the ring. */
-export function fitDots(text: string, maxH = 84, maxW = 220): number {
+export function fitDots(text: string, maxH = 64, maxW = 170): number {
   let units = -1
   for (const ch of text) units += (G[ch] ?? G[' '])[0].length + 1
   return Math.min(maxH, (maxW / Math.max(units, 5)) * 7)
