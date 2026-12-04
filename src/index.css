@@ -137,3 +137,9 @@ input[type="time"].field::-webkit-date-and-time-value, input[type="date"].field:
 .aura-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: rgba(21,19,15,.14); font-size: 13px; font-weight: 600; }
 .aura-card .btn { white-space: nowrap; padding-inline: 10px; }
 .aura-card .pill-action { background: #15130f; }
+.shell[data-bg="img"] .aura-svg { display: none; }
+.shell[data-bg="img"] .aura-stage { aspect-ratio: auto !important; height: 330px; }
+.shell[data-bg="img"] .pill-action { box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+.shell[data-bg="img"][data-page="dark"] :is(.eyebrow, p, h2, h1) { text-shadow: 0 0 12px rgba(0,0,0,.8), 0 1px 3px rgba(0,0,0,.55); }
+.shell[data-bg="img"] .aura-pill { background: rgba(11,11,13,.38); color: #f4f1ea; }
+.shell[data-bg="img"][data-page="pastel"] .aura-pill { background: rgba(21,19,15,.14); color: #15130f; }

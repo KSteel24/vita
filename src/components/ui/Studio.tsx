@@ -200,13 +200,13 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
   const morph = { d: [paths[0], paths[1], paths[2], paths[0]] }
   const scale = 0.8 + 0.2 * v
   return (
-    <section className="surface aura-card flex flex-col gap-3">
+    <section className="aura-card flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="m-0 text-[17px] font-medium">{title}</h2>
         {pill}
       </div>
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="relative w-full" style={{ aspectRatio: '320 / 250' }}>
-        <svg viewBox="0 0 320 260" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="aura-stage relative w-full" style={{ aspectRatio: '320 / 250' }}>
+        <svg viewBox="0 0 320 260" className="aura-svg absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <radialGradient id={id}>
               <stop offset="0" stopColor={danger ? '#3a0a08' : 'var(--core)'} /><stop offset=".42" stopColor={danger ? '#3a0a08' : 'var(--core)'} />

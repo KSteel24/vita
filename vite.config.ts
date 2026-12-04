@@ -48,7 +48,7 @@ export default defineConfig({
           { name: 'Gute Nacht', short_name: 'Schlaf', url: './?action=sleep', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
         ],
       },
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'] },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webp,webmanifest}'] },
       devOptions: { enabled: false },
     }),
   ],

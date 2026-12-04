@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop } from './components/ui/Backdrop'
 import { NavBar } from './components/ui/NavBar'
-import { SCENES, isPastel, sceneFor } from './components/ui/scenes'
+import { SCENES, sceneFor } from './components/ui/scenes'
 import { Toaster, toast } from './components/ui/Toast'
 import { db } from './core/db/db'
 import { dayKey } from './core/date'
@@ -78,7 +78,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
     <div className="fixed inset-x-0 top-0 grid place-items-center sm:p-4" style={{ height: '100dvh', background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
-      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page={onboarded && isPastel(scene.id) ? 'pastel' : 'dark'}
+      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page={onboarded && scene.light ? 'pastel' : 'dark'} data-bg={scene.bg ? 'img' : undefined}
         style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ink': scene.ink, '--ink2': scene.ink2, '--tint': scene.tint, '--card': scene.card, '--hot': scene.hot, '--core': scene.core, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
         <Backdrop scene={scene} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
