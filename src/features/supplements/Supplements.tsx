@@ -1,10 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Droplet, Heart, Leaf, Pencil, Pill, Plus, Sun, Trash2, X, Zap } from 'lucide-react'
-import { useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { iconPixels, pixelRain } from '../../core/pixelRain'
+import { registerTake } from '../../core/takeAction'
+import { haptic } from '../../core/haptics'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, MoreFold, PillBreak, ReminderPill, Tile } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, MoreFold, ReminderPill, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -46,13 +49,30 @@ export default function Supplements() {
     else { const t = takenOf(supId, time); if (t) await db.intakes.delete(t.id!) }
   }
 
+  const nextRef = useRef(next)
+  nextRef.current = next
+  const reduced = useApp((x) => x.settings.reduceMotion)
+  useEffect(() => {
+    registerTake(async (icon) => {
+      const n = nextRef.current
+      if (!n) { haptic(4); return false }
+      const take = () => { void toggle(n.s.id!, n.time, true) }
+      if (reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { take(); return true }
+      const px = await iconPixels(icon)
+      haptic([8, 30, 8, 30, 8, 30, 8])
+      if (px.length) pixelRain(px, take); else take()
+      return true
+    })
+    return () => registerTake(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, today])
+
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Supplements" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('supplements', { enabled: v })} label="Einnahme-Erinnerung" />} />
       <AuraCard
         value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}
-        text={`${taken}/${due}`}
-        above={doses.length > 0 ? <PillBreak name={next?.s.name ?? ''} ready={!!next} onBreak={() => { if (next) void toggle(next.s.id!, next.time, true) }} /> : undefined}>
+        caption={next?.s.name ?? ''} text={`${taken}/${due}`}>
         {ready && S.length === 0 && <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />}
       </AuraCard>
 

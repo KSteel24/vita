@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { haptic } from '../../core/haptics'
 import { modeSwipe, registerNav } from '../../core/modeSwipe'
+import { triggerTake } from '../../core/takeAction'
 
 const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Start', Icon: Home, end: true },
@@ -36,6 +37,7 @@ export function NavBar() {
   const label = idx >= 0 ? ITEMS[idx].label : sub?.name ?? 'Menü'
   const [pos, setPos] = useState(home)
   const [drag, setDrag] = useState(false)
+  const [gone, setGone] = useState(false)
   const g = useRef({ x: 0, p: 0, moved: false, last: home })
 
   useEffect(() => { registerNav((to) => nav(to)) }, [nav])
@@ -81,7 +83,15 @@ export function NavBar() {
         const d = Math.abs(x - (R + 18) * Math.sin(a))
         if (Math.abs(i - pos) <= 2.2 && d < bd) { bd = d; best = i }
       })
-      if (bd < 34) { if (best === home && idx >= 0) return; choose(best) }
+      if (bd < 34) {
+        if (best === home && idx >= 0) {
+          // Tipp aufs aktive Symbol: die Seite kann eine Aktion daran hängen (Supplements: Symbol löst sich in Pixel auf)
+          const icon = e.currentTarget.querySelector(`[data-nav-icon="${ITEMS[idx].to}"] svg`)
+          if (icon) void Promise.resolve(triggerTake(icon)).then((ok) => { if (ok) { setGone(true); setTimeout(() => setGone(false), 1900) } })
+          return
+        }
+        choose(best)
+      }
     }
   }
 
@@ -101,10 +111,10 @@ export function NavBar() {
           const vis = Math.abs(d) <= 2.3 ? Math.max(0.28, 0.5 - Math.abs(d) * 0.12) + near * 0.5 : 0
           const x = (R + 18) * Math.sin(rad), y = APEX + R - (R + 18) * Math.cos(rad)
           return (
-            <span key={to} className="pointer-events-none absolute left-1/2 top-0 grid place-items-center" style={{
-              width: 44, height: 44, opacity: Math.min(1, vis), filter: 'drop-shadow(0 1px 8px rgba(0,0,0,.3))',
+            <span key={to} data-nav-icon={to} className="pointer-events-none absolute left-1/2 top-0 grid place-items-center" style={{
+              width: 44, height: 44, opacity: gone && i === idx ? 0 : Math.min(1, vis), filter: 'drop-shadow(0 1px 8px rgba(0,0,0,.3))',
               transform: `translate(${x - 22}px, ${y - 22 - near * 6}px) rotate(${a}deg) scale(${0.72 + near * 0.5})`,
-              transition: drag ? 'none' : 'transform .32s cubic-bezier(.3,1.2,.5,1), opacity .25s',
+              transition: drag ? 'none' : `transform .32s cubic-bezier(.3,1.2,.5,1), opacity ${gone ? '.05s' : '.5s'}`,
             }}>
               <Icon size={30} strokeWidth={1.6} />
             </span>
