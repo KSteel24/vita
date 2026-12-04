@@ -157,7 +157,8 @@ h1, h2 { font-weight: 400; letter-spacing: -.01em; }
 .halo-spin { border-color: rgba(255,255,255,.22); }
 .aura-pill { background: none; padding: 0; min-height: 0; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.95); }
 .nav-pill { background: rgba(20,8,24,.55); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
-.pill-action, .aura-card .pill-action { background: rgba(20,8,24,.45); border: 1px solid rgba(255,255,255,.34); }
+.pill-action, .aura-card .pill-action { background: rgba(255,255,255,.08); border: .75px solid rgba(255,255,255,.55); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pill-action .plus { background: rgba(255,255,255,.18); border: .75px solid rgba(255,255,255,.7); color: #fff; }
 h1 { font-weight: 300; }
 .aura-stage { margin-inline: -16px; width: calc(100% + 32px) !important; overflow: clip; }
 

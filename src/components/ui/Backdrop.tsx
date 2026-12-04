@@ -29,9 +29,9 @@ export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
       <AnimatePresence initial={false}>
         <m.div key={scene.id} className="absolute inset-0" style={{ background: a.edge }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
           <div className="absolute inset-0" style={{ transform: 'translate3d(0, calc(var(--scroll, 0) * -1px), 0)', willChange: 'transform' }}>
-            <m.div className="absolute" style={{ left: -60, right: -60, top: -60, height: CY * 2 + 120, filter: 'blur(14px)', background: grad, transformOrigin: `50% ${CY + 60}px` }}
+            <m.div className="absolute" style={{ left: -60, right: -60, top: -60, height: CY + 500 * k + 180, filter: 'blur(14px)', background: grad, transformOrigin: `50% ${CY + 60}px` }}
               animate={reduced ? undefined : { scale: [1, 1.045, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
-            <div className="absolute inset-x-0 top-0" style={{ height: CY * 2, background: rim }} />
+            <div className="absolute inset-x-0 top-0" style={{ height: CY * 2 + 280, background: rim }} />
           </div>
         </m.div>
       </AnimatePresence>
