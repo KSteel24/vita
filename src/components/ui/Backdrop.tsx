@@ -49,7 +49,6 @@ function Motif({ scene }: { scene: Scene }) {
     case 'path':
       return (
         <g>
-          <path d="M150,800 C190,720 120,680 200,630 C270,585 230,540 255,505" stroke="#fff" strokeOpacity=".5" strokeWidth="14" strokeLinecap="round" fill="none" strokeDasharray="2 22" />
           <Cloud x={110} y={150} s={1.1} o={0.5} delay={2} /><Cloud x={310} y={210} s={0.8} o={0.4} delay={9} />
         </g>
       )
@@ -60,12 +59,11 @@ function Motif({ scene }: { scene: Scene }) {
         <g>
           <ellipse cx={200} cy={690} rx={170} ry={22} fill="#fff" opacity=".18" />
           {[0, 1, 2].map((i) => <ellipse key={i} className="ripple" style={{ animationDelay: `${i * 1.3}s` }} cx={200} cy={690} rx={60} ry={9} fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="1.5" />)}
-          <path d="M335,470 L335,600" stroke="#fff" strokeOpacity=".5" strokeWidth="6" strokeLinecap="round" strokeDasharray="14 10" className="floaty" />
           <Cloud x={100} y={190} s={1} o={0.5} delay={3} />
         </g>
       )
     case 'lavender':
-      return <g>{Array.from({ length: 22 }, (_, i) => <ellipse key={i} cx={10 + i * 18} cy={720 - (i % 4) * 8} rx="3" ry="14" fill="#7c5fc8" opacity={0.55 + (i % 3) * 0.15} className="star" style={{ animationDelay: `${(i % 6) * 0.4}s`, animationDuration: '5s' }} />)}<Cloud x={300} y={200} s={0.9} o={0.45} delay={5} /></g>
+      return <g><Cloud x={300} y={200} s={0.9} o={0.45} delay={5} /></g>
     case 'moon':
       return <g><circle cx={300} cy={150} r={34} fill="#f3efff" /><circle cx={314} cy={142} r={30} fill={scene.sky[0]} opacity=".92" /><Cloud x={90} y={260} s={1} o={0.16} delay={7} /><Cloud x={280} y={340} s={0.8} o={0.14} delay={2} /></g>
     case 'forest':

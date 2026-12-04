@@ -44,7 +44,7 @@ button { cursor: pointer; }
 .glass-sm { border-radius: 20px; }
 /* Ring floats on the scene; secondary content in the same card gets its own glass panel. */
 .glass.hero-free { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 0 0; }
-.hero-free > :not([role="progressbar"]) {
+.hero-free > :not([role="progressbar"]):not(.btn) {
   box-sizing: border-box; width: 100%; padding: 12px; text-align: center; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-border);
   -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 10px 26px rgba(4,8,24,.18);
 }
