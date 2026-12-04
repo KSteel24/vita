@@ -49,9 +49,9 @@ export default function Water() {
       </Dock>
 
       <div className="flex flex-col gap-2">
-        <p className="m-0 text-center text-[13px]" style={{ color: 'var(--fg2)' }}>Ziel {litersText(goal)}. Schnell eintragen:</p>
+        <p className="m-0 text-center text-[13px]" style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }}>Ziel {litersText(goal)}. Schnell eintragen:</p>
         <div className="grid grid-cols-3 gap-2">
-          {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} onClick={() => void add(n)}>+{n} ml</Btn>)}
+          {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }} onClick={() => void add(n)}>+{n} ml</Btn>)}
         </div>
       </div>
 
