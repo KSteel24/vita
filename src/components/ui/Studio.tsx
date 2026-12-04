@@ -217,7 +217,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
     h.held = false; h.v = 0
     h.t = setTimeout(() => {
       h.held = true; h.v = 50; setHoldMl(50); haptic([18])
-      h.iv = setInterval(() => { h.v = Math.min(1000, h.v + 50); setHoldMl(h.v); haptic(h.v % 250 === 0 ? 22 : 8) }, 340)
+      h.iv = setInterval(() => { h.v = Math.min(1000, h.v + 50); setHoldMl(h.v); haptic(h.v % 250 === 0 ? 22 : 8) }, 650)
     }, 380)
   }
   const endHold = (commit: boolean) => {
