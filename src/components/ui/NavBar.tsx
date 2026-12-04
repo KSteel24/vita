@@ -22,7 +22,7 @@ const SUB: Record<string, { name: string; tab: number }> = {
 
 const GAP = 26 // Grad je Bereich
 const R = 340 // Radius des Bogens in px
-const APEX = 40 // Abstand Bogenscheitel zur Oberkante
+const APEX = 56 // Abstand Bogenscheitel zur Oberkante
 const PER = 70 // Zieh-Pixel je Bereich
 const clampPos = (v: number) => Math.max(-0.35, Math.min(ITEMS.length - 1 + 0.35, v))
 
@@ -89,7 +89,7 @@ export function NavBar() {
   const shownLabel = shown === home ? label : ITEMS[shown].label
 
   return (
-    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30" style={{ bottom: 'var(--sab)', height: 86, color: '#fff' }}>
+    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30" style={{ bottom: 'var(--sab)', height: 100, color: '#fff' }}>
       {/* Screenreader und Tastatur erreichen alle Bereiche immer */}
       <ul className="sr-only">{ITEMS.map(({ to, label: l, end }) => <li key={to}><NavLink to={to} end={end}>{l}</NavLink></li>)}</ul>
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ touchAction: 'none', cursor: 'grab' }}
@@ -103,14 +103,14 @@ export function NavBar() {
           return (
             <span key={to} className="pointer-events-none absolute left-1/2 top-0 grid place-items-center" style={{
               width: 44, height: 44, opacity: Math.min(1, vis), filter: 'drop-shadow(0 1px 8px rgba(0,0,0,.3))',
-              transform: `translate(${x - 22}px, ${y - 22 - near * 8}px) rotate(${a}deg) scale(${0.72 + near * 0.5})`,
+              transform: `translate(${x - 22}px, ${y - 22 - near * 6}px) rotate(${a}deg) scale(${0.72 + near * 0.5})`,
               transition: drag ? 'none' : 'transform .32s cubic-bezier(.3,1.2,.5,1), opacity .25s',
             }}>
               <Icon size={30} strokeWidth={1.6} />
             </span>
           )
         })}
-        <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1.5" style={{ top: 58 }}>
+        <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1.5" style={{ top: 74 }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={shownLabel} className="text-[13px] font-semibold leading-none" style={{ textShadow: '0 1px 10px rgba(0,0,0,.35)' }}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.12 }}>{shownLabel}</m.span>
