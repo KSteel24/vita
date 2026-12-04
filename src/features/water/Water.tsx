@@ -43,15 +43,18 @@ export default function Water() {
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
         caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} height={64}
         ruler={{ value: s.waterMl / goal, label: 'Fortschritt zum Tagesziel', valueText: `${Math.round((s.waterMl / goal) * 100)} Prozent vom Ziel` }}>
-        <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>Ziel {litersText(goal)}</p>
-        <div className="grid grid-cols-3 gap-2">
-          {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} onClick={() => void add(n)}>+{n} ml</Btn>)}
-        </div>
       </AuraCard>
 
       <Dock cancelLabel="Letztes Glas rückgängig" onCancel={() => void undo()} cancelDisabled={!s.water.length} confirmLabel={`${amount} Milliliter trinken`} onConfirm={() => void add(amount)}>
         <Dial value={amount} min={50} max={1000} step={50} onChange={setAmount} label="Menge wählen" unit="ml" />
       </Dock>
+
+      <div className="flex flex-col gap-2">
+        <p className="m-0 text-center text-[13px]" style={{ color: 'var(--fg2)' }}>Ziel {litersText(goal)}. Schnell eintragen:</p>
+        <div className="grid grid-cols-3 gap-2">
+          {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} onClick={() => void add(n)}>+{n} ml</Btn>)}
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="blue" label="Gläser" value={`${filled}`} unit={`/ ${glasses}`} ratio={filled / glasses} visual="dots" />
