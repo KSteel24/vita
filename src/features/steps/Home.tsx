@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { DotNumber, Ruler, fitDots, useRingAlign } from '../../components/ui/Studio'
+import { Ruler, useRingAlign } from '../../components/ui/Studio'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
@@ -16,6 +16,18 @@ import { useApp } from '../../core/store'
 import { useDaySummary, useRange } from '../../core/summary'
 import { useToday } from '../../core/today'
 import { dayCompliance } from '../supplements/stats'
+
+const QUOTES = [
+  'Heute zählt jeder Schritt.', 'Klein anfangen. Dranbleiben.', 'Du musst nicht perfekt sein, nur dabei.', 'Stärker als gestern.',
+  'Disziplin schlägt Motivation.', 'Ein Tag nach dem anderen.', 'Dein Körper hört zu. Sprich freundlich.', 'Fortschritt, nicht Perfektion.',
+  'Mach es für dein Ich von morgen.', 'Atme. Beweg dich. Wiederhole.', 'Heute ist ein guter Tag zum Starten.', 'Kleine Gewohnheiten, große Wirkung.',
+  'Was du heute tust, trägt dich morgen.', 'Bleib in Bewegung.', 'Ruhe ist Teil des Trainings.', 'Du bist näher dran, als du denkst.',
+  'Wasser, Schlaf, Bewegung. Der Rest folgt.', 'Nicht schneller. Nur stetig.', 'Mach den ersten Schritt.', 'Energie folgt der Tat.',
+  'Gib dir selbst Rückenwind.', 'Jede Wiederholung zählt.', 'Heute für dich.', 'Sei stolz auf jeden Fortschritt.',
+  'Wer anfängt, hat schon gewonnen.', 'Gesund ist ein Weg, kein Ziel.', 'Trau deinem Körper mehr zu.', 'Lieber ein bisschen als gar nichts.',
+  'Du schaffst das, Schritt für Schritt.', 'Konstanz macht den Unterschied.', 'Heute wieder ein Prozent besser.',
+]
+const quote = (day: string) => QUOTES[Math.floor(parseDayKey(day).getTime() / 86400000) % QUOTES.length]
 
 const greeting = () => {
   const h = new Date().getHours()
@@ -103,10 +115,7 @@ export default function Home() {
           <span aria-hidden="true" className="halo-ring pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 360, height: 360 }} />
           <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
           <div className="absolute inset-0 grid place-items-center">
-            <span className="relative block">
-              <DotNumber text={int(s.steps)} height={fitDots(int(s.steps))} label={`${int(s.steps)} Schritte`} />
-              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>Schritte heute</span>
-            </span>
+            <p className="m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>
           </div>
           <span className="absolute left-0 right-0 text-center text-[13px]" style={{ bottom: 20, color: 'rgba(255,255,255,.82)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
         </div>
