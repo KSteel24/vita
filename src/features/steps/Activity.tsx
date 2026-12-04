@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
 import { ShoeIcon } from '../../components/ui/Icons'
-import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, Tile } from '../../components/ui/Studio'
 import { TextField } from '../../components/ui/Controls'
 import { toast } from '../../components/ui/Toast'
 import { workoutKcal } from '../../core/calc'
@@ -55,9 +55,7 @@ export default function Activity() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Aktivität" back="/" />
-      <WeekPills days={week} values={weekMin.map((m) => m / GOAL_MIN)} today={day} />
-
-      <AuraCard title="Aktiv heute" pill={<span className="aura-pill">Ziel {GOAL_MIN} min</span>}
+      <AuraCard
         value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}
         caption="Minuten" text={String(todayMin)} />
 

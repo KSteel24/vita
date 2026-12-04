@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { Orbit, useRingAlign } from '../../components/ui/Studio'
+import { useRingAlign } from '../../components/ui/Studio'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
@@ -112,8 +112,6 @@ export default function Home() {
 
       <Link to="/steps" aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit' }}>
         <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
-          <Orbit value={s.steps / settings.stepGoal} />
-          <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
           <div className="absolute inset-0 grid place-items-center">
             <p className="quote-in m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>
           </div>

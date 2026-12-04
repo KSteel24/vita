@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { NumberField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, ReminderPill, RulerPicker, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, ReminderPill, RulerPicker, Tile } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
@@ -10,7 +10,7 @@ import { useDerived } from '../../core/derived'
 import { haptic } from '../../core/haptics'
 import { int, timeText } from '../../core/format'
 import { useApp } from '../../core/store'
-import { useDaySummary, useRange } from '../../core/summary'
+import { useDaySummary } from '../../core/summary'
 import { useToday } from '../../core/today'
 import { PermissionBlock } from '../profile/Reminders'
 import { Droplet } from 'lucide-react'
@@ -21,7 +21,6 @@ export default function Water() {
   const { settings, setSettings, setReminders } = useApp()
   const der = useDerived()
   const s = useDaySummary()
-  const week = useRange(7)
   const [amount, setAmount] = useState(settings.glassMl)
   const goal = der.waterGoal
   const glasses = glassCount(goal, settings.glassMl)
@@ -37,9 +36,7 @@ export default function Water() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Wasser" right={<ReminderPill checked={w.enabled} onChange={(v) => setReminders('water', { enabled: v })} label="Wasser-Erinnerung" />} />
-      <WeekPills days={week.days} values={week.days.map((_, i) => (week.rows?.[i]?.water ?? 0) / goal)} today={day} />
-
-      <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
+      <AuraCard
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
         caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
       </AuraCard>

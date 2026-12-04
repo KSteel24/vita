@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, Tile } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { cmToIn, distanceKm, inToCm } from '../../core/calc'
 import { WEEKDAYS, parseDayKey, weekdayIndex } from '../../core/date'
@@ -23,16 +23,13 @@ export default function Steps() {
   const s = useDaySummary()
   const [range, setRange] = useState<7 | 30>(7)
   const r = useRange(range)
-  const wk = useRange(7)
   const { units, stepView, stepGoal } = settings
   const setSteps = (n: number, source: 'manual' | 'sensor' = 'manual') => db.steps.put({ day, steps: Math.max(0, Math.round(n)), source })
 
   return (
     <div className="stack flex flex-col gap-4">
       <PageHeader title="Schritte" back="/" />
-      <WeekPills days={wk.days} values={wk.days.map((_, i) => (wk.rows?.[i]?.steps ?? 0) / stepGoal)} today={day} />
-
-      <AuraCard title="Schritte heute" pill={<span className="aura-pill">Ziel {int(stepGoal)}</span>}
+      <AuraCard
         value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}
         caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)}>
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>

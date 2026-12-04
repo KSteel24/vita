@@ -1,8 +1,7 @@
 import { Dumbbell, Footprints, HeartPulse, Trash2 } from 'lucide-react'
 import { LineChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
-import { useToday } from '../../core/today'
+import { AuraCard, Tile } from '../../components/ui/Studio'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
@@ -13,7 +12,6 @@ import { Link } from 'react-router-dom'
 export default function Burn() {
   const der = useDerived()
   const s = useDaySummary()
-  const today = useToday((st) => st.day)
   const r = useRange(7)
   const rows: [React.ReactNode, string, number][] = [
     [<HeartPulse key="a" size={20} />, 'Grundumsatz bisher', s.bmrSoFar],
@@ -23,9 +21,7 @@ export default function Burn() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Verbrannt" back="/" />
-      <WeekPills days={r.days} values={r.days.map((_, i) => (r.rows?.[i]?.active ?? 0) / 600)} today={today} />
-
-      <AuraCard title="Verbrannt" pill={<span className="aura-pill">Bedarf {int(der.tdee)} kcal</span>}
+      <AuraCard
         value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`}
         caption="kcal bisher" text={int(s.burned)}>
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>Der Grundumsatz läuft anteilig mit der Uhrzeit mit.</p>

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Stars, TextField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Horizon, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, Horizon, ReminderPill, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -36,9 +36,7 @@ export default function Sleep() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Schlaf" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('sleep', { enabled: v })} label="Schlafenszeit-Erinnerung" />} />
-      <WeekPills days={r.days} values={r.days.map((_, i) => (mins[i] ?? 0) / goal)} today={today} />
-
-      <AuraCard title="Letzte Nacht" pill={<span className="aura-pill">Ziel {durText(goal)}</span>}
+      <AuraCard
         value={lastMin / goal} label="Letzte Nacht" valueText={lastMin ? `${durText(lastMin)} von ${durText(goal)}` : 'Keine Daten'}
         caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}>
         {sleepStart == null

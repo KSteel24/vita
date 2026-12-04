@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { toast } from '../../components/ui/Toast'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
@@ -22,7 +22,6 @@ const guessType = (): MealType => { const h = new Date().getHours(); return h < 
 
 export default function Food() {
   const der = useDerived()
-  const today = useToday((st) => st.day)
   const s = useDaySummary()
   const settings = useApp((st) => st.settings)
   const r = useRange(7)
@@ -36,9 +35,7 @@ export default function Food() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Ernährung" />
-      <WeekPills days={r.days} values={r.days.map((_, i) => (r.rows?.[i]?.eaten ?? 0) / (der.goalKcal || 1))} today={today} />
-
-      <AuraCard title="Kalorien" pill={<span className="aura-pill">{int(s.eaten)} von {int(b.allowance)} gegessen</span>}
+      <AuraCard
         value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
         caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))}>
         <ActionPill label="Eintragen" onClick={() => setOpen(true)} />

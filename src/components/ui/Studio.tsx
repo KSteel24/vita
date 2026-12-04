@@ -1,5 +1,5 @@
 import { AnimatePresence, animate, m } from 'framer-motion'
-import { Check, Plus, Undo2, X } from 'lucide-react'
+import { Plus, Undo2 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useApp } from '../../core/store'
@@ -93,30 +93,6 @@ export function TickDial({ value, label, valueText, size = 276, ticks = 72, chil
   )
 }
 
-/* ── Orbit: dots circle the core, lit clockwise up to the value, a glowing yellow head ── */
-export function Orbit({ value, size = 360 }: { value: number; size?: number }) {
-  const v = clamp(value)
-  const reduced = useReduced()
-  const N = 72, R = size / 2 - 3
-  const lit = Math.round(v * N)
-  return (
-    <svg aria-hidden="true" viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="pointer-events-none absolute left-1/2 top-1/2 overflow-visible" style={{ transform: 'translate(-50%,-50%)' }}>
-      {Array.from({ length: N }, (_, i) => {
-        const a = (i / N) * Math.PI * 2 - Math.PI / 2
-        const on = i < lit, head = on && i === lit - 1
-        const major = i % 6 === 0
-        return (
-          <m.circle key={i} cx={size / 2 + R * Math.cos(a)} cy={size / 2 + R * Math.sin(a)} r={head ? 5 : on ? 3 : major ? 1.8 : 1.3}
-            fill={head ? 'var(--yellow)' : '#fff'} fillOpacity={head ? 1 : on ? 0.95 : major ? 0.4 : 0.26}
-            className={head ? 'orb-head' : undefined}
-            style={head ? { filter: 'drop-shadow(0 0 7px var(--yellow))' } : on ? { filter: 'drop-shadow(0 0 3px rgba(255,255,255,.7))' } : undefined}
-            initial={reduced ? false : { opacity: 0, scale: 0.2 }} animate={{ opacity: 1, scale: 1 }} transition={reduced ? { duration: 0 } : { delay: Math.min(i, lit) * 0.012, type: 'spring', stiffness: 160, damping: 14 }} />
-        )
-      })}
-    </svg>
-  )
-}
-
 /* ── Living blob ─────────────────────────────────────────────── */
 function blobPath(r: number[], cx: number, cy: number): string {
   const n = r.length
@@ -197,8 +173,8 @@ export function fitDots(text: string, maxH = 50, maxW = 270): number {
 }
 
 /* ── Aura card: the ring with the living number, hairline rings, orbit dots, pager ─── */
-export function AuraCard({ title, pill, value, label, valueText, caption, text, children, more }: {
-  title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string;
+export function AuraCard({ value, label, valueText, caption, text, children, more }: {
+  value: number; label: string; valueText: string; caption: string; text: string;
   children?: ReactNode; more?: { caption: string; text: string }[]
 }) {
   const ring = useRingAlign()
@@ -216,9 +192,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
     <section className="aura-card flex flex-col gap-3">
       <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
-        <Orbit value={value} />
         {burst > 0 && <span key={burst} aria-hidden="true" className="burst pointer-events-none absolute left-1/2 top-1/2 rounded-full" />}
-        <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
         <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
           aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
           onPointerDown={(e) => { down.current = e.clientX }}
@@ -226,42 +200,14 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
           onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>
-              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: 'calc(100% + 18px)', color: 'rgba(255,255,255,.75)' }}>{title}</span>
               <DotNumber text={cur.text} height={h} label={`${cur.text} ${cur.caption}`} />
               <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>{cur.caption}</span>
             </m.span>
           </AnimatePresence>
         </button>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 flex items-center justify-center gap-2" style={{ bottom: 22 }}>
-          {views.map((_, i) => <span key={i} className="rounded-full transition-all duration-300" style={{ width: i === idx ? 8 : 5, height: i === idx ? 8 : 5, background: '#fff', opacity: i === idx ? 1 : 0.4 }} />)}
-        </div>
       </div>
-      <div aria-hidden="true" className="-mt-1 flex items-center justify-center text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}>{pill}</div>
       {children}
     </section>
-  )
-}
-
-/* ── Week strip: seven days, filled by how much of the goal was reached ── */
-export function WeekPills({ days, values, today }: { days: string[]; values: number[]; today: string }) {
-  const letters = ['M', 'D', 'M', 'D', 'F', 'S', 'S']
-  return (
-    <div role="group" aria-label="Letzte sieben Tage" className="flex justify-between">
-      {days.map((d, i) => {
-        const [y, mo, da] = d.split('-').map(Number)
-        const wd = (new Date(y, mo - 1, da).getDay() + 6) % 7
-        const f = clamp(values[i] ?? 0)
-        const on = d === today
-        return (
-          <div key={d} role="img" aria-label={`${['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][wd]}: ${Math.round(f * 100)} Prozent`}
-            className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full text-sm font-semibold"
-            style={on ? { background: '#f4f1ea', color: '#0b0b0d' } : { border: '.75px solid rgba(255,255,255,.34)', color: 'var(--fg)' }}>
-            {!on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0" style={{ height: `${f * 100}%`, background: 'rgba(255,255,255,.22)' }} />}
-            <span className="relative">{letters[wd]}</span>
-          </div>
-        )
-      })}
-    </div>
   )
 }
 
@@ -340,51 +286,6 @@ export function ReminderPill({ checked, onChange, label }: { checked: boolean; o
       <span aria-hidden="true" className="absolute transition-all duration-300" style={{ left: checked ? 16 : 52, opacity: 0.9 }}>{checked ? 'An' : 'Aus'}</span>
       <m.span aria-hidden="true" className="absolute top-1 h-8 w-8 rounded-full" style={{ background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,.25)' }} initial={false} animate={{ left: checked ? 48 : 6 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }} />
     </button>
-  )
-}
-
-/* ── Dial: a fan of ticks you drag along, with a marker holding the value ── */
-export function Dial({ value, min, max, step, onChange, label, unit }: { value: number; min: number; max: number; step: number; onChange: (n: number) => void; label: string; unit: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const pressed = useRef(false)
-  const t = (value - min) / (max - min)
-  const set = (clientX: number) => {
-    const r = ref.current?.getBoundingClientRect(); if (!r) return
-    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width))
-    const n = Math.round((min + f * (max - min)) / step) * step
-    if (n !== value) { haptic(4); onChange(n) }
-  }
-  const N = 37, R = 118, cx = 160, cy = 132
-  const ang = (i: number) => (-62 + (124 * i) / (N - 1)) * (Math.PI / 180)
-  const mx = cx + R * Math.sin(ang(0) + (ang(N - 1) - ang(0)) * t), my = cy - R * Math.cos(ang(0) + (ang(N - 1) - ang(0)) * t)
-  return (
-    <div ref={ref} role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value} ${unit}`}
-      className="relative h-[80px] min-w-0 flex-1 select-none" style={{ touchAction: 'none' }}
-      onPointerDown={(e) => { pressed.current = true; e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX) }}
-      onPointerMove={(e) => { if (pressed.current) set(e.clientX) }}
-      onPointerUp={() => { pressed.current = false }}
-      onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') onChange(Math.min(max, value + step)); if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') onChange(Math.max(min, value - step)) }}>
-      <svg viewBox="40 0 240 96" className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        {Array.from({ length: N }, (_, i) => {
-          const a = ang(i), major = i % 4 === 0, near = Math.max(0, 1 - Math.abs(i / (N - 1) - t) * 7)
-          const r1 = R - (major ? 14 : 9) - near * 6, r2 = R
-          return <line key={i} x1={cx + r1 * Math.sin(a)} y1={cy - r1 * Math.cos(a)} x2={cx + r2 * Math.sin(a)} y2={cy - r2 * Math.cos(a)} stroke="var(--fg)" strokeOpacity={0.28 + near * 0.7} strokeWidth="2" strokeLinecap="round" />
-        })}
-        <circle cx={mx} cy={my + 6} r="17" fill="var(--yellow)" />
-        <text x={mx} y={my + 11} textAnchor="middle" fontSize="13" fontWeight="700" fill="#15130f">{value}</text>
-      </svg>
-    </div>
-  )
-}
-
-/* ── Dock: round cancel, dial, round confirm ── */
-export function Dock({ onCancel, cancelLabel, onConfirm, confirmLabel, cancelDisabled, children }: { onCancel: () => void; cancelLabel: string; onConfirm: () => void; confirmLabel: string; cancelDisabled?: boolean; children: ReactNode }) {
-  return (
-    <div className="relative z-20 flex items-center gap-3 px-1.5">
-      <button type="button" aria-label={cancelLabel} disabled={cancelDisabled} onClick={() => { haptic(8); onCancel() }} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full border-0 disabled:opacity-40" style={{ background: 'rgba(255,70,60,.18)', border: '.75px solid rgba(255,120,110,.7)', color: '#fff' }}><X size={22} /></button>
-      {children}
-      <button type="button" aria-label={confirmLabel} onClick={() => { haptic(12); onConfirm() }} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full border-0" style={{ background: 'rgba(255,255,255,.16)', border: '.75px solid rgba(255,255,255,.7)', color: '#fff' }}><Check size={24} /></button>
-    </div>
   )
 }
 
