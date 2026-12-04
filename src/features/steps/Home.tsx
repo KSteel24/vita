@@ -115,7 +115,7 @@ export default function Home() {
           <Orbit value={s.steps / settings.stepGoal} />
           <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
           <div className="absolute inset-0 grid place-items-center">
-            <p className="m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>
+            <p className="quote-in m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>
           </div>
           <span className="absolute left-0 right-0 text-center text-[13px]" style={{ bottom: 20, color: 'rgba(255,255,255,.82)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
         </div>

@@ -1,6 +1,6 @@
 import { AnimatePresence, animate, m } from 'framer-motion'
 import { Check, Plus, X } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useApp } from '../../core/store'
 
@@ -108,6 +108,7 @@ export function Orbit({ value, size = 360 }: { value: number; size?: number }) {
         return (
           <m.circle key={i} cx={size / 2 + R * Math.cos(a)} cy={size / 2 + R * Math.sin(a)} r={head ? 5 : on ? 3 : major ? 1.8 : 1.3}
             fill={head ? 'var(--yellow)' : '#fff'} fillOpacity={head ? 1 : on ? 0.95 : major ? 0.4 : 0.26}
+            className={head ? 'orb-head' : undefined}
             style={head ? { filter: 'drop-shadow(0 0 7px var(--yellow))' } : on ? { filter: 'drop-shadow(0 0 3px rgba(255,255,255,.7))' } : undefined}
             initial={reduced ? false : { opacity: 0, scale: 0.2 }} animate={{ opacity: 1, scale: 1 }} transition={reduced ? { duration: 0 } : { delay: Math.min(i, lit) * 0.012, type: 'spring', stiffness: 160, damping: 14 }} />
         )
@@ -208,11 +209,15 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
   const step = (d: number) => { setIdx((i) => (i + d + views.length) % views.length); haptic(6) }
   const down = useRef(0)
   const h = fitDots(cur.text)
+  const [burst, setBurst] = useState(0)
+  const first = useRef(true)
+  useEffect(() => { if (first.current) { first.current = false; return } setBurst((n) => n + 1) }, [value])
   return (
     <section className="aura-card flex flex-col gap-3">
       <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
         <Orbit value={value} />
+        {burst > 0 && <span key={burst} aria-hidden="true" className="burst pointer-events-none absolute left-1/2 top-1/2 rounded-full" />}
         <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
         <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
           aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
@@ -292,10 +297,10 @@ export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }:
           : <span className="tabnum block whitespace-nowrap text-[26px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[13px] font-normal" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>}
         {sub && <span className="mt-1.5 block truncate text-[13px]" style={{ color: 'var(--fg2)' }}>{sub}</span>}
         {visual === 'bars' && (
-          <span aria-hidden="true" className="mt-2.5 flex h-4 items-end gap-[3px]">{Array.from({ length: 14 }, (_, k) => { const on = k < Math.round(r * 14), head = on && k === Math.round(r * 14) - 1; return <span key={k} className="flex-1 rounded-full" style={{ height: 4 + k * 0.85, background: head ? 'var(--yellow)' : 'var(--fg)', opacity: head ? 1 : on ? 0.9 : 0.22, boxShadow: head ? '0 0 8px var(--yellow)' : undefined }} /> })}</span>
+          <span aria-hidden="true" className="mt-2.5 flex h-4 items-end gap-[3px]">{Array.from({ length: 14 }, (_, k) => { const on = k < Math.round(r * 14), head = on && k === Math.round(r * 14) - 1; return <span key={k} className="bar-grow flex-1 rounded-full" style={{ '--i': k, height: 4 + k * 0.85, background: head ? 'var(--yellow)' : 'var(--fg)', opacity: head ? 1 : on ? 0.9 : 0.22, boxShadow: head ? '0 0 8px var(--yellow)' : undefined } as CSSProperties} /> })}</span>
         )}
         {visual === 'dots' && (
-          <span aria-hidden="true" className="mt-2.5 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 }} />)}</span>
+          <span aria-hidden="true" className="mt-2.5 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="dot-pop h-2 w-2 rounded-full" style={{ '--i': i, background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 } as CSSProperties} />)}</span>
         )}
       </span>
     </>
@@ -376,9 +381,9 @@ export function Dial({ value, min, max, step, onChange, label, unit }: { value: 
 export function Dock({ onCancel, cancelLabel, onConfirm, confirmLabel, cancelDisabled, children }: { onCancel: () => void; cancelLabel: string; onConfirm: () => void; confirmLabel: string; cancelDisabled?: boolean; children: ReactNode }) {
   return (
     <div className="relative z-20 flex items-center gap-3 rounded-full p-1.5" style={{ background: 'rgba(11,11,13,.34)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', border: '1px solid rgba(255,255,255,.16)' }}>
-      <button type="button" aria-label={cancelLabel} disabled={cancelDisabled} onClick={() => { haptic(8); onCancel() }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-0 disabled:opacity-40" style={{ background: '#d8231f', color: '#fff' }}><X size={22} /></button>
+      <button type="button" aria-label={cancelLabel} disabled={cancelDisabled} onClick={() => { haptic(8); onCancel() }} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full border-0 disabled:opacity-40" style={{ background: '#d8231f', color: '#fff' }}><X size={22} /></button>
       {children}
-      <button type="button" aria-label={confirmLabel} onClick={() => { haptic(12); onConfirm() }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-0" style={{ background: '#fff', color: '#15130f' }}><Check size={24} /></button>
+      <button type="button" aria-label={confirmLabel} onClick={() => { haptic(12); onConfirm() }} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full border-0" style={{ background: '#fff', color: '#15130f' }}><Check size={24} /></button>
     </div>
   )
 }
@@ -396,7 +401,7 @@ export function Horizon({ progress, left, right, centre, label }: { progress: nu
         <path d="M20,78 A140,40 0 0 0 82,78 M238,78 A140,40 0 0 0 300,78" fill="none" stroke="var(--fg)" strokeOpacity=".4" strokeDasharray="1 7" strokeLinecap="round" strokeWidth="2" />
         <circle cx="82" cy="78" r="3.2" fill="var(--fg)" /><circle cx="238" cy="78" r="3.2" fill="var(--fg)" /><circle cx="160" cy="78" r="3.2" fill="var(--fg)" />
         <line x1={mx} x2={mx} y1={my} y2="78" stroke="var(--fg)" strokeOpacity=".5" />
-        <circle cx={mx} cy={my} r="13" fill="var(--yellow)" fillOpacity=".95" /><path d={`M${mx - 3},${my - 7} a7,7 0 1 0 6,10 a5.5,5.5 0 0 1 -6,-10z`} fill="#15130f" />
+        <circle className="glow-breathe" cx={mx} cy={my} r="13" fill="var(--yellow)" fillOpacity=".95" style={{ filter: "drop-shadow(0 0 8px var(--yellow))" }} /><path d={`M${mx - 3},${my - 7} a7,7 0 1 0 6,10 a5.5,5.5 0 0 1 -6,-10z`} fill="#15130f" />
       </svg>
       <div className="mt-1 grid grid-cols-3 items-start text-center">
         <div><div className="tabnum text-[20px] font-medium">{left[0]}</div><div className="text-[13px]" style={{ color: 'var(--fg2)' }}>{left[1]}</div></div>
