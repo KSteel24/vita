@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { NumberField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, HoldHint, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, ReminderPill, RulerPicker, Tile, WeekPills } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
@@ -21,6 +22,7 @@ export default function Water() {
   const der = useDerived()
   const s = useDaySummary()
   const week = useRange(7)
+  const [amount, setAmount] = useState(settings.glassMl)
   const goal = der.waterGoal
   const glasses = glassCount(goal, settings.glassMl)
   const filled = Math.floor(s.waterMl / settings.glassMl)
@@ -39,10 +41,10 @@ export default function Water() {
 
       <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
-        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} fill={(n) => void add(n)}>
+        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
       </AuraCard>
 
-      <HoldHint amounts={[150, 250, 500]} onPick={(n) => void add(n)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
+      <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="blue" label="Gläser" value={`${filled}`} unit={`/ ${glasses}`} ratio={filled / glasses} visual="dots" />
