@@ -93,26 +93,26 @@ export function TickDial({ value, label, valueText, size = 276, ticks = 72, chil
   )
 }
 
-/* ── Trail: dots that light up with progress, echoing the dot-matrix numbers ── */
-export function Trail({ value, dots = 24, label, valueText }: { value: number; dots?: number; label: string; valueText: string }) {
-  const v = useTween(clamp(value), 1.1)
+/* ── Ruler: hairline ticks and one glowing yellow line ───────── */
+export function Ruler({ value, label, valueText }: { value: number; label: string; valueText: string }) {
+  const v = clamp(value)
   const reduced = useReduced()
-  const W = 320, pitch = W / dots
-  const lit = v * dots
+  const id = useId()
+  const W = 320, N = 81, x = v * W
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="w-full">
-      <svg viewBox={`0 0 ${W} 30`} className="block h-[30px] w-full overflow-visible" aria-hidden="true">
-        {Array.from({ length: dots }, (_, i) => {
-          const on = i + 0.5 <= lit
-          const lead = on && i + 1.5 > lit
-          const x = pitch * (i + 0.5)
-          return (
-            <g key={i}>
-              {lead && <m.circle cx={x} cy={15} r={9} fill="var(--accent-2)" opacity=".35" animate={reduced ? undefined : { r: [8, 13, 8], opacity: [0.4, 0.12, 0.4] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }} />}
-              <circle cx={x} cy={15} r={lead ? 5.2 : 3.1} fill={lead ? 'var(--accent-2)' : 'var(--fg)'} opacity={on ? 1 : 0.2} />
-            </g>
-          )
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} aria-valuetext={valueText} className="w-full">
+      <svg viewBox={`0 0 ${W} 46`} className="block h-[46px] w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+        <defs><filter id={id} x="-300%" y="-20%" width="700%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter></defs>
+        {Array.from({ length: N }, (_, i) => {
+          const tx = (i / (N - 1)) * W
+          const major = i % 10 === 0, mid = i % 5 === 0
+          const near = Math.max(0, 1 - Math.abs(tx - x) / 40)
+          return <line key={i} x1={tx} x2={tx} y1={major ? 14 : mid ? 20 : 25} y2={38} stroke="#fff" strokeOpacity={0.2 + near * 0.55} strokeWidth="0.9" vectorEffect="non-scaling-stroke" />
         })}
+        <m.g initial={{ x: reduced ? x : 0 }} animate={{ x }} transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 70, damping: 16 }}>
+          <line x1="0" x2="0" y1="4" y2="42" stroke="var(--yellow)" strokeWidth="6" strokeOpacity=".75" filter={`url(#${id})`} />
+          <line x1="0" x2="0" y1="4" y2="42" stroke="var(--yellow)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        </m.g>
       </svg>
     </div>
   )
@@ -190,43 +190,32 @@ export function ActionPill({ label, onClick, icon, disabled, aria }: { label: st
   )
 }
 
-/* ── Aura card: header, living number in the picture's ring, pager, trail ─── */
-export function AuraCard({ title, pill, value, label, valueText, caption, text, height = 64, children, ruler, danger, more }: {
-  title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string; height?: number
-  ruler?: { value: number; label: string; valueText: string }; danger?: boolean; children?: ReactNode; more?: { caption: string; text: string }[]
+/* Width of a dot-matrix text in dot units, and the height that makes it fit inside the ring. */
+export function fitDots(text: string, maxH = 112, maxW = 270): number {
+  let units = -1
+  for (const ch of text) units += (G[ch] ?? G[' '])[0].length + 1
+  return Math.min(maxH, (maxW / Math.max(units, 5)) * 7)
+}
+
+/* ── Aura card: the ring with the living number, hairline rings, ruler, pager ─── */
+export function AuraCard({ title, pill, value, label, valueText, caption, text, children, ruler, more }: {
+  title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string;
+  ruler?: { value: number; label: string; valueText: string }; children?: ReactNode; more?: { caption: string; text: string }[]
 }) {
-  const id = useId()
   const ring = useRingAlign()
   const reduced = useReduced()
-  const v = useTween(value, 1.3)
-  const paths = useMemo(() => SHAPES.map((sh) => blobPath(sh.map((r) => r * 1.32), 160, 130)), [])
-  const morph = { d: [paths[0], paths[1], paths[2], paths[0]] }
-  const scale = 0.8 + 0.2 * v
   const views = [{ caption, text }, { caption: 'Prozent', text: String(Math.round(clamp(value) * 100)) }, ...(more ?? [])]
   const [idx, setIdx] = useState(0)
   const cur = views[idx % views.length]
   const step = (d: number) => { setIdx((i) => (i + d + views.length) % views.length); haptic(6) }
   const down = useRef(0)
+  const h = fitDots(cur.text)
   return (
     <section className="aura-card flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="m-0 text-[17px] font-medium">{title}</h2>
-        {pill}
-      </div>
       <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
-        <svg viewBox="0 0 320 260" className="aura-svg absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-          <defs>
-            <radialGradient id={id}>
-              <stop offset="0" stopColor={danger ? '#3a0a08' : 'var(--core)'} /><stop offset=".42" stopColor={danger ? '#3a0a08' : 'var(--core)'} />
-              <stop offset=".72" stopColor={danger ? '#ff4a3a' : 'var(--hot)'} /><stop offset="1" stopColor={danger ? '#ff4a3a' : 'var(--hot)'} stopOpacity="0" />
-            </radialGradient>
-            <filter id={id + 'b'} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
-          </defs>
-          <m.g style={{ transformBox: 'fill-box', transformOrigin: 'center' }} initial={false} animate={{ scale: reduced ? scale : [scale, scale * 1.03, scale] }} transition={reduced ? { duration: 0 } : { duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
-            <m.path d={paths[0]} animate={morph} transition={reduced ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut' }} fill={`url(#${id})`} filter={`url(#${id}b)`} />
-          </m.g>
-        </svg>
+        <span aria-hidden="true" className="halo-ring pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 360, height: 360 }} />
+        <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
         <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
           aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
           onPointerDown={(e) => { down.current = e.clientX }}
@@ -234,16 +223,18 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
           onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>
-              <DotNumber text={cur.text} height={height} label={`${cur.text} ${cur.caption}`} />
-              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 14px)', color: 'rgba(255,255,255,.88)' }}>{cur.caption}</span>
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: 'calc(100% + 16px)', color: 'rgba(255,255,255,.75)' }}>{title}</span>
+              <DotNumber text={cur.text} height={h} label={`${cur.text} ${cur.caption}`} />
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>{cur.caption}</span>
             </m.span>
           </AnimatePresence>
         </button>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 flex items-center justify-center gap-2" style={{ bottom: 22 }}>
+          {views.map((_, i) => <span key={i} className="rounded-full transition-all duration-300" style={{ width: i === idx ? 8 : 5, height: i === idx ? 8 : 5, background: '#fff', opacity: i === idx ? 1 : 0.4 }} />)}
+        </div>
       </div>
-      {ruler && <Trail {...ruler} />}
-      <div aria-hidden="true" className="flex items-center justify-center gap-2">
-        {views.map((_, i) => <span key={i} className="rounded-full transition-all duration-300" style={{ width: i === idx ? 9 : 6, height: i === idx ? 9 : 6, background: 'var(--fg)', opacity: i === idx ? 1 : 0.35 }} />)}
-      </div>
+      {ruler && <Ruler {...ruler} />}
+      <div aria-hidden="true" className="-mt-2 flex items-center justify-between text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}><span>0</span><span className="text-center">{pill}</span><span>100 %</span></div>
       {children}
     </section>
   )
@@ -262,8 +253,8 @@ export function WeekPills({ days, values, today }: { days: string[]; values: num
         return (
           <div key={d} role="img" aria-label={`${['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][wd]}: ${Math.round(f * 100)} Prozent`}
             className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full text-sm font-semibold"
-            style={on ? { background: '#f4f1ea', color: '#0b0b0d' } : { border: '1px solid var(--glass-border)', color: 'var(--fg)' }}>
-            {!on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0" style={{ height: `${f * 100}%`, background: 'var(--accent)', opacity: 0.4 }} />}
+            style={on ? { background: '#f4f1ea', color: '#0b0b0d' } : { border: '.75px solid rgba(255,255,255,.34)', color: 'var(--fg)' }}>
+            {!on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0" style={{ height: `${f * 100}%`, background: 'rgba(255,255,255,.22)' }} />}
             <span className="relative">{letters[wd]}</span>
           </div>
         )
@@ -304,7 +295,10 @@ export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }:
           : <span className="tabnum block whitespace-nowrap text-[26px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[13px] font-normal" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>}
         {sub && <span className="mt-1.5 block truncate text-[13px]" style={{ color: 'var(--fg2)' }}>{sub}</span>}
         {visual === 'ruler' && (
-          <span aria-hidden="true" className="mt-2.5 flex justify-between">{Array.from({ length: 14 }, (_, i) => <span key={i} className="rounded-full" style={{ width: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? 7 : 5, height: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? 7 : 5, background: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? 'var(--accent-2)' : 'var(--fg)', opacity: i + 0.5 <= r * 14 ? 0.95 : 0.24, alignSelf: 'center' }} />)}</span>
+          <svg viewBox="0 0 100 14" className="mt-2.5 block h-3.5 w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+            {Array.from({ length: 31 }, (_, i) => <line key={i} x1={i * (100 / 30)} x2={i * (100 / 30)} y1={i % 5 === 0 ? 3 : 6} y2="13" stroke="var(--fg)" strokeOpacity=".3" strokeWidth=".8" vectorEffect="non-scaling-stroke" />)}
+            <line x1={r * 100} x2={r * 100} y1="0" y2="14" stroke="var(--yellow)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 3px var(--yellow))' }} />
+          </svg>
         )}
         {visual === 'dots' && (
           <span aria-hidden="true" className="mt-2.5 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 }} />)}</span>
@@ -377,7 +371,7 @@ export function Dial({ value, min, max, step, onChange, label, unit }: { value: 
           const r1 = R - (major ? 14 : 9) - near * 6, r2 = R
           return <line key={i} x1={cx + r1 * Math.sin(a)} y1={cy - r1 * Math.cos(a)} x2={cx + r2 * Math.sin(a)} y2={cy - r2 * Math.cos(a)} stroke="var(--fg)" strokeOpacity={0.28 + near * 0.7} strokeWidth="2" strokeLinecap="round" />
         })}
-        <circle cx={mx} cy={my + 6} r="17" fill="var(--accent-2)" />
+        <circle cx={mx} cy={my + 6} r="17" fill="var(--yellow)" />
         <text x={mx} y={my + 11} textAnchor="middle" fontSize="13" fontWeight="700" fill="#15130f">{value}</text>
       </svg>
     </div>
@@ -387,7 +381,7 @@ export function Dial({ value, min, max, step, onChange, label, unit }: { value: 
 /* ── Dock: round cancel, dial, round confirm ── */
 export function Dock({ onCancel, cancelLabel, onConfirm, confirmLabel, cancelDisabled, children }: { onCancel: () => void; cancelLabel: string; onConfirm: () => void; confirmLabel: string; cancelDisabled?: boolean; children: ReactNode }) {
   return (
-    <div className="sticky bottom-1 z-20 flex items-center gap-3 rounded-full p-1.5" style={{ background: 'rgba(11,11,13,.34)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', border: '1px solid rgba(255,255,255,.16)' }}>
+    <div className="relative z-20 flex items-center gap-3 rounded-full p-1.5" style={{ background: 'rgba(11,11,13,.34)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', border: '1px solid rgba(255,255,255,.16)' }}>
       <button type="button" aria-label={cancelLabel} disabled={cancelDisabled} onClick={() => { haptic(8); onCancel() }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-0 disabled:opacity-40" style={{ background: '#d8231f', color: '#fff' }}><X size={22} /></button>
       {children}
       <button type="button" aria-label={confirmLabel} onClick={() => { haptic(12); onConfirm() }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-0" style={{ background: '#fff', color: '#15130f' }}><Check size={24} /></button>
@@ -408,7 +402,7 @@ export function Horizon({ progress, left, right, centre, label }: { progress: nu
         <path d="M20,78 A140,40 0 0 0 82,78 M238,78 A140,40 0 0 0 300,78" fill="none" stroke="var(--fg)" strokeOpacity=".4" strokeDasharray="1 7" strokeLinecap="round" strokeWidth="2" />
         <circle cx="82" cy="78" r="3.2" fill="var(--fg)" /><circle cx="238" cy="78" r="3.2" fill="var(--fg)" /><circle cx="160" cy="78" r="3.2" fill="var(--fg)" />
         <line x1={mx} x2={mx} y1={my} y2="78" stroke="var(--fg)" strokeOpacity=".5" />
-        <circle cx={mx} cy={my} r="13" fill="var(--accent-2)" fillOpacity=".95" /><path d={`M${mx - 3},${my - 7} a7,7 0 1 0 6,10 a5.5,5.5 0 0 1 -6,-10z`} fill="#15130f" />
+        <circle cx={mx} cy={my} r="13" fill="var(--yellow)" fillOpacity=".95" /><path d={`M${mx - 3},${my - 7} a7,7 0 1 0 6,10 a5.5,5.5 0 0 1 -6,-10z`} fill="#15130f" />
       </svg>
       <div className="mt-1 grid grid-cols-3 items-start text-center">
         <div><div className="tabnum text-[20px] font-medium">{left[0]}</div><div className="text-[13px]" style={{ color: 'var(--fg2)' }}>{left[1]}</div></div>

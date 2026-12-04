@@ -78,8 +78,8 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
     <div className="fixed inset-x-0 top-0 grid place-items-center sm:p-4" style={{ height: '100dvh', background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
-      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page={onboarded && scene.light ? 'pastel' : 'dark'} data-bg={scene.bg ? 'img' : undefined}
-        style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ink': scene.ink, '--ink2': scene.ink2, '--tint': scene.tint, '--card': scene.card, '--ring-y': scene.ringY ?? 0, '--hot': scene.hot, '--core': scene.core, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
+      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page="dark"
+        style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
         <Backdrop scene={scene} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
           bottom: onboarded ? 'calc(86px + var(--sab))' : 0,

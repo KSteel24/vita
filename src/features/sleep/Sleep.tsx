@@ -40,7 +40,7 @@ export default function Sleep() {
 
       <AuraCard title="Letzte Nacht" pill={<span className="aura-pill">Ziel {durText(goal)}</span>}
         value={lastMin / goal} label="Letzte Nacht" valueText={lastMin ? `${durText(lastMin)} von ${durText(goal)}` : 'Keine Daten'}
-        caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'} height={64}
+        caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}
         ruler={{ value: lastMin / goal, label: 'Fortschritt zum Schlafziel', valueText: `${Math.round((lastMin / goal) * 100)} Prozent vom Ziel` }}>
         {sleepStart == null
           ? <Btn variant="primary" className="w-full" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }}><Moon size={18} /> Gute Nacht</Btn>

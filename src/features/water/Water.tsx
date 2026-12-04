@@ -41,7 +41,7 @@ export default function Water() {
 
       <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
-        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} height={64}
+        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}
         ruler={{ value: s.waterMl / goal, label: 'Fortschritt zum Tagesziel', valueText: `${Math.round((s.waterMl / goal) * 100)} Prozent vom Ziel` }}>
       </AuraCard>
 

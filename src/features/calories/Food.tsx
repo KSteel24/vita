@@ -38,9 +38,9 @@ export default function Food() {
       <PageHeader title="Ernährung" />
       <WeekPills days={r.days} values={r.days.map((_, i) => (r.rows?.[i]?.eaten ?? 0) / (der.goalKcal || 1))} today={today} />
 
-      <AuraCard danger={over} title="Kalorien" pill={<span className="aura-pill">{int(s.eaten)} von {int(b.allowance)} gegessen</span>}
+      <AuraCard title="Kalorien" pill={<span className="aura-pill">{int(s.eaten)} von {int(b.allowance)} gegessen</span>}
         value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
-        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))} height={64}
+        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))}
         ruler={{ value: s.eaten / (b.allowance || 1), label: 'Gegessen', valueText: `${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen` }}>
         <ActionPill label="Eintragen" onClick={() => setOpen(true)} />
       </AuraCard>

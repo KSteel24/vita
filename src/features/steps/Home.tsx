@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { DotNumber, Trail, useRingAlign } from '../../components/ui/Studio'
+import { DotNumber, Ruler, fitDots, useRingAlign } from '../../components/ui/Studio'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
@@ -27,10 +27,7 @@ function Delta({ pct, neutral }: { pct: number | null; neutral?: boolean }) {
   return <span className="text-xs font-semibold" style={{ color: neutral ? 'rgba(255,255,255,.85)' : pct >= 0 ? '#9af0bd' : '#ffb3a8' }}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)} % zum Vortag</span>
 }
 
-const look = (_a: string, _b: string, glow: string, at = '86% 14%'): CSSProperties => ({
-  background: `radial-gradient(130px 110px at ${at}, ${glow.replace(/[\d.]+\)$/, '.38)')}, transparent 72%), rgba(255,255,255,.06)`, color: '#fff',
-  border: '1px solid rgba(255,255,255,.3)', WebkitBackdropFilter: 'blur(14px)', backdropFilter: 'blur(14px)',
-})
+const look = (): CSSProperties => ({ color: '#fff' })
 
 function Tile({ to, label, icon, value, sub, delta, neutral, style, wide }: { to: string; label: string; icon: ReactNode; value: ReactNode; sub: string; delta?: number | null; neutral?: boolean; style: CSSProperties; wide?: boolean }) {
   return (
@@ -102,25 +99,31 @@ export default function Home() {
       </div>
 
       <Link to="/steps" aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit' }}>
-        <div ref={ring.ref} className="relative flex h-[330px] w-full items-center justify-center" style={ring.style}>
-          <span className="eyebrow absolute left-0 right-0 text-center" style={{ bottom: 'calc(50% + 51px)' }}>Schritte</span>
-          <DotNumber text={int(s.steps)} height={64} label={`${int(s.steps)} Schritte`} />
-          <span className="absolute left-0 right-0 text-center text-sm" style={{ top: 'calc(50% + 43px)', color: 'var(--fg2)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
+        <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
+          <span aria-hidden="true" className="halo-ring pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 360, height: 360 }} />
+          <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
+          <div className="absolute inset-0 grid place-items-center">
+            <span className="relative block">
+              <DotNumber text={int(s.steps)} height={fitDots(int(s.steps))} label={`${int(s.steps)} Schritte`} />
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>Schritte heute</span>
+            </span>
+          </div>
+          <span className="absolute left-0 right-0 text-center text-[13px]" style={{ bottom: 20, color: 'rgba(255,255,255,.82)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
         </div>
-        <Trail value={s.steps / settings.stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(settings.stepGoal)}`} />
+        <Ruler value={s.steps / settings.stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(settings.stepGoal)}`} />
       </Link>
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile wide to="/steps" label="Schritte" icon={<Footprints size={16} />} style={look('#2c5a3a', '#16301f', 'rgba(200,242,107,.5)')}
+        <Tile wide to="/steps" label="Schritte" icon={<Footprints size={16} />} style={look()}
           value={<><CountUp value={Math.round((s.steps / settings.stepGoal) * 100)} format={(n) => `${int(n)} %`} /></>} sub={`von ${int(settings.stepGoal)} Schritten`}
           delta={cur && prev ? pctDelta(cur.steps, prev.steps) : null} />
-        <Tile to="/water" label="Wasser" icon={<Droplet size={16} />} style={look('#1b3f8f', '#0b1d4a', 'rgba(111,208,255,.55)')}
+        <Tile to="/water" label="Wasser" icon={<Droplet size={16} />} style={look()}
           value={<CountUp value={s.waterMl} format={litersText} />} sub={`Ziel ${litersText(der.waterGoal)}`} delta={cur && prev ? pctDelta(cur.water, prev.water) : null} />
-        <Tile to="/sleep" label="Schlaf" icon={<Moon size={16} />} style={look('#4a2f9c', '#1a1140', 'rgba(224,128,224,.5)')}
+        <Tile to="/sleep" label="Schlaf" icon={<Moon size={16} />} style={look()}
           value={sleepText(sleepMin)} sub={`Ziel ${sleepText(settings.sleepGoalMin)}`} delta={cur && prev ? pctDelta(cur.sleep, prev.sleep) : null} />
-        <Tile to="/food" label="Kalorien übrig" icon={<Utensils size={16} />} style={look('#b8431c', '#4e1a14', 'rgba(255,179,71,.55)')}
+        <Tile to="/food" label="Kalorien übrig" icon={<Utensils size={16} />} style={look()}
           value={<CountUp value={Math.max(0, s.budget.remaining)} format={int} />} sub={`${int(s.eaten)} kcal gegessen`} delta={cur && prev ? pctDelta(cur.eaten, prev.eaten) : null} neutral />
-        <Tile to="/supplements" label="Supplements" icon={<Pill size={16} />} style={look('#a3216f', '#3a1040', 'rgba(180,155,255,.5)')}
+        <Tile to="/supplements" label="Supplements" icon={<Pill size={16} />} style={look()}
           value={doseCount === 0 ? '–' : `${taken} / ${due}`} sub={doseCount === 0 ? 'Noch keine angelegt' : taken === due ? 'Alles genommen' : `${due - taken} noch offen`} />
       </div>
 

@@ -16,7 +16,7 @@ export function PageHeader({ title, back, right }: { title: string; back?: boole
           <ChevronLeft size={22} />
         </button>
       )}
-      <h1 className="m-0 min-w-0 flex-1 truncate text-[24px] font-medium leading-tight tracking-tight">{title}</h1>
+      <h1 className="m-0 min-w-0 flex-1 truncate text-[26px] font-light leading-tight tracking-tight">{title}</h1>
       {right}
     </header>
   )

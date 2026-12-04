@@ -59,7 +59,7 @@ export default function Activity() {
 
       <AuraCard title="Aktiv heute" pill={<span className="aura-pill">Ziel {GOAL_MIN} min</span>}
         value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}
-        caption="Minuten" text={String(todayMin)} height={64}
+        caption="Minuten" text={String(todayMin)}
         ruler={{ value: todayMin / GOAL_MIN, label: 'Fortschritt zum Minutenziel', valueText: `${Math.round((todayMin / GOAL_MIN) * 100)} Prozent vom Ziel` }} />
 
       <div className="grid grid-cols-2 gap-3">
