@@ -1,4 +1,4 @@
-import { Droplet, Home, LayoutGrid, Moon, Pill, User, Utensils, type LucideIcon } from 'lucide-react'
+import { Droplet, Home, Moon, Pill, User, Utensils, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -14,69 +14,110 @@ const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = 
   { to: '/profile', label: 'Profil', Icon: User },
 ]
 
-/** Names for pages that are not a tab of their own. */
-const SUB: Record<string, string> = { '/steps': 'Schritte', '/activity': 'Training', '/burn': 'Verbrannt', '/stats': 'Statistik', '/body': 'Körper', '/settings': 'Einstellungen', '/achievements': 'Erfolge', '/about': 'Info' }
+/** Names and home tab for pages that are not a tab of their own. */
+const SUB: Record<string, { name: string; tab: number }> = {
+  '/steps': { name: 'Schritte', tab: 0 }, '/activity': { name: 'Training', tab: 0 }, '/burn': { name: 'Verbrannt', tab: 0 }, '/stats': { name: 'Statistik', tab: 0 },
+  '/body': { name: 'Körper', tab: 5 }, '/settings': { name: 'Einstellungen', tab: 5 }, '/achievements': { name: 'Erfolge', tab: 5 }, '/about': { name: 'Info', tab: 5 },
+}
 
-const GLASS = { background: 'rgba(255,255,255,.12)', border: '.75px solid rgba(255,255,255,.55)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', color: '#fff' } as const
+const GAP = 26 // Grad je Bereich
+const R = 340 // Radius des Bogens in px
+const APEX = 40 // Abstand Bogenscheitel zur Oberkante
+const PER = 70 // Zieh-Pixel je Bereich
+const clampPos = (v: number) => Math.max(-0.35, Math.min(ITEMS.length - 1 + 0.35, v))
 
-/** Navigation as an island: the current area only; a tap opens all areas, a swipe moves to the neighbour. */
+/** Bogen-Rad: nur der aktuelle Bereich ragt aus dem Bogen; seitliches Ziehen dreht das Rad, Loslassen wechselt. */
 export function NavBar() {
   const { pathname } = useLocation()
   const nav = useNavigate()
-  const [open, setOpen] = useState(false)
-  const down = useRef(0)
   const idx = ITEMS.findIndex((i) => (i.end ? pathname === i.to : pathname === i.to || pathname.startsWith(i.to + '/')))
-  const here = idx >= 0 ? ITEMS[idx] : null
-  const label = here?.label ?? SUB[pathname] ?? 'Menü'
-  const Icon = here?.Icon ?? LayoutGrid
-
-  useEffect(() => { setOpen(false) }, [pathname])
-  useEffect(() => {
-    if (!open) return
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [open])
+  const sub = SUB[pathname]
+  const home = idx >= 0 ? idx : sub?.tab ?? 0
+  const label = idx >= 0 ? ITEMS[idx].label : sub?.name ?? 'Menü'
+  const [pos, setPos] = useState(home)
+  const [drag, setDrag] = useState(false)
+  const g = useRef({ x: 0, p: 0, moved: false, last: home })
 
   useEffect(() => { registerNav((to) => nav(to)) }, [nav])
-  const go = (d: 1 | -1) => { modeSwipe(d) }
+  useEffect(() => { if (!g.current.moved) setPos(home) }, [home])
+
+  const choose = (target: number) => {
+    const t = Math.max(0, Math.min(ITEMS.length - 1, target))
+    if (idx >= 0 && t === idx) { setPos(idx); return }
+    if (idx < 0 && t === home && !sub) { setPos(home); return }
+    setPos(t)
+    if (idx >= 0 && Math.abs(t - idx) === 1) { if (!modeSwipe(t > idx ? 1 : -1)) setPos(home) }
+    else { haptic([8, 30, 10]); nav(ITEMS[t].to) }
+  }
+
+  const down = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    g.current = { x: e.clientX, p: pos, moved: false, last: Math.round(pos) }
+    setDrag(true)
+  }
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag) return
+    const dx = e.clientX - g.current.x
+    if (Math.abs(dx) > 6) g.current.moved = true
+    if (!g.current.moved) return
+    const p = clampPos(g.current.p - dx / PER)
+    setPos(p)
+    const r = Math.round(Math.max(0, Math.min(ITEMS.length - 1, p)))
+    if (r !== g.current.last) { g.current.last = r; haptic(10) }
+  }
+  const up = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag) return
+    setDrag(false)
+    if (g.current.moved) {
+      choose(Math.round(pos))
+      setTimeout(() => { g.current.moved = false }, 60)
+    } else {
+      // Tippen: nächstgelegenes Icon wählen
+      const box = e.currentTarget.getBoundingClientRect()
+      const x = e.clientX - (box.left + box.width / 2)
+      let best = home, bd = 1e9
+      ITEMS.forEach((_, i) => {
+        const a = ((i - pos) * GAP * Math.PI) / 180
+        const d = Math.abs(x - (R + 18) * Math.sin(a))
+        if (Math.abs(i - pos) <= 2.2 && d < bd) { bd = d; best = i }
+      })
+      if (bd < 34) { if (best === home && idx >= 0) return; choose(best) }
+    }
+  }
+
+  const shown = Math.max(0, Math.min(ITEMS.length - 1, Math.round(pos)))
+  const shownLabel = shown === home ? label : ITEMS[shown].label
 
   return (
-    <>
-      {open && <div className="absolute inset-0 z-20" aria-hidden="true" onClick={() => setOpen(false)} />}
-      <nav aria-label="Hauptnavigation" className="dark-scope absolute z-30 flex justify-center" style={{ left: 12, right: 12, bottom: 'calc(10px + var(--sab))' }}>
-        {/* Screenreader und Tastatur erreichen alle Bereiche immer */}
-        {!open && <ul className="sr-only">{ITEMS.map(({ to, label: l, end }) => <li key={to}><NavLink to={to} end={end}>{l}</NavLink></li>)}</ul>}
-        <AnimatePresence mode="popLayout" initial={false}>
-          {open ? (
-            <m.ul key="bar" layout className="m-0 flex w-full list-none items-center justify-between p-1.5" style={{ ...GLASS, borderRadius: 30 }}
-              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}>
-              {ITEMS.map(({ to, label: l, Icon: I, end }) => (
-                <li key={to} className="flex-1">
-                  <NavLink to={to} end={end} onClick={() => haptic(8)} className="relative grid h-[56px] place-content-center justify-items-center gap-1 no-underline" style={{ color: '#fff' }}>
-                    {({ isActive }) => (
-                      <>
-                        <I size={22} strokeWidth={1.7} aria-hidden="true" style={{ opacity: isActive ? 1 : 0.62 }} />
-                        <span className="text-[10.5px] font-medium leading-none" style={{ opacity: isActive ? 1 : 0.62 }}>{l}</span>
-                        {isActive && <span aria-hidden="true" className="absolute bottom-0.5 h-[2.5px] w-5 rounded-full" style={{ background: 'var(--yellow)', boxShadow: '0 0 10px var(--yellow)' }} />}
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
-            </m.ul>
-          ) : (
-            <m.button key="island" layout type="button" aria-label={`${label}, Navigation öffnen`} aria-expanded={false}
-              className="flex h-[56px] items-center border-0 bg-transparent px-6" style={{ color: '#fff', touchAction: 'pan-y', textShadow: '0 1px 10px rgba(0,0,0,.35)', filter: 'drop-shadow(0 1px 8px rgba(0,0,0,.3))' }}
-              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-              onPointerDown={(e) => { down.current = e.clientX }}
-              onPointerUp={(e) => { const dx = e.clientX - down.current; if (dx < -40) go(1); else if (dx > 40) go(-1) }}
-              onClick={(e) => { if (Math.abs(e.clientX - down.current) < 12) { haptic(8); setOpen(true) } }}>
-              <span className="flex items-center gap-2.5"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /><span className="text-[15px] font-semibold">{label}</span></span>
-            </m.button>
-          )}
-        </AnimatePresence>
-      </nav>
-    </>
+    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30" style={{ bottom: 'var(--sab)', height: 86, color: '#fff' }}>
+      {/* Screenreader und Tastatur erreichen alle Bereiche immer */}
+      <ul className="sr-only">{ITEMS.map(({ to, label: l, end }) => <li key={to}><NavLink to={to} end={end}>{l}</NavLink></li>)}</ul>
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ touchAction: 'none', cursor: 'grab' }}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { setDrag(false); g.current.moved = false; setPos(home) }}>
+        <div className="pointer-events-none absolute left-1/2 rounded-full" style={{ width: 2 * R, height: 2 * R, top: APEX, transform: 'translateX(-50%)', border: '.75px solid rgba(255,255,255,.4)' }} />
+        {ITEMS.map(({ to, Icon }, i) => {
+          const d = i - pos, a = d * GAP, rad = (a * Math.PI) / 180
+          const near = Math.max(0, 1 - Math.abs(d))
+          const vis = Math.abs(d) <= 2.3 ? Math.max(0.28, 0.5 - Math.abs(d) * 0.12) + near * 0.5 : 0
+          const x = (R + 18) * Math.sin(rad), y = APEX + R - (R + 18) * Math.cos(rad)
+          return (
+            <span key={to} className="pointer-events-none absolute left-1/2 top-0 grid place-items-center" style={{
+              width: 44, height: 44, opacity: Math.min(1, vis), filter: 'drop-shadow(0 1px 8px rgba(0,0,0,.3))',
+              transform: `translate(${x - 22}px, ${y - 22 - near * 8}px) rotate(${a}deg) scale(${0.72 + near * 0.5})`,
+              transition: drag ? 'none' : 'transform .32s cubic-bezier(.3,1.2,.5,1), opacity .25s',
+            }}>
+              <Icon size={30} strokeWidth={1.6} />
+            </span>
+          )
+        })}
+        <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1.5" style={{ top: 58 }}>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.span key={shownLabel} className="text-[13px] font-semibold leading-none" style={{ textShadow: '0 1px 10px rgba(0,0,0,.35)' }}
+              initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.12 }}>{shownLabel}</m.span>
+          </AnimatePresence>
+          <span className="block h-[2.5px] w-5 rounded-full" style={{ background: 'var(--yellow)', boxShadow: '0 0 10px var(--yellow)' }} />
+        </div>
+      </div>
+    </nav>
   )
 }
