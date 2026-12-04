@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
 import { useRingAlign } from '../../components/ui/Studio'
+import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
@@ -66,6 +67,7 @@ function Routine({ to, icon, title, text, done }: { to: string; icon: ReactNode;
 
 export default function Home() {
   const ring = useRingAlign()
+  const swipe = useModeSwipe()
   const today = useToday((s) => s.day)
   const settings = useApp((x) => x.settings)
   const [picked, setPicked] = useState<string | null>(null)
@@ -111,7 +113,7 @@ export default function Home() {
         })}
       </div>
 
-      <Link to="/steps" aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit' }}>
+      <Link to="/steps" draggable={false} aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit', touchAction: 'pan-y' }} {...swipe.handlers}>
         <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
           <div className="absolute inset-0 grid place-items-center">
             <p className="quote-in m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>

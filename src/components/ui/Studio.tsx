@@ -2,6 +2,7 @@ import { AnimatePresence, animate, m } from 'framer-motion'
 import { Plus, Undo2 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
+import { useModeSwipe } from '../../core/modeSwipe'
 import { useApp } from '../../core/store'
 
 /* VITA Studio: the parts of the visual language. Black stage on top, light surface below.
@@ -184,6 +185,7 @@ export function AuraCard({ value, label, valueText, caption = '', text, children
   const cur = views[idx % views.length]
   const step = (d: number) => { setIdx((i) => (i + d + views.length) % views.length); haptic(6) }
   const down = useRef(0)
+  const swipe = useModeSwipe()
   const h = fitDots(cur.text)
   const [burst, setBurst] = useState(0)
   const first = useRef(true)
@@ -195,8 +197,8 @@ export function AuraCard({ value, label, valueText, caption = '', text, children
         {burst > 0 && <span key={burst} aria-hidden="true" className="burst pointer-events-none absolute left-1/2 top-1/2 rounded-full" />}
         <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
           aria-label={`Ansicht wechseln, jetzt ${cur.caption || 'Wert'}`}
-          onPointerDown={(e) => { down.current = e.clientX }}
-          onPointerUp={(e) => { const dx = e.clientX - down.current; if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1) }}
+          {...swipe.handlers}
+          onPointerDown={(e) => { down.current = e.clientX; swipe.handlers.onPointerDown(e) }}
           onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>

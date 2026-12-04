@@ -3,6 +3,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { haptic } from '../../core/haptics'
+import { modeSwipe, registerNav } from '../../core/modeSwipe'
 
 const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Start', Icon: Home, end: true },
@@ -37,11 +38,8 @@ export function NavBar() {
     return () => window.removeEventListener('keydown', k)
   }, [open])
 
-  const go = (d: number) => {
-    const base = idx >= 0 ? idx : 0
-    const n = Math.max(0, Math.min(ITEMS.length - 1, base + d))
-    if (n !== idx) { haptic(12); nav(ITEMS[n].to) }
-  }
+  useEffect(() => { registerNav((to) => nav(to)) }, [nav])
+  const go = (d: 1 | -1) => { modeSwipe(d) }
 
   return (
     <>
