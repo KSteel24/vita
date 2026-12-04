@@ -34,7 +34,7 @@ export default function Steps() {
 
       <AuraCard title="Schritte heute" pill={<span className="aura-pill">Ziel {int(stepGoal)}</span>}
         value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}
-        caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)} height={56}
+        caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)} height={64}
         ruler={{ value: s.steps / stepGoal, label: 'Fortschritt zum Schrittziel', valueText: `${Math.round((s.steps / stepGoal) * 100)} Prozent vom Ziel` }}>
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
       </AuraCard>

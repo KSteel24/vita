@@ -101,9 +101,9 @@ export default function Home() {
       </div>
 
       <Link to="/steps" aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit' }}>
-        <div ref={ring.ref} className="relative flex h-[300px] w-full items-center justify-center" style={ring.style}>
+        <div ref={ring.ref} className="relative flex h-[330px] w-full items-center justify-center" style={ring.style}>
           <span className="eyebrow absolute left-0 right-0 text-center" style={{ bottom: 'calc(50% + 51px)' }}>Schritte</span>
-          <DotNumber text={int(s.steps)} height={62} label={`${int(s.steps)} Schritte`} />
+          <DotNumber text={int(s.steps)} height={64} label={`${int(s.steps)} Schritte`} />
           <span className="absolute left-0 right-0 text-center text-sm" style={{ top: 'calc(50% + 43px)', color: 'var(--fg2)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
         </div>
         <Ruler value={s.steps / settings.stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(settings.stepGoal)}`} />

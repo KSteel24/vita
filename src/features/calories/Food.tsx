@@ -40,7 +40,7 @@ export default function Food() {
 
       <AuraCard danger={over} title="Kalorien" pill={<span className="aura-pill">{int(s.eaten)} von {int(b.allowance)} gegessen</span>}
         value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
-        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))} height={60}
+        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))} height={64}
         ruler={{ value: s.eaten / (b.allowance || 1), label: 'Gegessen', valueText: `${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen` }}>
         <ActionPill label="Eintragen" onClick={() => setOpen(true)} />
       </AuraCard>

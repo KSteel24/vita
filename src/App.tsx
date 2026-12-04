@@ -62,7 +62,7 @@ export function App() {
     let raf = 0
     const on = () => {
       cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => shellRef.current?.style.setProperty('--par', String(Math.min(el.scrollTop, 400))))
+      raf = requestAnimationFrame(() => { shellRef.current?.style.setProperty('--par', String(Math.min(el.scrollTop, 400))); shellRef.current?.style.setProperty('--scroll', String(el.scrollTop)) })
     }
     el.addEventListener('scroll', on, { passive: true })
     return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
