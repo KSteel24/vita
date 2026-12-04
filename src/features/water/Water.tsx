@@ -39,7 +39,7 @@ export default function Water() {
 
       <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
-        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} hold={(n) => void add(n)}>
+        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} fill={(n) => void add(n)}>
       </AuraCard>
 
       <HoldHint amounts={[150, 250, 500]} onPick={(n) => void add(n)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
