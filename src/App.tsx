@@ -82,7 +82,7 @@ export function App() {
         style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
         <Backdrop scene={scene} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
-          bottom: onboarded ? 'calc(86px + var(--sab))' : 0,
+          bottom: onboarded ? 'calc(78px + var(--sab))' : 0,
           padding: onboarded ? 'calc(var(--sat) + 14px) 16px 28px' : 'calc(var(--sat) + 14px) 16px calc(24px + var(--sab))',
           WebkitMaskImage: onboarded ? 'linear-gradient(#000 calc(100% - 22px), transparent)' : undefined,
           maskImage: onboarded ? 'linear-gradient(#000 calc(100% - 22px), transparent)' : undefined,
