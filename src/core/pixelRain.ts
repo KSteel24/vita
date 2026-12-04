@@ -103,8 +103,8 @@ export function pixelRain(source: Source[], change: () => void) {
   const t0 = performance.now()
   const poll = () => {
     const h = hero()
-    if (h && h !== old && h.isConnected) setTimeout(() => { const n = hero(); if (n) rain(n); else done() }, 320)
-    else if (performance.now() - t0 > 1600) { const n = hero(); if (n) rain(n); else done() }
+    if (h && h !== old && h.isConnected) setTimeout(() => { try { const n = hero(); if (n) rain(n); else done() } catch { done() } }, 320)
+    else if (performance.now() - t0 > 1600) { try { const n = hero(); if (n) rain(n); else done() } catch { done() } }
     else setTimeout(poll, 50)
   }
   setTimeout(poll, 60)

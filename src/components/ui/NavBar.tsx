@@ -53,14 +53,16 @@ export function NavBar() {
   }
 
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
     g.current = { x: e.clientX, p: pos, moved: false, last: Math.round(pos) }
     setDrag(true)
   }
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag) return
     const dx = e.clientX - g.current.x
-    if (Math.abs(dx) > 14) g.current.moved = true
+    if (Math.abs(dx) > 14 && !g.current.moved) {
+      g.current.moved = true
+      try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* ältere Browser */ }
+    }
     if (!g.current.moved) return
     const p = clampPos(g.current.p - dx / PER)
     setPos(p)
@@ -84,15 +86,18 @@ export function NavBar() {
         if (Math.abs(i - pos) <= 2.2 && d < bd) { bd = d; best = i }
       })
       if (bd < 48) {
-        if (best === home && idx >= 0) {
-          // Tipp aufs aktive Symbol: die Seite kann eine Aktion daran hängen (Supplements: Symbol löst sich in Pixel auf)
-          const icon = e.currentTarget.querySelector(`[data-nav-icon="${ITEMS[idx].to}"] svg`)
-          if (icon) void Promise.resolve(triggerTake(icon)).then((ok) => { if (ok) { setGone(true); setTimeout(() => setGone(false), 1900) } })
-          return
-        }
+        // Tipp aufs aktive Symbol übernimmt der eigene Button (onClick)
+        if (best === home && idx >= 0) return
         choose(best)
       }
     }
+  }
+
+  const take = () => {
+    if (g.current.moved || idx < 0 || gone) return
+    const icon = document.querySelector(`[data-nav-icon="${ITEMS[idx].to}"] svg`)
+    if (!icon) return
+    void Promise.resolve(triggerTake(icon)).then((ok) => { if (ok) { setGone(true); setTimeout(() => setGone(false), 1900) } }).catch(() => { /* nie blockieren */ })
   }
 
   const shown = Math.max(0, Math.min(ITEMS.length - 1, Math.round(pos)))
@@ -120,6 +125,10 @@ export function NavBar() {
             </span>
           )
         })}
+        {idx >= 0 && (
+          <button type="button" tabIndex={-1} aria-label={ITEMS[idx].label} onClick={take}
+            className="absolute rounded-full bg-transparent" style={{ width: 60, height: 60, left: 'calc(50% - 30px)', top: 2, WebkitTapHighlightColor: 'transparent', touchAction: 'none' }} />
+        )}
         <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1.5" style={{ top: 74 }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={shownLabel} className="text-[13px] font-semibold leading-none" style={{ textShadow: '0 1px 10px rgba(0,0,0,.35)' }}

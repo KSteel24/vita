@@ -56,11 +56,17 @@ export default function Supplements() {
     registerTake(async (icon) => {
       const n = nextRef.current
       if (!n) { haptic(4); return false }
-      const take = () => { void toggle(n.s.id!, n.time, true) }
+      let fired = false
+      const take = () => { if (fired) return; fired = true; void toggle(n.s.id!, n.time, true) }
       if (reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { take(); return true }
-      const px = await iconPixels(icon)
-      haptic([8, 30, 8, 30, 8, 30, 8])
-      if (px.length) pixelRain(px, take); else take()
+      // Der Eintrag passiert in jedem Fall, auch wenn die Animation scheitert
+      const safety = setTimeout(take, 1500)
+      try {
+        const px = await iconPixels(icon)
+        haptic([8, 30, 8, 30, 8, 30, 8])
+        if (px.length) pixelRain(px, take); else take()
+      } catch { take() }
+      void safety
       return true
     })
     return () => registerTake(null)
