@@ -41,7 +41,7 @@ export default function Water() {
         caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
       </AuraCard>
 
-      <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
+      <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!s.water.length} hint={s.water.length === 0 ? 'Zahl antippen oder nach oben wischen' : undefined} />
 
       <p className="m-0 text-center text-[13px]" style={{ color: 'rgba(255,255,255,.88)' }}>
         {filled} von {glasses} Gläsern · noch {int(Math.max(0, goal - s.waterMl))} ml

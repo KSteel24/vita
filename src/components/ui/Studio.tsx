@@ -315,12 +315,49 @@ export function Horizon({ progress, left, right, centre, label }: { progress: nu
 
 
 /* ── Lineal-Regler: die Skala gleitet unter einer festen gelben Linie, die Zahl steht darüber ── */
+
+/* Die Punkte der gewählten Menge fliegen nach oben in die große Zahl; danach wird eingetragen. */
+function flyDots(from: Element, to: Element, onArrive: () => void): number {
+  const tb = to.getBoundingClientRect()
+  const layer = document.createElement('div')
+  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:200'
+  document.body.appendChild(layer)
+  let last = 0
+  from.querySelectorAll('circle').forEach((c, i) => {
+    const r = c.getBoundingClientRect()
+    const el = document.createElement('span')
+    el.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)`
+    layer.appendChild(el)
+    const dx = tb.left + Math.random() * tb.width - r.left, dy = tb.top + Math.random() * tb.height - r.top
+    const delay = i * 9 + Math.random() * 90, dur = 640 + Math.random() * 160
+    last = Math.max(last, delay + dur)
+    el.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx * 0.18}px,${dy * 0.18 + 14}px) scale(1.25)`, opacity: 1, offset: 0.22 },
+      { transform: `translate(${dx}px,${dy}px) scale(.55)`, opacity: 0.95 },
+    ], { duration: dur, delay, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' })
+  })
+  setTimeout(onArrive, Math.max(0, last - 140))
+  setTimeout(() => layer.remove(), last + 150)
+  return last
+}
 const PX = 0.5 // Pixel je ml
-export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, min = 50, max = 1000, step = 50 }: {
-  value: number; onChange: (n: number) => void; onConfirm: () => void; onUndo: () => void; undoDisabled?: boolean; min?: number; max?: number; step?: number
+export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, hint, min = 50, max = 1000, step = 50 }: {
+  value: number; onChange: (n: number) => void; onConfirm: () => void; onUndo: () => void; undoDisabled?: boolean; hint?: string; min?: number; max?: number; step?: number
 }) {
   const reduced = useReduced()
   const drag = useRef({ x: 0, v: 0, on: false })
+  const numRef = useRef<HTMLButtonElement>(null)
+  const [flying, setFlying] = useState(false)
+  const sw = useRef({ y: 0, swiped: false })
+  const send = () => {
+    if (flying) return
+    const from = numRef.current?.querySelector('svg'), to = document.querySelector('.aura-stage svg[data-dots]')
+    if (reduced || !from || !to) { onConfirm(); return }
+    setFlying(true)
+    const t = flyDots(from, to, onConfirm)
+    setTimeout(() => setFlying(false), t + 100)
+  }
   const [live, setLive] = useState<number | null>(null)
   const shown = live ?? value
   const snap = (n: number) => Math.max(min, Math.min(max, Math.round(n / step) * step))
@@ -329,10 +366,14 @@ export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, 
   const W = max * PX
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex items-end gap-2" aria-hidden="true">
+      <button ref={numRef} type="button" aria-label={`${value} Milliliter hinzufügen`} className="press flex items-end gap-2 border-0 bg-transparent p-0"
+        style={{ color: '#fff', opacity: flying ? 0.12 : 1, transition: 'opacity .25s', touchAction: 'pan-y' }}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); sw.current = { y: e.clientY, swiped: false } }}
+        onPointerUp={(e) => { if (sw.current.y - e.clientY > 28) { sw.current.swiped = true; send() } }}
+        onClick={() => { if (sw.current.swiped) { sw.current.swiped = false; return } send() }}>
         <DotNumber text={String(value)} height={28} label={`${value} Milliliter`} />
-        <span className="eyebrow pb-px" style={{ color: 'rgba(255,255,255,.92)' }}>ml</span>
-      </div>
+        <span aria-hidden="true" className="eyebrow pb-px" style={{ color: 'rgba(255,255,255,.92)' }}>ml</span>
+      </button>
       <div role="slider" tabIndex={0} aria-label="Menge wählen" aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value} Milliliter`}
         className="relative h-[62px] w-full select-none overflow-hidden" style={{ touchAction: 'pan-y', cursor: 'grab', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)', maskImage: 'linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)' }}
         onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(snap(value + step)) } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(snap(value - step)) } }}
@@ -352,8 +393,8 @@ export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, 
       </div>
       <div className="flex w-full items-center justify-center gap-3">
         <button type="button" aria-label="Letztes Glas rückgängig" disabled={undoDisabled} onClick={() => { haptic(8); onUndo() }}
-          className="press grid h-12 w-12 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: '.75px solid rgba(255,255,255,.6)', color: '#fff' }}><Undo2 size={18} /></button>
-        <ActionPill label="Eintragen" aria={`${value} Milliliter hinzufügen`} onClick={onConfirm} />
+          className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: '.75px solid rgba(255,255,255,.6)', color: '#fff' }}><Undo2 size={17} /></button>
+        {hint && <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.85)' }}>{hint}</span>}
       </div>
     </div>
   )
