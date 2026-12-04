@@ -380,7 +380,7 @@ export function Dial({ value, min, max, step, onChange, label, unit }: { value: 
 /* ── Dock: round cancel, dial, round confirm ── */
 export function Dock({ onCancel, cancelLabel, onConfirm, confirmLabel, cancelDisabled, children }: { onCancel: () => void; cancelLabel: string; onConfirm: () => void; confirmLabel: string; cancelDisabled?: boolean; children: ReactNode }) {
   return (
-    <div className="relative z-20 flex items-center gap-3 rounded-full p-1.5" style={{ background: 'rgba(255,255,255,.04)', WebkitBackdropFilter: 'blur(6px)', backdropFilter: 'blur(6px)', border: '.75px solid rgba(255,255,255,.34)' }}>
+    <div className="relative z-20 flex items-center gap-3 px-1.5">
       <button type="button" aria-label={cancelLabel} disabled={cancelDisabled} onClick={() => { haptic(8); onCancel() }} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full border-0 disabled:opacity-40" style={{ background: 'rgba(255,70,60,.18)', border: '.75px solid rgba(255,120,110,.7)', color: '#fff' }}><X size={22} /></button>
       {children}
       <button type="button" aria-label={confirmLabel} onClick={() => { haptic(12); onConfirm() }} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full border-0" style={{ background: 'rgba(255,255,255,.16)', border: '.75px solid rgba(255,255,255,.7)', color: '#fff' }}><Check size={24} /></button>
