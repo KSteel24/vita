@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { Ring } from '../../components/ui/Ring'
+import { Blob, DotNumber, Ruler, Surface } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { toast } from '../../components/ui/Toast'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
@@ -35,13 +35,17 @@ export default function Food() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Ernährung" />
-      <Card className="hero-free flex flex-col items-center gap-3">
-        <Ring value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
-          color={over ? '#ff5d52' : 'var(--accent)'} color2={over ? '#ff9a6a' : 'var(--accent-2)'}>
-          <Utensils size={38} aria-hidden="true" />
-          <div className="tabnum text-[40px] font-black leading-none" style={over ? { color: 'var(--danger)' } : undefined}>{int(Math.abs(b.remaining))}</div>
-          <div className="muted text-sm">{over ? 'kcal zu viel' : 'kcal übrig'}</div>
-        </Ring>
+      <div className="flex flex-col items-center gap-3 pb-3">
+        <Blob size={248} scale={over ? 1 : 0.6 + 0.4 * b.ratioLeft} value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}>
+          <span className="eyebrow">{over ? 'Über dem Ziel' : 'Noch übrig'}</span>
+          <DotNumber text={int(Math.abs(b.remaining))} height={52} color={over ? 'var(--danger)' : 'currentColor'} label={`${int(Math.abs(b.remaining))} Kilokalorien`} />
+          <span className="text-sm" style={{ color: 'var(--fg)' }}>kcal</span>
+        </Blob>
+        <Ruler value={s.eaten / (b.allowance || 1)} label="Gegessen" valueText={`${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen`} />
+        <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>{int(s.eaten)} von {int(b.allowance)} kcal gegessen</p>
+      </div>
+      <Surface>
+      <Card className="flex flex-col items-center gap-3">
         <div className="grid w-full grid-cols-4 items-center gap-1 text-center text-xs" aria-label="Rechnung: Ziel minus gegessen plus Aktivität gleich übrig">
           <div><div className="tabnum text-base font-extrabold">{int(der.goalKcal)}</div><div className="muted">Ziel</div></div>
           <div><div className="tabnum text-base font-extrabold">−{int(s.eaten)}</div><div className="muted">Gegessen</div></div>
@@ -82,6 +86,7 @@ export default function Food() {
         ))}
       </Card>
       <MealSheet open={open} onClose={() => setOpen(false)} />
+      </Surface>
     </div>
   )
 }

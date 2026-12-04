@@ -4,8 +4,7 @@ import { useState, type ComponentType } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { CapsuleArt } from '../../components/ui/Icons'
-import { Ring } from '../../components/ui/Ring'
+import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -49,12 +48,15 @@ export default function Supplements() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Supplements" />
-      <Card className="hero-free flex flex-col items-center gap-3">
-        <Ring value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`} color="var(--accent)" color2="var(--accent-2)">
-          <CapsuleArt size={58} />
-          <div className="tabnum text-4xl font-black leading-none">{taken}/{due}</div>
-          <div className="muted text-sm">genommen</div>
-        </Ring>
+      <div className="flex flex-col items-center gap-3 pb-3">
+        <TickDial value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}>
+          <span className="eyebrow">Heute genommen</span>
+          <DotNumber text={`${taken}/${due}`} height={52} label={`${taken} von ${due}`} />
+          <span className="text-sm" style={{ color: 'var(--fg2)' }}>{due === 0 ? 'Noch nichts geplant' : taken === due ? 'Alles genommen' : `${due - taken} noch offen`}</span>
+        </TickDial>
+      </div>
+      <Surface>
+      <Card className="flex flex-col items-center gap-3">
         <div className="grid w-full grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl p-2" style={{ background: 'var(--field)' }}><div className="flex items-center justify-center gap-1 text-xl font-black"><Flame size={18} aria-hidden="true" />{streak}</div><div className="muted text-xs">Tage Serie</div></div>
           <div className="rounded-2xl p-2" style={{ background: 'var(--field)' }}><div className="text-xl font-black">{rate7 == null ? '–' : `${Math.round(rate7 * 100)} %`}</div><div className="muted text-xs">7 Tage</div></div>
@@ -111,6 +113,7 @@ export default function Supplements() {
         <p className="muted m-0 flex gap-2 text-xs"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /> Vita ist ein Erinnerungswerkzeug und gibt keine medizinische Beratung. Dosierungen sprichst du mit deiner Ärztin oder deinem Arzt ab.</p>
       </Card>
       <SupSheet item={edit} onClose={() => setEdit(null)} />
+      </Surface>
     </div>
   )
 }

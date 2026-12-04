@@ -14,7 +14,7 @@ UI auf Deutsch, Code auf Englisch. **Alle Daten bleiben lokal auf dem Gerät.** 
 | Supplements | CRUD mit Dosis, Einheit, mehreren Uhrzeiten, Wochentagen, Farbe/Icon, Toggle „genommen" mit Zeitstempel, verpasst-Markierung, Serie, 7/30-Tage-Quote, 14-Tage-Verlauf |
 | Schlaf | „Gute Nacht"/„Guten Morgen", nachträgliche Einträge, Mitternacht- und Zeitumstellungs-korrekt, Schlafschuld, 7-Tage-Chart, Qualität 1 bis 5, Notiz, Bedtime-Reminder |
 | Start & Statistik | Begrüßung, Schritte-Hero, vier Kennzahl-Karten mit Mini-Chart und Veränderung zu gestern, Heute-noch-Routinen; eigene Seiten `/steps` (Eingabe, Schrittlänge, Sensor) und `/stats` (Woche/Monat: Schritte, Kalorien, Wasser, Schlaf) |
-| Profil | Körperdaten, Einheiten (metrisch/imperial), Theme (Hell/Dunkel/Auto, Standard Hell), manuelles Kalorienziel, Bewegung reduzieren, Erfolge, JSON-Export und -Import, Demo-Modus, „Alles löschen" |
+| Profil | Körperdaten, Einheiten (metrisch/imperial), manuelles Kalorienziel, Bewegung reduzieren, Erfolge, JSON-Export und -Import, Demo-Modus, „Alles löschen" |
 
 ## Start
 

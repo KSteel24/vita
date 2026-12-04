@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
 import { ShoeIcon } from '../../components/ui/Icons'
-import { Ring } from '../../components/ui/Ring'
+import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
 import { TextField } from '../../components/ui/Controls'
 import { toast } from '../../components/ui/Toast'
 import { workoutKcal } from '../../core/calc'
@@ -55,12 +55,15 @@ export default function Activity() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Aktivität" back="/" />
-      <Card className="hero-free flex flex-col items-center gap-3">
-        <Ring value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`} color="var(--accent)" color2="var(--accent-2)">
-          <ShoeIcon size={42} />
-          <div className="tabnum text-4xl font-black leading-none">{todayMin}</div>
-          <div className="muted text-sm">von {GOAL_MIN} min</div>
-        </Ring>
+      <div className="flex flex-col items-center gap-3 pb-3">
+        <TickDial value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}>
+          <span className="eyebrow">Aktiv heute</span>
+          <DotNumber text={String(todayMin)} height={56} label={`${todayMin} Minuten`} />
+          <span className="text-sm" style={{ color: 'var(--fg2)' }}>von {GOAL_MIN} min, {int(s.workoutKcal)} kcal</span>
+        </TickDial>
+      </div>
+      <Surface>
+      <Card className="flex flex-col items-center gap-3">
         <p className="muted m-0 text-sm">Training heute: {int(s.workoutKcal)} kcal</p>
       </Card>
 
@@ -115,6 +118,7 @@ export default function Activity() {
           </div>
         )}
       </Card>
+      </Surface>
     </div>
   )
 }

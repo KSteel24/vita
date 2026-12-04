@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Minus, Plus, Trash2 } from 'lucide-react'
+import { Minus, Trash2 } from 'lucide-react'
 import { NumberField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { GlassSlot, WaterGlass } from '../../components/ui/Icons'
-import { Ring } from '../../components/ui/Ring'
+import { ActionPill, Blob, DotNumber, Surface } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
 import { haptic } from '../../core/haptics'
-import { int, timeText } from '../../core/format'
+import { int, litersText, timeText } from '../../core/format'
 import { useApp } from '../../core/store'
 import { useDaySummary } from '../../core/summary'
 import { useToday } from '../../core/today'
@@ -26,7 +25,6 @@ export default function Water() {
   const goal = der.waterGoal
   const glasses = glassCount(goal, settings.glassMl)
   const filled = Math.floor(s.waterMl / settings.glassMl)
-  const slots = Math.min(glasses, 16)
   const add = async (ml: number) => {
     await db.water.add({ day, ts: Date.now(), ml })
     haptic([10, 40, 10])
@@ -38,31 +36,26 @@ export default function Water() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Wasser" />
-      <Card className="hero-free flex flex-col items-center gap-2">
-        <Ring value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`} color="#5cc8ff" color2="#9be7ff">
-          <Droplet size={40} fill="#7fd6ff" color="#bff0ff" aria-hidden="true" />
-          <div className="tabnum text-4xl font-black leading-none">{int(s.waterMl)}</div>
-          <div className="muted text-sm">von {int(goal)} ml</div>
-        </Ring>
-        <div className="flex justify-center"><WaterGlass level={Math.min(1, s.waterMl / goal)} size={170} /></div>
-        <div className="flex flex-wrap justify-center gap-1.5" role="img" aria-label={`${filled} von ${glasses} Gläsern getrunken`}>
-          {Array.from({ length: slots }, (_, i) => <GlassSlot key={i} filled={i < filled} />)}
-          {glasses > slots && <span className="muted self-center text-sm">+{glasses - slots}</span>}
-        </div>
-        <div className="mt-1 flex items-center gap-4">
-          <Btn icon aria-label="Letztes Glas rückgängig" onClick={() => void undo()} disabled={!s.water.length}><Minus size={20} /></Btn>
-          <button aria-label={`${settings.glassMl} Milliliter trinken`} onClick={() => void add(settings.glassMl)} className="grid h-[72px] w-[72px] place-items-center rounded-full border-0 transition-transform active:scale-95" style={{ background: 'var(--accent)', color: 'var(--on-accent)', boxShadow: '0 0 28px var(--accent)' }}>
-            <Plus size={36} strokeWidth={3} />
-          </button>
-          <div className="w-11 text-center text-xs font-bold">{settings.glassMl} ml</div>
-        </div>
-      </Card>
+      <div className="flex flex-col items-center gap-2 pb-3">
+        <Blob size={268} level={s.waterMl / goal} value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}>
+          <span className="eyebrow">Liter</span>
+          <DotNumber text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} height={56} label={litersText(s.waterMl)} />
+        </Blob>
+        <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>Ziel {litersText(goal)}, {filled} von {glasses} Gläsern</p>
+      </div>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Schnell hinzufügen</h2>
+      <Surface>
+        <div className="text-center">
+          <h2 className="m-0 text-[22px] font-medium">Heute getrunken</h2>
+          <p className="m-0 mt-1 text-sm" style={{ color: 'var(--fg2)' }}>{int(s.waterMl)} von {int(goal)} ml</p>
+        </div>
         <div className="grid grid-cols-3 gap-2">
           {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} onClick={() => void add(n)}>+{n} ml</Btn>)}
         </div>
+        <ActionPill label={`${settings.glassMl} ml trinken`} aria={`${settings.glassMl} Milliliter trinken`} onClick={() => void add(settings.glassMl)} />
+        <Btn aria-label="Letztes Glas rückgängig" onClick={() => void undo()} disabled={!s.water.length}><Minus size={18} /> Letztes rückgängig</Btn>
+
+      <Card className="flex flex-col gap-3">
         <h2 className="m-0 mt-1 text-lg font-extrabold">Eigene Menge</h2>
         <NumberField label="Menge" value={custom} step={50} min={10} max={2000} suffix="ml" onChange={setCustom} />
         <Btn onClick={() => void add(custom)}>{custom} ml eintragen</Btn>
@@ -97,6 +90,7 @@ export default function Water() {
         )}
         {w.enabled && <PermissionBlock />}
       </Card>
+    </Surface>
     </div>
   )
 }

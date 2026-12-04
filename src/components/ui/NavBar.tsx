@@ -1,4 +1,5 @@
 import { Droplet, Home, Moon, Pill, User, Utensils } from 'lucide-react'
+import { m } from 'framer-motion'
 import { NavLink } from 'react-router-dom'
 import { haptic } from '../../core/haptics'
 
@@ -14,15 +15,15 @@ const ITEMS = [
 export function NavBar() {
   return (
     <nav aria-label="Hauptnavigation" className="absolute inset-x-3 z-30" style={{ bottom: 'calc(10px + var(--sab))' }}>
-      <ul className="glass m-0 flex list-none items-center justify-between p-1.5" style={{ borderRadius: 30, background: 'var(--glass-strong)' }}>
+      <ul className="nav-pill m-0 flex list-none items-center justify-between p-1.5" style={{ borderRadius: 30 }}>
         {ITEMS.map(({ to, label, Icon, end }) => (
           <li key={to} className="flex-1">
             <NavLink to={to} end={end} onClick={() => haptic(6)} className="relative grid h-[58px] place-content-center justify-items-center gap-0.5 rounded-3xl no-underline">
               {({ isActive }) => (
                 <>
-                  {isActive && <span className="absolute inset-0.5 rounded-3xl" style={{ background: 'color-mix(in srgb, var(--accent) 22%, transparent)', boxShadow: '0 0 18px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 0 0 1.5px var(--accent)' }} />}
-                  <Icon size={22} strokeWidth={isActive ? 2.6 : 2} style={{ color: isActive ? 'var(--fg)' : 'var(--fg2)', filter: isActive ? 'drop-shadow(0 0 6px var(--accent))' : undefined, position: 'relative' }} />
-                  <span className="relative text-[10.5px] font-bold leading-none" style={{ color: isActive ? 'var(--fg)' : 'var(--fg2)' }}>{label}</span>
+                  {isActive && <m.span layoutId="nav-active" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0.5 rounded-3xl" style={{ background: '#f4f1ea' }} />}
+                  <Icon size={22} strokeWidth={isActive ? 2.6 : 2} style={{ color: isActive ? '#0b0b0d' : 'rgba(244,241,234,.78)', position: 'relative' }} />
+                  <span className="relative text-[10.5px] font-bold leading-none" style={{ color: isActive ? '#0b0b0d' : 'rgba(244,241,234,.78)' }}>{label}</span>
                 </>
               )}
             </NavLink>

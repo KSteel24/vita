@@ -1,8 +1,7 @@
 import { Dumbbell, Footprints, HeartPulse, Trash2 } from 'lucide-react'
 import { LineChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { FlameArt } from '../../components/ui/Icons'
-import { Ring } from '../../components/ui/Ring'
+import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
@@ -22,12 +21,15 @@ export default function Burn() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Verbrannt" back="/" />
-      <Card className="hero-free flex flex-col items-center gap-2">
-        <Ring value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`} color="#ff6a3d" color2="#ffb347">
-          <FlameArt size={64} />
-          <div className="tabnum text-4xl font-black leading-none">{int(s.burned)}</div>
-          <div className="muted text-sm">kcal bisher</div>
-        </Ring>
+      <div className="flex flex-col items-center gap-3 pb-3">
+        <TickDial value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`}>
+          <span className="eyebrow">Verbrannt</span>
+          <DotNumber text={int(s.burned)} height={52} label={`${int(s.burned)} Kilokalorien`} />
+          <span className="text-sm" style={{ color: 'var(--fg2)' }}>kcal bisher</span>
+        </TickDial>
+      </div>
+      <Surface>
+      <Card className="flex flex-col items-center gap-2">
         <p className="muted m-0 text-center text-sm">Tagesbedarf: {int(der.tdee)} kcal. Der Grundumsatz läuft anteilig mit der Uhrzeit mit.</p>
       </Card>
       <Card className="flex flex-col gap-2">
@@ -56,6 +58,7 @@ export default function Burn() {
           </ul>
         )}
       </Card>
+      </Surface>
     </div>
   )
 }

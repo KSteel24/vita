@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Stars, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { Ring } from '../../components/ui/Ring'
+import { DotNumber, Ruler, Surface } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -36,12 +36,14 @@ export default function Sleep() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Schlaf" />
-      <Card className="hero-free flex flex-col items-center gap-3">
-        <Ring value={lastMin / goal} label="Letzte Nacht" valueText={`${durText(lastMin)} von ${durText(goal)}`} color="#a493ff" color2="#d9b8ff">
-          <Moon size={44} fill="#e6dcff" color="#e6dcff" aria-hidden="true" style={{ filter: 'drop-shadow(0 0 12px #b9a8ff)' }} />
-          <div className="tabnum whitespace-nowrap text-[34px] font-black leading-none">{lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '–'}<span className="text-lg"> h</span></div>
-          <div className="muted text-sm">Ziel {durText(goal)}</div>
-        </Ring>
+      <div className="flex flex-col items-center gap-4 pb-3 pt-4">
+        <span className="eyebrow">Letzte Nacht</span>
+        <DotNumber text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'} height={84} label={lastMin ? durText(lastMin) : 'Keine Daten'} />
+        <span className="text-sm" style={{ color: 'var(--fg2)' }}>Stunden, Ziel {durText(goal)}</span>
+        <Ruler value={lastMin / goal} label="Letzte Nacht" valueText={`${durText(lastMin)} von ${durText(goal)}`} />
+      </div>
+      <Surface>
+      <Card className="flex flex-col items-center gap-3">
         {sleepStart == null
           ? <Btn variant="primary" className="w-full" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }}><Moon size={18} /> Gute Nacht</Btn>
           : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><Btn variant="primary" onClick={() => setSheet('morning')}><Sunrise size={18} /> Guten Morgen</Btn><Btn onClick={() => setSleepStart(null)}>Abbrechen</Btn></div>}
@@ -80,6 +82,7 @@ export default function Sleep() {
       </Card>
 
       <SleepSheet mode={sheet} start={sleepStart} onClose={() => setSheet(null)} onSaved={() => { setSleepStart(null); setSheet(null) }} />
+      </Surface>
     </div>
   )
 }

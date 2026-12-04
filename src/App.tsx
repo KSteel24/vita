@@ -50,7 +50,7 @@ export function App() {
   const loc = useLocation()
   const onboarded = useApp((s) => s.onboarded)
   const scene = onboarded ? sceneFor(loc.pathname) : SCENES.welcome
-  const mode = useMode(!!scene.forceDark)
+  const mode = useMode()
   const reduce = useApp((s) => s.settings.reduceMotion)
   const banners = useReminders()
   const mainRef = useRef<HTMLElement>(null)
@@ -71,16 +71,16 @@ export function App() {
   useShortcuts(onboarded)
 
   useEffect(() => {
-    document.documentElement.style.background = `linear-gradient(180deg, ${scene.sky[0]}, ${scene.sky[scene.sky.length - 1]}) fixed`
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', scene.sky[0])
+    document.documentElement.style.background = '#0b0b0d'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0b0d')
   }, [scene])
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
     <div className="fixed inset-x-0 top-0 grid place-items-center sm:p-4" style={{ height: '100dvh', background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
       <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode}
-        style={{ '--accent': scene.accent, '--accent-2': scene.accent2, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
-        <Backdrop scene={scene} mode={mode} />
+        style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ink': scene.ink, '--ink2': scene.ink2, '--tint': scene.tint, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
+        <Backdrop scene={scene} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
           bottom: onboarded ? 'calc(86px + var(--sab))' : 0,
           padding: onboarded ? 'calc(var(--sat) + 14px) 16px 28px' : 'calc(var(--sat) + 14px) 16px calc(24px + var(--sab))',

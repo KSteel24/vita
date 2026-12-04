@@ -4,14 +4,13 @@ import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader, Stat } from '../../components/ui/Glass'
-import { ShoeIcon } from '../../components/ui/Icons'
-import { Ring } from '../../components/ui/Ring'
+import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { cmToIn, distanceKm, inToCm } from '../../core/calc'
 import { WEEKDAYS, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
-import { dec1, distText, int, stepLenText } from '../../core/format'
+import { dec1, dec2, distText, int, stepLenText } from '../../core/format'
 import { sensorSupport, startStepSensor } from '../../core/sensor'
 import { useApp } from '../../core/store'
 import { useDaySummary, useRange } from '../../core/summary'
@@ -30,13 +29,15 @@ export default function Steps() {
   return (
     <div className="stack flex flex-col gap-4">
       <PageHeader title="Schritte" back="/" />
-      <Card className="hero-free flex flex-col items-center gap-3">
-        <Ring value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`} color="var(--accent)" color2="var(--accent-2)">
-          <ShoeIcon size={44} className="mb-1" />
-          <div className="tabnum text-[38px] font-black leading-none" aria-hidden={stepView === 'km'}>{stepView === 'km' ? distText(s.km, units) : int(s.steps)}</div>
-          <div className="muted mt-1 text-sm">{stepView === 'km' ? `${int(s.steps)} Schritte` : `von ${int(stepGoal)}`}</div>
-          {stepView === 'both' && <div className="mt-1 rounded-full px-3 py-0.5 text-sm font-bold" style={{ background: 'var(--field)' }}>{distText(s.km, units)}</div>}
-        </Ring>
+      <div className="flex flex-col items-center gap-3 pb-3">
+        <TickDial value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}>
+          <span className="eyebrow">Schritte heute</span>
+          <DotNumber text={stepView === 'km' ? dec2(s.km) : int(s.steps)} height={50} label={stepView === 'km' ? distText(s.km, units) : `${int(s.steps)} Schritte`} />
+          <span className="text-sm" style={{ color: 'var(--fg2)' }}>{stepView === 'km' ? `${units === 'metric' ? 'km' : 'mi'}, ${int(s.steps)} Schritte` : stepView === 'both' ? `${distText(s.km, units)}, Ziel ${int(stepGoal)}` : `von ${int(stepGoal)}`}</span>
+        </TickDial>
+      </div>
+      <Surface>
+      <Card className="flex flex-col items-center gap-3">
         <Segmented<'steps' | 'km' | 'both'> label="Anzeige" value={stepView} onChange={(v) => setSettings({ stepView: v })} options={[{ v: 'steps', t: 'Schritte' }, { v: 'km', t: units === 'metric' ? 'km' : 'mi' }, { v: 'both', t: 'Beides' }]} />
       </Card>
 
@@ -72,6 +73,7 @@ export default function Steps() {
         <div className="grid grid-cols-2 gap-2"><Link to="/activity" className="btn no-underline">Training</Link><Link to="/stats" className="btn no-underline">Statistik</Link></div>
       </Card>
 
+      </Surface>
     </div>
   )
 }

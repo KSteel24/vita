@@ -83,7 +83,6 @@ export default function Settings() {
       <Card className="flex flex-col gap-4">
         <h2 className="m-0 text-lg font-extrabold">Ziele und Anzeige</h2>
         <Segmented label="Einheiten" value={settings.units} onChange={(units) => setSettings({ units })} options={[{ v: 'metric', t: 'Metrisch' }, { v: 'imperial', t: 'Imperial' }]} />
-        <Segmented label="Darstellung" value={settings.theme} onChange={(theme) => setSettings({ theme })} options={[{ v: 'auto', t: 'Auto' }, { v: 'light', t: 'Hell' }, { v: 'dark', t: 'Dunkel' }]} />
         <NumberField label="Schrittziel" value={settings.stepGoal} step={500} min={1000} max={100000} suffix="Schritte" onChange={(stepGoal) => setSettings({ stepGoal })} />
         <p className="muted m-0 text-sm">Schrittlänge: {stepLenText(der.stepLen, settings.units)} {settings.stepLengthCm == null ? '(Vorschlag)' : '(manuell)'}. Anpassen auf der Startseite.</p>
         <NumberField label="Wasserziel" value={der.waterGoal} step={100} min={500} max={8000} suffix="ml" onChange={(waterGoalMl) => setSettings({ waterGoalMl })} />
