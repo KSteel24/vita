@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { ChevronDown, Trash2 } from 'lucide-react'
 import { NumberField } from '../../components/ui/Controls'
-import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, ReminderPill, RulerPicker, Tile } from '../../components/ui/Studio'
+import { Btn, Card, PageHeader } from '../../components/ui/Glass'
+import { AuraCard, ReminderPill, RulerPicker } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
@@ -13,7 +13,6 @@ import { useApp } from '../../core/store'
 import { useDaySummary } from '../../core/summary'
 import { useToday } from '../../core/today'
 import { PermissionBlock } from '../profile/Reminders'
-import { Droplet } from 'lucide-react'
 import { TimeField } from '../../components/ui/TimeField'
 
 export default function Water() {
@@ -22,6 +21,7 @@ export default function Water() {
   const der = useDerived()
   const s = useDaySummary()
   const [amount, setAmount] = useState(settings.glassMl)
+  const [more, setMore] = useState(false)
   const goal = der.waterGoal
   const glasses = glassCount(goal, settings.glassMl)
   const filled = Math.floor(s.waterMl / settings.glassMl)
@@ -43,27 +43,28 @@ export default function Water() {
 
       <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
 
-      <div className="grid grid-cols-2 gap-3">
-        <Tile tone="blue" label="Gläser" value={`${filled}`} unit={`/ ${glasses}`} ratio={filled / glasses} visual="dots" />
-        <Tile tone="teal" label="Noch offen" value={int(Math.max(0, goal - s.waterMl))} unit="ml" ratio={s.waterMl / goal} visual="bars" />
-      </div>
+      <p className="m-0 text-center text-[13px]" style={{ color: 'rgba(255,255,255,.88)' }}>
+        {filled} von {glasses} Gläsern · noch {int(Math.max(0, goal - s.waterMl))} ml
+      </p>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Heute getrunken</h2>
-        {s.water.length === 0 ? <Empty icon={<Droplet size={34} />} title="Noch nichts getrunken" text="Tippe auf Plus, sobald du ein Glas getrunken hast." /> : (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {[...s.water].reverse().map((e) => (
-              <li key={e.id} className="flex items-center gap-3 rounded-2xl py-1.5 pl-4 pr-1.5" style={{ background: 'var(--field)' }}>
-                <span className="flex-1 font-bold">{e.ml} ml</span><span className="muted text-sm">{timeText(e.ts)}</span>
-                <Btn icon aria-label={`${e.ml} ml um ${timeText(e.ts)} löschen`} onClick={() => void db.water.delete(e.id!)}><Trash2 size={18} /></Btn>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {s.water.length > 0 && (
+        <ul className="m-0 flex list-none flex-col p-0" aria-label="Heute getrunken">
+          {[...s.water].reverse().map((e) => (
+            <li key={e.id} className="flex items-center gap-3 py-1" style={{ borderBottom: '.75px solid rgba(255,255,255,.2)' }}>
+              <span className="tabnum flex-1 text-[15px]">{e.ml} ml</span>
+              <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.72)' }}>{timeText(e.ts)}</span>
+              <Btn icon aria-label={`${e.ml} ml um ${timeText(e.ts)} löschen`} onClick={() => void db.water.delete(e.id!)}><Trash2 size={16} /></Btn>
+            </li>
+          ))}
+        </ul>
+      )}
 
+      <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="press flex min-h-[44px] items-center justify-center gap-1 border-0 bg-transparent text-[13px]" style={{ color: 'rgba(255,255,255,.88)' }}>
+        Ziel und Erinnerung <ChevronDown size={16} aria-hidden="true" style={{ transform: more ? 'rotate(180deg)' : undefined, transition: 'transform .25s' }} />
+      </button>
+
+      {more && (
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Ziel und Erinnerung</h2>
         <NumberField label="Tagesziel" value={goal} step={100} min={500} max={8000} suffix="ml" hint={`Vorschlag: 35 ml pro kg = ${int(der.autoWater)} ml`} onChange={(n) => setSettings({ waterGoalMl: n })} />
         {settings.waterGoalMl != null && <Btn onClick={() => setSettings({ waterGoalMl: null })}>Vorschlag nutzen</Btn>}
         <NumberField label="Glasgröße" value={settings.glassMl} step={50} min={100} max={1000} suffix="ml" onChange={(n) => setSettings({ glassMl: n })} />
@@ -77,6 +78,7 @@ export default function Water() {
         )}
         {w.enabled && <PermissionBlock />}
       </Card>
+      )}
     </div>
   )
 }
