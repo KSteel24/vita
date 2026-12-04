@@ -3,6 +3,7 @@ import { Plus, Undo2 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useModeSwipe } from '../../core/modeSwipe'
+import { pixelRain } from '../../core/pixelRain'
 import { useApp } from '../../core/store'
 
 /* VITA Studio: the parts of the visual language. Black stage on top, light surface below.
@@ -174,9 +175,9 @@ export function fitDots(text: string, maxH = 50, maxW = 270): number {
 }
 
 /* ── Aura card: the ring with the living number, hairline rings, orbit dots, pager ─── */
-export function AuraCard({ value, label, valueText, caption = '', text, children, more }: {
+export function AuraCard({ value, label, valueText, caption = '', text, children, more, above }: {
   value: number; label: string; valueText: string; caption?: string; text: string;
-  children?: ReactNode; more?: { caption: string; text: string }[]
+  children?: ReactNode; more?: { caption: string; text: string }[]; above?: ReactNode
 }) {
   const ring = useRingAlign()
   const reduced = useReduced()
@@ -207,9 +208,50 @@ export function AuraCard({ value, label, valueText, caption = '', text, children
             </m.span>
           </AnimatePresence>
         </button>
+        {above && <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: 'calc(50% - 126px)' }}>{above}</div>}
       </div>
       {children}
     </section>
+  )
+}
+
+/* ── Tablette: bricht beim Tippen, die Pixel fallen in die neue Zahl ── */
+export function PillBreak({ name, ready, onBreak }: { name: string; ready: boolean; onBreak: () => void }) {
+  const reduced = useReduced()
+  const ref = useRef<HTMLButtonElement>(null)
+  const [ph, setPh] = useState<'idle' | 'crack' | 'split'>('idle')
+  const [cycle, setCycle] = useState(0)
+  const [shown, setShown] = useState(name)
+  useEffect(() => { if (ph === 'idle') setShown(name) }, [name, ph])
+  const go = () => {
+    if (!ready || ph !== 'idle') return
+    if (reduced || !ref.current) { onBreak(); return }
+    const r = ref.current.getBoundingClientRect()
+    const seam = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    haptic(12); setPh('crack')
+    setTimeout(() => { setPh('split'); haptic([6, 24, 6, 24, 6, 24, 6]); pixelRain(seam, onBreak) }, 200)
+    setTimeout(() => { setPh('idle'); setCycle((n) => n + 1) }, 1500)
+  }
+  const glass = 'linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.1))'
+  const rim = 'inset 0 0 0 .75px rgba(255,255,255,.75)'
+  const split = ph === 'split'
+  const half = (side: -1 | 1) => (
+    <m.span aria-hidden="true" className="block h-[52px] w-[60px]" style={{ background: glass, borderRadius: side < 0 ? '52px 8px 8px 52px' : '8px 52px 52px 8px' }}
+      initial={cycle ? { opacity: 0, scale: 0.85 } : false}
+      animate={split
+        ? { x: side * 34, y: -4, rotate: side * 16, opacity: 0, boxShadow: `${rim}, 0 0 26px rgba(255,255,255,.85)` }
+        : { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1, boxShadow: `${rim}, 0 0 ${ph === 'crack' ? 18 : 0}px rgba(255,255,255,.8)` }}
+      transition={split ? { duration: 0.45, ease: 'easeOut', opacity: { delay: 0.3, duration: 0.5 } } : { duration: 0.3 }} />
+  )
+  return (
+    <>
+      <button ref={ref} type="button" disabled={!ready} aria-label={ready ? `${name} als genommen markieren` : 'Alle Einnahmen genommen'}
+        className="relative flex h-[52px] w-[120px] items-center justify-center border-0 bg-transparent p-0" style={{ opacity: ready ? 1 : 0.4, touchAction: 'manipulation' }} onClick={go}>
+        <span key={cycle} className="flex">{half(-1)}{half(1)}</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[6px] h-10 w-px -translate-x-1/2" style={{ background: 'linear-gradient(transparent, #fff, transparent)', boxShadow: '0 0 12px rgba(255,255,255,.9)', opacity: ph === 'crack' ? 1 : 0, transition: 'opacity .15s' }} />
+      </button>
+      {ready && <span aria-hidden="true" className="mt-2 text-[12px] font-medium leading-none" style={{ color: 'rgba(255,255,255,.8)', opacity: split ? 0 : 1, transition: 'opacity .2s' }}>{shown}</span>}
+    </>
   )
 }
 

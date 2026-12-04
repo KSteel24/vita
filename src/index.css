@@ -182,3 +182,4 @@ main h2, main h3.label { text-align: center; }
 
 /* Bereichswechsel: die echte Zahl bleibt unsichtbar, solange die Punkte schwärmen */
 html[data-swarm] .aura-stage svg[data-dots] { opacity: 0 !important; }
+.aura-stage svg[data-dots] { transition: opacity .18s; }

@@ -4,7 +4,7 @@ import { useState, type ComponentType } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, ReminderPill, Tile } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, PillBreak, ReminderPill, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -39,6 +39,7 @@ export default function Supplements() {
   const rate7 = complianceRate(S, I, today, 7), rate30 = complianceRate(S, I, today, 30)
   const hist = lastDays(today, 14).map((d) => { const c = dayCompliance(S, I, d); return c.due ? Math.round((c.taken / c.due) * 100) : 0 })
   const now = Date.now()
+  const next = doses.find((d) => !takenOf(d.s.id!, d.time))
 
   const toggle = async (supId: number, time: string, on: boolean) => {
     if (on) await db.intakes.add({ supplementId: supId, day: today, time, takenAt: Date.now() }).catch(() => {})
@@ -50,7 +51,8 @@ export default function Supplements() {
       <PageHeader title="Supplements" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('supplements', { enabled: v })} label="Einnahme-Erinnerung" />} />
       <AuraCard
         value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}
-        text={`${taken}/${due}`}>
+        text={`${taken}/${due}`}
+        above={doses.length > 0 ? <PillBreak name={next?.s.name ?? ''} ready={!!next} onBreak={() => { if (next) void toggle(next.s.id!, next.time, true) }} /> : undefined}>
         <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />
       </AuraCard>
 
