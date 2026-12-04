@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { DotNumber, Ruler } from '../../components/ui/Studio'
+import { DotNumber, Ruler, useRingAlign } from '../../components/ui/Studio'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
@@ -55,6 +55,7 @@ function Routine({ to, icon, title, text, done }: { to: string; icon: ReactNode;
 }
 
 export default function Home() {
+  const ring = useRingAlign()
   const today = useToday((s) => s.day)
   const settings = useApp((x) => x.settings)
   const [picked, setPicked] = useState<string | null>(null)
@@ -100,9 +101,11 @@ export default function Home() {
       </div>
 
       <Link to="/steps" aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit' }}>
-        <span className="eyebrow">Schritte</span>
-        <DotNumber text={int(s.steps)} height={78} label={`${int(s.steps)} Schritte`} />
-        <span className="text-sm" style={{ color: 'var(--fg2)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
+        <div ref={ring.ref} className="relative flex h-[300px] w-full items-center justify-center" style={ring.style}>
+          <span className="eyebrow absolute left-0 right-0 text-center" style={{ bottom: 'calc(50% + 51px)' }}>Schritte</span>
+          <DotNumber text={int(s.steps)} height={62} label={`${int(s.steps)} Schritte`} />
+          <span className="absolute left-0 right-0 text-center text-sm" style={{ top: 'calc(50% + 43px)', color: 'var(--fg2)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
+        </div>
         <Ruler value={s.steps / settings.stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(settings.stepGoal)}`} />
       </Link>
 

@@ -1,6 +1,6 @@
 import { animate, m } from 'framer-motion'
 import { Plus } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useApp } from '../../core/store'
 
@@ -63,7 +63,7 @@ export function DotNumber({ text, height = 64, color = 'currentColor', label }: 
   }, [text])
   return (
     <span role="img" aria-label={label ?? text} className="inline-block leading-none">
-      <svg width={cells.cols * p} height={height} viewBox={`0 0 ${cells.cols * p} ${height}`} aria-hidden="true" style={{ display: 'block', overflow: 'visible' }}>
+      <svg width={cells.cols * p} height={height} viewBox={`0 0 ${cells.cols * p} ${height}`} aria-hidden="true" data-dots="" style={{ display: 'block', overflow: 'visible' }}>
         {cells.dots.map((d, i) => <circle key={i} cx={d.x * p + p / 2} cy={d.y * p + p / 2} r={p * 0.36} fill={color} />)}
       </svg>
     </span>
@@ -194,6 +194,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
   ruler?: { value: number; label: string; valueText: string }; danger?: boolean; children?: ReactNode
 }) {
   const id = useId()
+  const ring = useRingAlign()
   const reduced = useReduced()
   const v = useTween(value, 1.3)
   const paths = useMemo(() => SHAPES.map((sh) => blobPath(sh.map((r) => r * 1.32), 160, 130)), [])
@@ -205,7 +206,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
         <h2 className="m-0 text-[17px] font-medium">{title}</h2>
         {pill}
       </div>
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="aura-stage relative w-full" style={{ aspectRatio: '320 / 250' }}>
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} ref={ring.ref} className="aura-stage relative w-full" style={{ aspectRatio: '320 / 250', ...ring.style }}>
         <svg viewBox="0 0 320 260" className="aura-svg absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <radialGradient id={id}>
@@ -218,8 +219,8 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
             <m.path d={paths[0]} animate={morph} transition={reduced ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut' }} fill={`url(#${id})`} filter={`url(#${id}b)`} />
           </m.g>
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center" style={{ color: '#fff' }}>
-          <span className="eyebrow" style={{ color: 'rgba(255,255,255,.85)' }}>{caption}</span>
+        <div className="absolute inset-0 flex items-center justify-center text-center" style={{ color: '#fff' }}>
+          <span className="eyebrow absolute left-0 right-0" style={{ color: 'rgba(255,255,255,.85)', bottom: `calc(50% + ${height / 2 + 12}px)` }}>{caption}</span>
           <DotNumber text={text} height={height} label={valueText} />
         </div>
       </div>
@@ -286,4 +287,26 @@ export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }:
   const cls = `relative flex min-h-[132px] min-w-0 flex-col justify-between rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`
   const st = { background: `radial-gradient(130px 110px at 88% 12%, ${g}, transparent 70%), linear-gradient(145deg, ${a}, ${b})`, color: '#fff' }
   return to ? <a href={`#${to}`} className={cls} style={st}>{body}</a> : <div className={cls} style={st}>{body}</div>
+}
+
+/* Shifts an element down or up so its centre sits on the ring of the page picture. */
+export function useRingAlign() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [dy, setDy] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const shell = el?.closest('.shell') as HTMLElement | null
+    if (!el || !shell) return
+    const run = () => {
+      const f = parseFloat(getComputedStyle(shell).getPropertyValue('--ring-y'))
+      if (!f) { setDy(0); return }
+      let top = 0
+      for (let n: HTMLElement | null = el; n && n !== shell; n = n.offsetParent as HTMLElement | null) top += n.offsetTop
+      setDy((cur) => Math.round(f * shell.clientHeight - (top - cur + el.offsetHeight / 2)))
+    }
+    run()
+    window.addEventListener('resize', run)
+    return () => window.removeEventListener('resize', run)
+  }, [])
+  return { ref, style: { marginTop: dy } as const }
 }
