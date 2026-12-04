@@ -189,7 +189,7 @@ export function ActionPill({ label, onClick, icon, disabled, aria }: { label: st
 }
 
 /* Width of a dot-matrix text in dot units, and the height that makes it fit inside the ring. */
-export function fitDots(text: string, maxH = 50, maxW = 135): number {
+export function fitDots(text: string, maxH = 50, maxW = 270): number {
   let units = -1
   for (const ch of text) units += (G[ch] ?? G[' '])[0].length + 1
   return Math.min(maxH, (maxW / Math.max(units, 5)) * 7)
@@ -221,7 +221,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
           onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>
-              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: 'calc(100% + 16px)', color: 'rgba(255,255,255,.75)' }}>{title}</span>
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: 'calc(100% + 18px)', color: 'rgba(255,255,255,.75)' }}>{title}</span>
               <DotNumber text={cur.text} height={h} label={`${cur.text} ${cur.caption}`} />
               <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>{cur.caption}</span>
             </m.span>
