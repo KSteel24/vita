@@ -1,18 +1,31 @@
 import { AnimatePresence, m } from 'framer-motion'
-import { memo } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
 import type { Scene } from './scenes'
 import { useReduced } from './Studio'
 
-const CY = 437 // centre of the aura on a 874 px screen
 
 /** The aura is the whole background: dark core, area colour, saturated edge. It scrolls away with the content. */
 export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
   const reduced = useReduced()
   const a = scene.aura
-  const grad = `radial-gradient(ellipse 460px 500px at 50% ${CY + 60}px, ${a.core} 0%, ${a.c1} 20%, ${a.c2} 38%, ${a.c3} 56%, ${a.c4} 74%, ${a.edge} 100%)`
+  const box = useRef<HTMLDivElement>(null)
+  const [H, setH] = useState(874)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const run = () => setH(el.clientHeight || 874)
+    run()
+    const ro = new ResizeObserver(run)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // the dark core sits exactly where the page puts its big number: ring fraction of the real screen height
+  const CY = Math.round((scene.ringY ?? 0.5) * H)
+  const k = H / 874
+  const grad = `radial-gradient(ellipse ${Math.round(460)}px ${Math.round(500 * k)}px at 50% ${CY + 60}px, ${a.core} 0%, ${a.c1} 20%, ${a.c2} 38%, ${a.c3} 56%, ${a.c4} 74%, ${a.edge} 100%)`
   const rim = `radial-gradient(ellipse 120% 220px at 50% 60px, ${a.c4}55, transparent 75%), radial-gradient(ellipse 120% 220px at 50% ${CY * 2 - 20}px, ${a.c4}55, transparent 75%)`
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: a.edge }} aria-hidden="true">
+    <div ref={box} className="absolute inset-0 overflow-hidden" style={{ background: a.edge }} aria-hidden="true">
       <AnimatePresence initial={false}>
         <m.div key={scene.id} className="absolute inset-0" style={{ background: a.edge }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
           <div className="absolute inset-0" style={{ transform: 'translate3d(0, calc(var(--scroll, 0) * -1px), 0)', willChange: 'transform' }}>
