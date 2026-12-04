@@ -232,22 +232,23 @@ export function PillBreak({ name, ready, onBreak }: { name: string; ready: boole
     setTimeout(() => { setPh('split'); haptic([6, 24, 6, 24, 6, 24, 6]); pixelRain(seam, onBreak) }, 200)
     setTimeout(() => { setPh('idle'); setCycle((n) => n + 1) }, 1500)
   }
-  const glass = 'linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.1))'
-  const rim = 'inset 0 0 0 .75px rgba(255,255,255,.75)'
+  const glass = 'linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.48))'
   const split = ph === 'split'
   const half = (side: -1 | 1) => (
     <m.span aria-hidden="true" className="block h-[52px] w-[60px]" style={{ background: glass, borderRadius: side < 0 ? '52px 8px 8px 52px' : '8px 52px 52px 8px' }}
       initial={cycle ? { opacity: 0, scale: 0.85 } : false}
       animate={split
-        ? { x: side * 34, y: -4, rotate: side * 16, opacity: 0, boxShadow: `${rim}, 0 0 26px rgba(255,255,255,.85)` }
-        : { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1, boxShadow: `${rim}, 0 0 ${ph === 'crack' ? 18 : 0}px rgba(255,255,255,.8)` }}
+        ? { x: side * 34, y: -4, rotate: side * 16, opacity: 0, boxShadow: '0 0 34px rgba(255,255,255,.95)' }
+        : { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1, boxShadow: `0 0 ${ph === 'crack' ? 38 : 22}px rgba(255,255,255,${ph === 'crack' ? 0.95 : 0.55})` }}
       transition={split ? { duration: 0.45, ease: 'easeOut', opacity: { delay: 0.3, duration: 0.5 } } : { duration: 0.3 }} />
   )
   return (
     <>
       <button ref={ref} type="button" disabled={!ready} aria-label={ready ? `${name} als genommen markieren` : 'Alle Einnahmen genommen'}
         className="relative flex h-[52px] w-[120px] items-center justify-center border-0 bg-transparent p-0" style={{ opacity: ready ? 1 : 0.4, touchAction: 'manipulation' }} onClick={go}>
-        <span key={cycle} className="flex">{half(-1)}{half(1)}</span>
+        <span aria-hidden="true" className="glow-breathe pointer-events-none absolute -inset-5 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(255,255,255,.4), transparent)', opacity: ready ? undefined : 0 }} />
+        <span key={cycle} className="relative flex">{half(-1)}{half(1)}</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[9px] h-[34px] w-px -translate-x-1/2" style={{ background: 'rgba(120,20,90,.28)', opacity: ph === 'idle' ? 1 : 0, transition: 'opacity .1s' }} />
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[6px] h-10 w-px -translate-x-1/2" style={{ background: 'linear-gradient(transparent, #fff, transparent)', boxShadow: '0 0 12px rgba(255,255,255,.9)', opacity: ph === 'crack' ? 1 : 0, transition: 'opacity .15s' }} />
       </button>
       {ready && <span aria-hidden="true" className="mt-2 text-[12px] font-medium leading-none" style={{ color: 'rgba(255,255,255,.8)', opacity: split ? 0 : 1, transition: 'opacity .2s' }}>{shown}</span>}
