@@ -36,7 +36,7 @@ export default function Sleep() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Schlaf" />
-      <Card className="flex flex-col items-center gap-3 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-3">
         <Ring value={lastMin / goal} label="Letzte Nacht" valueText={`${durText(lastMin)} von ${durText(goal)}`} color="#a493ff" color2="#d9b8ff">
           <Moon size={44} fill="#e6dcff" color="#e6dcff" aria-hidden="true" style={{ filter: 'drop-shadow(0 0 12px #b9a8ff)' }} />
           <div className="tabnum whitespace-nowrap text-[34px] font-black leading-none">{lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '–'}<span className="text-lg"> h</span></div>

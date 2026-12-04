@@ -54,7 +54,7 @@ function Motif({ scene }: { scene: Scene }) {
         </g>
       )
     case 'sun':
-      return <g><circle cx={200} cy={270} r={44} fill="#fff6dc" opacity=".92" /><Cloud x={80} y={220} s={0.9} o={0.5} delay={6} /><Cloud x={330} y={300} s={1} o={0.45} delay={1} /></g>
+      return <g><circle cx={335} cy={185} r={30} fill="#fff6dc" opacity=".9" /><Cloud x={80} y={220} s={0.9} o={0.5} delay={6} /><Cloud x={330} y={300} s={1} o={0.45} delay={1} /></g>
     case 'lake':
       return (
         <g>

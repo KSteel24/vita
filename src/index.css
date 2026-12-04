@@ -26,7 +26,7 @@ button { cursor: pointer; }
 }
 [data-mode="light"] {
   --fg: #0b1630; --fg2: rgba(11,22,48,.80); --fg3: rgba(11,22,48,.64);
-  --glass: rgba(255,255,255,.66); --glass-strong: rgba(255,255,255,.84);
+  --glass: rgba(255,255,255,.56); --glass-strong: rgba(255,255,255,.80);
   --glass-border: rgba(255,255,255,.85); --field: rgba(11,22,48,.08);
   --on-accent: #04121f; --danger: #b3261e; --ok: #0b6b3a;
   --veil: rgba(255,255,255,.34); color-scheme: light;
@@ -42,6 +42,12 @@ button { cursor: pointer; }
   box-shadow: 0 14px 34px rgba(4,8,24,.28), inset 0 1px 0 rgba(255,255,255,.28);
 }
 .glass-sm { border-radius: 20px; }
+/* Ring floats on the scene; secondary content in the same card gets its own glass panel. */
+.glass.hero-free { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 0 0; }
+.hero-free > :not([role="progressbar"]) {
+  box-sizing: border-box; width: 100%; padding: 12px; text-align: center; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 10px 26px rgba(4,8,24,.18);
+}
 .field {
   background: var(--field); border: 1px solid var(--glass-border); border-radius: 16px;
   min-height: 44px; padding: 0 14px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;

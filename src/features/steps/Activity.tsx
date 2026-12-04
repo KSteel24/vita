@@ -1,12 +1,14 @@
 import { Play, Square, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
+import { BarChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
 import { ShoeIcon } from '../../components/ui/Icons'
 import { Ring } from '../../components/ui/Ring'
 import { TextField } from '../../components/ui/Controls'
 import { toast } from '../../components/ui/Toast'
 import { workoutKcal } from '../../core/calc'
+import { WEEKDAYS, addDays, lastDays, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { durText, int, timeText } from '../../core/format'
 import { useApp } from '../../core/store'
@@ -16,6 +18,7 @@ import { useToday } from '../../core/today'
 export const WORKOUT_TYPES = [
   { name: 'Gehen', met: 3.5 }, { name: 'Wandern', met: 6 }, { name: 'Laufen', met: 9.8 }, { name: 'Radfahren', met: 7.5 },
   { name: 'Schwimmen', met: 7 }, { name: 'Krafttraining', met: 5 }, { name: 'HIIT', met: 8 }, { name: 'Yoga', met: 2.5 },
+  { name: 'Rudern', met: 7 }, { name: 'Pilates', met: 3 }, { name: 'Tanzen', met: 5 }, { name: 'Fußball', met: 7 }, { name: 'Seilspringen', met: 11 }, { name: 'Boxen', met: 9 },
 ] as const
 
 const GOAL_MIN = 30
@@ -29,9 +32,15 @@ export default function Activity() {
   const [custom, setCustom] = useState('')
   const [t0, setT0] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
-  const recent = useLiveQuery(() => db.workouts.orderBy('ts').reverse().limit(8).toArray(), [])
+  const hist = useLiveQuery(() => db.workouts.where('day').between(addDays(day, -29), day, true, true).toArray(), [day])
   useEffect(() => { if (t0 == null) return; const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [t0])
 
+  const week = lastDays(day, 7)
+  const weekMin = week.map((d) => (hist ?? []).filter((x) => x.day === d).reduce((a, x) => a + x.minutes, 0))
+  const byDay = [...new Set((hist ?? []).map((x) => x.day))].sort().reverse().map((d) => {
+    const items = (hist ?? []).filter((x) => x.day === d).sort((a, b) => b.ts - a.ts)
+    return { d, items, min: items.reduce((a, x) => a + x.minutes, 0), kcal: items.reduce((a, x) => a + x.kcal, 0) }
+  })
   const w = WORKOUT_TYPES[type]
   const todayMin = s.workouts.reduce((a, x) => a + x.minutes, 0)
   const save = async (mins: number) => {
@@ -46,7 +55,7 @@ export default function Activity() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Aktivität" back="/" />
-      <Card className="flex flex-col items-center gap-3 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-3">
         <Ring value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`} color="var(--accent)" color2="var(--accent-2)">
           <ShoeIcon size={42} />
           <div className="tabnum text-4xl font-black leading-none">{todayMin}</div>
@@ -80,17 +89,30 @@ export default function Activity() {
           : <Btn onClick={() => { void save(Math.max(1, elapsedMin)); setT0(null) }}><Square size={18} /> Stopp und speichern</Btn>}
       </Card>
 
+      <Card className="flex flex-col gap-3">
+        <h2 className="m-0 text-lg font-extrabold">Diese Woche</h2>
+        <BarChart title="Trainingsminuten" color="var(--chart)" color2="var(--chart2)" goal={GOAL_MIN} height={110} values={weekMin} labels={week.map((d) => WEEKDAYS[weekdayIndex(d)])} format={(n) => `${int(n)} min`} />
+        <p className="muted m-0 text-sm">{int(weekMin.reduce((a, b) => a + b, 0))} Minuten in 7 Tagen, {weekMin.filter((m) => m >= GOAL_MIN).length} Tage am Ziel.</p>
+      </Card>
+
       <Card>
-        <h2 className="m-0 mb-2 text-lg font-extrabold">Zuletzt</h2>
-        {!recent?.length ? <Empty icon={<ShoeIcon size={34} />} title="Noch kein Training" text="Dein erstes Training erscheint hier." /> : (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {recent.map((x) => (
-              <li key={x.id} className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: 'var(--field)' }}>
-                <div className="flex-1"><div className="font-bold">{x.name}</div><div className="muted text-xs">{x.day === day ? 'Heute' : x.day}, {timeText(x.ts)}, {durText(x.minutes)}, {int(x.kcal)} kcal</div></div>
-                <Btn icon aria-label={`${x.name} löschen`} onClick={() => void db.workouts.delete(x.id!)}><Trash2 size={18} /></Btn>
-              </li>
+        <h2 className="m-0 mb-2 text-lg font-extrabold">Verlauf, 30 Tage</h2>
+        {!byDay.length ? <Empty icon={<ShoeIcon size={34} />} title="Noch kein Training" text="Dein erstes Training erscheint hier." /> : (
+          <div className="flex flex-col gap-3">
+            {byDay.map(({ d, items, min, kcal }) => (
+              <section key={d} aria-label={d === day ? 'Heute' : d}>
+                <div className="mb-1 flex items-baseline justify-between px-1"><h3 className="m-0 text-sm font-extrabold">{d === day ? 'Heute' : new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })}</h3><span className="muted text-xs">{durText(min)}, {int(kcal)} kcal</span></div>
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {items.map((x) => (
+                    <li key={x.id} className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: 'var(--field)' }}>
+                      <div className="min-w-0 flex-1"><div className="truncate font-bold">{x.name}</div><div className="muted text-xs">{timeText(x.ts)}, {durText(x.minutes)}, {int(x.kcal)} kcal</div></div>
+                      <Btn icon aria-label={`${x.name} löschen`} onClick={() => void db.workouts.delete(x.id!)}><Trash2 size={18} /></Btn>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         )}
       </Card>
     </div>

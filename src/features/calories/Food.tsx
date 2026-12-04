@@ -35,7 +35,7 @@ export default function Food() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Ernährung" />
-      <Card className="flex flex-col items-center gap-3 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-3">
         <Ring value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
           color={over ? '#ff5d52' : 'var(--accent)'} color2={over ? '#ff9a6a' : 'var(--accent-2)'}>
           <Utensils size={38} aria-hidden="true" />

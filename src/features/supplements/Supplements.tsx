@@ -49,7 +49,7 @@ export default function Supplements() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Supplements" />
-      <Card className="flex flex-col items-center gap-3 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-3">
         <Ring value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`} color="var(--accent)" color2="var(--accent-2)">
           <CapsuleArt size={58} />
           <div className="tabnum text-4xl font-black leading-none">{taken}/{due}</div>

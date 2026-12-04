@@ -30,7 +30,7 @@ export default function Steps() {
   return (
     <div className="stack flex flex-col gap-4">
       <PageHeader title="Schritte" back="/" />
-      <Card className="flex flex-col items-center gap-3 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-3">
         <Ring value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`} color="var(--accent)" color2="var(--accent-2)">
           <ShoeIcon size={44} className="mb-1" />
           <div className="tabnum text-[38px] font-black leading-none" aria-hidden={stepView === 'km'}>{stepView === 'km' ? distText(s.km, units) : int(s.steps)}</div>

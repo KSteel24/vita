@@ -22,7 +22,7 @@ export default function Burn() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Verbrannt" back="/" />
-      <Card className="flex flex-col items-center gap-2 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-2">
         <Ring value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`} color="#ff6a3d" color2="#ffb347">
           <FlameArt size={64} />
           <div className="tabnum text-4xl font-black leading-none">{int(s.burned)}</div>

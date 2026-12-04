@@ -38,13 +38,13 @@ export default function Water() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Wasser" />
-      <Card className="flex flex-col items-center gap-2 pt-6">
+      <Card className="hero-free flex flex-col items-center gap-2">
         <Ring value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`} color="#5cc8ff" color2="#9be7ff">
           <Droplet size={40} fill="#7fd6ff" color="#bff0ff" aria-hidden="true" />
           <div className="tabnum text-4xl font-black leading-none">{int(s.waterMl)}</div>
           <div className="muted text-sm">von {int(goal)} ml</div>
         </Ring>
-        <div className="-mt-1"><WaterGlass level={Math.min(1, s.waterMl / goal)} size={170} /></div>
+        <div className="flex justify-center"><WaterGlass level={Math.min(1, s.waterMl / goal)} size={170} /></div>
         <div className="flex flex-wrap justify-center gap-1.5" role="img" aria-label={`${filled} von ${glasses} Gläsern getrunken`}>
           {Array.from({ length: slots }, (_, i) => <GlassSlot key={i} filled={i < filled} />)}
           {glasses > slots && <span className="muted self-center text-sm">+{glasses - slots}</span>}
