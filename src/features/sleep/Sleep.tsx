@@ -2,9 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Moon, Plus, Sunrise, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
-import { NumberField, Stars, TextField, Toggle } from '../../components/ui/Controls'
+import { NumberField, Stars, TextField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, Horizon, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -35,7 +35,7 @@ export default function Sleep() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Schlaf" />
+      <PageHeader title="Schlaf" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('sleep', { enabled: v })} label="Schlafenszeit-Erinnerung" />} />
       <WeekPills days={r.days} values={r.days.map((_, i) => (mins[i] ?? 0) / goal)} today={today} />
 
       <AuraCard title="Letzte Nacht" pill={<span className="aura-pill">Ziel {durText(goal)}</span>}
@@ -47,6 +47,8 @@ export default function Sleep() {
           : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><Btn variant="primary" onClick={() => setSheet('morning')}><Sunrise size={18} /> Guten Morgen</Btn><Btn onClick={() => setSleepStart(null)}>Abbrechen</Btn></div>}
         <Btn className="w-full" onClick={() => setSheet('manual')}><Plus size={18} /> Nachträglich eintragen</Btn>
       </AuraCard>
+
+      {last && <Horizon progress={lastMin / goal} left={[timeText(last.bed), 'Eingeschlafen']} right={[timeText(last.wake), 'Aufgewacht']} centre={lastMin >= goal ? 'Ziel erreicht' : `${durText(goal - lastMin)} fehlen`} label={`Letzte Nacht von ${timeText(last.bed)} bis ${timeText(last.wake)}`} />}
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="violet" label="Durchschnitt" value={logged.length ? durText(avg) : '–'} sub="letzte 7 Tage" ratio={avg / goal} visual="ruler" />
@@ -80,7 +82,7 @@ export default function Sleep() {
       )}
 
       <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between"><span className="font-bold">Schlafenszeit-Erinnerung</span><Toggle checked={rem.enabled} onChange={(v) => setReminders('sleep', { enabled: v })} label="Schlafenszeit-Erinnerung" /></div>
+        <h2 className="m-0 text-lg font-extrabold">Erinnerung</h2><p className="muted m-0 text-sm">Ein- oder ausschalten: Schalter oben rechts.</p>
         {rem.enabled && <><TimeField label="Uhrzeit" value={rem.time} onChange={(v) => setReminders('sleep', { time: v })} /><PermissionBlock /></>}
       </Card>
 

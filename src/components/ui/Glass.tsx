@@ -10,7 +10,7 @@ export function Card({ className = '', ...p }: HTMLAttributes<HTMLDivElement>) {
 export function PageHeader({ title, back, right }: { title: string; back?: boolean | string; right?: ReactNode }) {
   const nav = useNavigate()
   return (
-    <header className="mb-1 flex items-center gap-3 pt-1">
+    <header className="mb-1 flex min-h-[44px] items-center gap-3 pt-1">
       {back && (
         <button className="btn iconbtn shrink-0" aria-label="Zurück" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))}>
           <ChevronLeft size={22} />

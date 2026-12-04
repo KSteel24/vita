@@ -1,6 +1,7 @@
 import { AnimatePresence, m } from 'framer-motion'
 import { memo } from 'react'
 import type { Scene } from './scenes'
+import { useReduced } from './Studio'
 
 /** Every picture is scaled so its ring is exactly this wide, so all areas look the same size. */
 export const RING_D = 330
@@ -11,6 +12,7 @@ const spot = (c: string) => `radial-gradient(closest-side, ${c}, transparent)`
 
 /** Black stage with three soft, slowly drifting light fields. Cheap to paint: gradients only. */
 export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
+  const reduced = useReduced()
   const [a, b, c] = scene.blobs
   const pastel = !!scene.light && !scene.bg
   return (
@@ -25,8 +27,11 @@ export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
               <>
                 <div className="absolute inset-0" style={{ background: `linear-gradient(${f.top}, ${f.bottom})` }} />
                 <div className="absolute inset-0" style={{ transform: 'translate3d(0, calc(var(--scroll, 0) * -1px), 0)', willChange: 'transform' }}>
-                  <img src={scene.bg} alt="" decoding="async" className="absolute max-w-none"
-                    style={{ width: f.w * k, height: f.h * k, left: `calc(50% - ${f.cx * f.w * k}px)`, top: `calc(50% - ${f.cy * f.h * k}px)`, ...FEATHER }} />
+                  <m.img src={scene.bg} alt="" decoding="async" className="absolute max-w-none"
+                    style={{ width: f.w * k, height: f.h * k, left: `calc(50% - ${f.cx * f.w * k}px)`, top: `calc(50% - ${f.cy * f.h * k}px)`, transformOrigin: `${f.cx * 100}% ${f.cy * 100}%`, ...FEATHER }}
+                    animate={reduced ? undefined : { scale: [1, 1.045, 1], rotate: [0, 1.2, 0] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
+                  {!reduced && <m.div className="pointer-events-none absolute rounded-full" style={{ width: 460, height: 460, left: 'calc(50% - 230px)', top: 'calc(50% - 230px)', mixBlendMode: 'screen', background: `radial-gradient(closest-side, ${scene.hot}88, transparent)` }}
+                    animate={{ opacity: [0, 0.55, 0], scale: [0.85, 1.08, 0.85] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />}
                 </div>
               </>
             )

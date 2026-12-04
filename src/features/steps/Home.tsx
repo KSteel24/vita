@@ -27,13 +27,14 @@ function Delta({ pct, neutral }: { pct: number | null; neutral?: boolean }) {
   return <span className="text-xs font-semibold" style={{ color: neutral ? 'rgba(255,255,255,.85)' : pct >= 0 ? '#9af0bd' : '#ffb3a8' }}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)} % zum Vortag</span>
 }
 
-const look = (a: string, b: string, glow: string, at = '86% 14%'): CSSProperties => ({
-  background: `radial-gradient(120px 100px at ${at}, ${glow}, transparent 70%), linear-gradient(145deg, ${a}, ${b})`, color: '#fff',
+const look = (_a: string, _b: string, glow: string, at = '86% 14%'): CSSProperties => ({
+  background: `radial-gradient(130px 110px at ${at}, ${glow.replace(/[\d.]+\)$/, '.38)')}, transparent 72%), rgba(255,255,255,.06)`, color: '#fff',
+  border: '1px solid rgba(255,255,255,.3)', WebkitBackdropFilter: 'blur(14px)', backdropFilter: 'blur(14px)',
 })
 
 function Tile({ to, label, icon, value, sub, delta, neutral, style, wide }: { to: string; label: string; icon: ReactNode; value: ReactNode; sub: string; delta?: number | null; neutral?: boolean; style: CSSProperties; wide?: boolean }) {
   return (
-    <Link to={to} className={`flex min-h-[148px] min-w-0 flex-col justify-between rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`} style={style}>
+    <Link to={to} className={`tile flex min-h-[148px] min-w-0 flex-col justify-between rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`} style={style}>
       <span className="flex items-center gap-2 text-[13px] font-medium" style={{ color: 'rgba(255,255,255,.9)' }}><span aria-hidden="true">{icon}</span>{label}</span>
       <span>
         <span className="tabnum block whitespace-nowrap text-[28px] font-medium leading-none tracking-tight">{value}</span>

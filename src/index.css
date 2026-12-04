@@ -143,3 +143,13 @@ input[type="time"].field::-webkit-date-and-time-value, input[type="date"].field:
 .shell[data-bg="img"][data-page="dark"] :is(.eyebrow, p, h2, h1) { text-shadow: 0 0 12px rgba(0,0,0,.8), 0 1px 3px rgba(0,0,0,.55); }
 .shell[data-bg="img"] .aura-pill { background: rgba(11,11,13,.38); color: #f4f1ea; }
 .shell[data-bg="img"][data-page="pastel"] .aura-pill { background: rgba(21,19,15,.14); color: #15130f; }
+
+/* Aura UI: outlined glass tiles, quiet pill action */
+.shell { --tile-line: rgba(255,255,255,.3); --tile-bg: rgba(255,255,255,.06); --tile-glow: .6; }
+.shell[data-page="pastel"] { --tile-line: rgba(21,19,15,.24); --tile-bg: rgba(255,255,255,.32); --tile-glow: .42; }
+.tile { border: 1px solid var(--tile-line); background: var(--tile-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: tileIn .7s cubic-bezier(.2,.8,.2,1) both; }
+.tile:nth-child(2) { animation-delay: 70ms; } .tile:nth-child(3) { animation-delay: 140ms; } .tile:nth-child(4) { animation-delay: 210ms; } .tile:nth-child(5) { animation-delay: 280ms; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+.pill-action, .aura-card .pill-action { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.32); color: var(--fg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; }
+.shell[data-page="pastel"] .pill-action { background: rgba(21,19,15,.1); border-color: rgba(21,19,15,.22); }
+.shell[data-bg="img"] .pill-action { box-shadow: none; }

@@ -1,5 +1,5 @@
-import { animate, m } from 'framer-motion'
-import { Plus } from 'lucide-react'
+import { AnimatePresence, animate, m } from 'framer-motion'
+import { Check, Plus, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useApp } from '../../core/store'
@@ -190,10 +190,10 @@ export function ActionPill({ label, onClick, icon, disabled, aria }: { label: st
   )
 }
 
-/* ── Aura card: the coloured main card of every area ─────────── */
-export function AuraCard({ title, pill, value, label, valueText, caption, text, height = 46, children, ruler, danger }: {
+/* ── Aura card: header, living number in the picture's ring, pager, trail ─── */
+export function AuraCard({ title, pill, value, label, valueText, caption, text, height = 64, children, ruler, danger, more }: {
   title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string; height?: number
-  ruler?: { value: number; label: string; valueText: string }; danger?: boolean; children?: ReactNode
+  ruler?: { value: number; label: string; valueText: string }; danger?: boolean; children?: ReactNode; more?: { caption: string; text: string }[]
 }) {
   const id = useId()
   const ring = useRingAlign()
@@ -202,13 +202,19 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
   const paths = useMemo(() => SHAPES.map((sh) => blobPath(sh.map((r) => r * 1.32), 160, 130)), [])
   const morph = { d: [paths[0], paths[1], paths[2], paths[0]] }
   const scale = 0.8 + 0.2 * v
+  const views = [{ caption, text }, { caption: 'Prozent', text: String(Math.round(clamp(value) * 100)) }, ...(more ?? [])]
+  const [idx, setIdx] = useState(0)
+  const cur = views[idx % views.length]
+  const step = (d: number) => { setIdx((i) => (i + d + views.length) % views.length); haptic(6) }
+  const down = useRef(0)
   return (
     <section className="aura-card flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="m-0 text-[17px] font-medium">{title}</h2>
         {pill}
       </div>
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} ref={ring.ref} className="aura-stage relative w-full" style={{ aspectRatio: '320 / 250', ...ring.style }}>
+      <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
+        <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
         <svg viewBox="0 0 320 260" className="aura-svg absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <radialGradient id={id}>
@@ -221,12 +227,23 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
             <m.path d={paths[0]} animate={morph} transition={reduced ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut' }} fill={`url(#${id})`} filter={`url(#${id}b)`} />
           </m.g>
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center text-center" style={{ color: '#fff' }}>
-          <span className="eyebrow absolute left-0 right-0" style={{ color: 'rgba(255,255,255,.85)', bottom: `calc(50% + ${height / 2 + 12}px)` }}>{caption}</span>
-          <DotNumber text={text} height={height} label={valueText} />
-        </div>
+        <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
+          aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
+          onPointerDown={(e) => { down.current = e.clientX }}
+          onPointerUp={(e) => { const dx = e.clientX - down.current; if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1) }}
+          onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>
+              <DotNumber text={cur.text} height={height} label={`${cur.text} ${cur.caption}`} />
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 14px)', color: 'rgba(255,255,255,.88)' }}>{cur.caption}</span>
+            </m.span>
+          </AnimatePresence>
+        </button>
       </div>
       {ruler && <Trail {...ruler} />}
+      <div aria-hidden="true" className="flex items-center justify-center gap-2">
+        {views.map((_, i) => <span key={i} className="rounded-full transition-all duration-300" style={{ width: i === idx ? 9 : 6, height: i === idx ? 9 : 6, background: 'var(--fg)', opacity: i === idx ? 1 : 0.35 }} />)}
+      </div>
       {children}
     </section>
   )
@@ -255,37 +272,48 @@ export function WeekPills({ days, values, today }: { days: string[]; values: num
   )
 }
 
-/* ── Bento tile ──────────────────────────────────────────────── */
+/* ── Glass tile: outlined, translucent, with a tiny instrument inside ── */
 const TONES = {
-  sage: ['#2f5d3d', '#14301f', 'rgba(200,242,107,.5)'], pink: ['#a3216f', '#3a1040', 'rgba(255,122,200,.5)'], blue: ['#1b3f8f', '#0b1d4a', 'rgba(111,208,255,.55)'],
-  orange: ['#b8431c', '#4e1a14', 'rgba(255,179,71,.55)'], violet: ['#4a2f9c', '#1a1140', 'rgba(224,128,224,.5)'], teal: ['#14636f', '#0a2a33', 'rgba(111,224,208,.5)'], amber: ['#8f5a14', '#3a2208', 'rgba(244,199,106,.5)'],
+  sage: 'rgba(200,242,107,.55)', pink: 'rgba(255,122,200,.55)', blue: 'rgba(111,208,255,.6)', orange: 'rgba(255,179,71,.6)',
+  violet: 'rgba(200,140,255,.55)', teal: 'rgba(111,224,208,.55)', amber: 'rgba(244,199,106,.6)',
 } as const
 export type Tone = keyof typeof TONES
 
+function Gauge({ r }: { r: number }) {
+  const R = 28, C = 2 * Math.PI * R
+  return (
+    <svg width="64" height="64" viewBox="0 0 72 72" aria-hidden="true" className="absolute right-3.5 top-3.5">
+      <circle cx="36" cy="36" r={R} fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="3" />
+      <circle cx="36" cy="36" r={R} fill="none" stroke="var(--accent-2)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - r)} transform="rotate(-90 36 36)" style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)' }} />
+      <text x="36" y="42" textAnchor="middle" fontSize="19" fontWeight="500" fill="currentColor">{Math.round(r * 100)}</text>
+    </svg>
+  )
+}
+
 export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }: { tone: Tone; label: string; value: string; unit?: string; sub?: string; wide?: boolean; ratio?: number; visual?: 'ruler' | 'dots'; to?: string }) {
-  const [a, b, g] = TONES[tone]
   const r = clamp(ratio ?? 0)
+  const dot = /^[0-9.,:/ -]+$/.test(value)
   const body = (
     <>
-      <span className="text-[13px] font-medium" style={{ color: 'rgba(255,255,255,.9)' }}>{label}</span>
-      {wide && ratio !== undefined && (
-        <span aria-hidden="true" className="absolute right-4 top-4 grid h-[72px] w-[72px] place-items-center rounded-full text-[20px] font-medium" style={{ border: '1.5px solid rgba(255,255,255,.55)' }}>{Math.round(r * 100)}</span>
-      )}
-      <span>
-        <span className="tabnum block whitespace-nowrap text-[30px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[14px] font-normal" style={{ color: 'rgba(255,255,255,.85)' }}>{unit}</span>}</span>
-        {sub && <span className="mt-1 block truncate text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}>{sub}</span>}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[28px]" style={{ background: `radial-gradient(130px 110px at 90% 6%, ${TONES[tone]}, transparent 72%)`, opacity: 'var(--tile-glow)' }} />
+      <span className="relative text-[13px] font-semibold leading-tight">{label}</span>
+      {wide && ratio !== undefined && <Gauge r={r} />}
+      <span className="relative">
+        {dot
+          ? <span className="flex items-end gap-1.5"><DotNumber text={value} height={26} label={`${value}${unit ? ' ' + unit : ''}`} />{unit && <span className="pb-px text-[13px]" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>
+          : <span className="tabnum block whitespace-nowrap text-[26px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[13px] font-normal" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>}
+        {sub && <span className="mt-1.5 block truncate text-[13px]" style={{ color: 'var(--fg2)' }}>{sub}</span>}
         {visual === 'ruler' && (
-          <span aria-hidden="true" className="mt-2 flex justify-between">{Array.from({ length: 14 }, (_, i) => <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? '#f2d94a' : '#fff', opacity: i + 0.5 <= r * 14 ? 0.95 : 0.26 }} />)}</span>
+          <span aria-hidden="true" className="mt-2.5 flex justify-between">{Array.from({ length: 14 }, (_, i) => <span key={i} className="rounded-full" style={{ width: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? 7 : 5, height: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? 7 : 5, background: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? 'var(--accent-2)' : 'var(--fg)', opacity: i + 0.5 <= r * 14 ? 0.95 : 0.24, alignSelf: 'center' }} />)}</span>
         )}
         {visual === 'dots' && (
-          <span aria-hidden="true" className="mt-2 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: '#fff', opacity: i < Math.round(r * 7) ? 0.95 : 0.28 }} />)}</span>
+          <span aria-hidden="true" className="mt-2.5 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 }} />)}</span>
         )}
       </span>
     </>
   )
-  const cls = `relative flex min-h-[132px] min-w-0 flex-col justify-between rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`
-  const st = { background: `radial-gradient(130px 110px at 88% 12%, ${g}, transparent 70%), linear-gradient(145deg, ${a}, ${b})`, color: '#fff' }
-  return to ? <a href={`#${to}`} className={cls} style={st}>{body}</a> : <div className={cls} style={st}>{body}</div>
+  const cls = `tile relative flex min-h-[132px] min-w-0 flex-col justify-between overflow-hidden rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`
+  return to ? <a href={`#${to}`} className={cls} style={{ color: 'var(--fg)' }}>{body}</a> : <div className={cls} style={{ color: 'var(--fg)' }}>{body}</div>
 }
 
 /* Shifts an element down or up so its centre sits on the ring of the page picture. */
@@ -308,4 +336,85 @@ export function useRingAlign() {
     return () => window.removeEventListener('resize', run)
   }, [])
   return { ref, style: { marginTop: dy } as const }
+}
+
+/* ── Reminder pill: "An" with a white knob, lives in the page header ── */
+export function ReminderPill({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => { haptic(8); onChange(!checked) }}
+      className="relative flex h-11 w-[88px] shrink-0 items-center rounded-full border text-sm font-medium"
+      style={{ background: checked ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.08)', borderColor: 'var(--tile-line)', color: 'var(--fg)', WebkitBackdropFilter: 'blur(14px)', backdropFilter: 'blur(14px)' }}>
+      <span aria-hidden="true" className="absolute transition-all duration-300" style={{ left: checked ? 16 : 52, opacity: 0.9 }}>{checked ? 'An' : 'Aus'}</span>
+      <m.span aria-hidden="true" className="absolute top-1 h-8 w-8 rounded-full" style={{ background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,.25)' }} initial={false} animate={{ left: checked ? 48 : 6 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }} />
+    </button>
+  )
+}
+
+/* ── Dial: a fan of ticks you drag along, with a marker holding the value ── */
+export function Dial({ value, min, max, step, onChange, label, unit }: { value: number; min: number; max: number; step: number; onChange: (n: number) => void; label: string; unit: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const pressed = useRef(false)
+  const t = (value - min) / (max - min)
+  const set = (clientX: number) => {
+    const r = ref.current?.getBoundingClientRect(); if (!r) return
+    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width))
+    const n = Math.round((min + f * (max - min)) / step) * step
+    if (n !== value) { haptic(4); onChange(n) }
+  }
+  const N = 37, R = 118, cx = 160, cy = 132
+  const ang = (i: number) => (-62 + (124 * i) / (N - 1)) * (Math.PI / 180)
+  const mx = cx + R * Math.sin(ang(0) + (ang(N - 1) - ang(0)) * t), my = cy - R * Math.cos(ang(0) + (ang(N - 1) - ang(0)) * t)
+  return (
+    <div ref={ref} role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value} ${unit}`}
+      className="relative h-[80px] min-w-0 flex-1 select-none" style={{ touchAction: 'none' }}
+      onPointerDown={(e) => { pressed.current = true; e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX) }}
+      onPointerMove={(e) => { if (pressed.current) set(e.clientX) }}
+      onPointerUp={() => { pressed.current = false }}
+      onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') onChange(Math.min(max, value + step)); if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') onChange(Math.max(min, value - step)) }}>
+      <svg viewBox="40 0 240 96" className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {Array.from({ length: N }, (_, i) => {
+          const a = ang(i), major = i % 4 === 0, near = Math.max(0, 1 - Math.abs(i / (N - 1) - t) * 7)
+          const r1 = R - (major ? 14 : 9) - near * 6, r2 = R
+          return <line key={i} x1={cx + r1 * Math.sin(a)} y1={cy - r1 * Math.cos(a)} x2={cx + r2 * Math.sin(a)} y2={cy - r2 * Math.cos(a)} stroke="var(--fg)" strokeOpacity={0.28 + near * 0.7} strokeWidth="2" strokeLinecap="round" />
+        })}
+        <circle cx={mx} cy={my + 6} r="17" fill="var(--accent-2)" />
+        <text x={mx} y={my + 11} textAnchor="middle" fontSize="13" fontWeight="700" fill="#15130f">{value}</text>
+      </svg>
+    </div>
+  )
+}
+
+/* ── Dock: round cancel, dial, round confirm ── */
+export function Dock({ onCancel, cancelLabel, onConfirm, confirmLabel, cancelDisabled, children }: { onCancel: () => void; cancelLabel: string; onConfirm: () => void; confirmLabel: string; cancelDisabled?: boolean; children: ReactNode }) {
+  return (
+    <div className="sticky bottom-1 z-20 flex items-center gap-3 rounded-full p-1.5" style={{ background: 'rgba(11,11,13,.34)', WebkitBackdropFilter: 'blur(18px)', backdropFilter: 'blur(18px)', border: '1px solid rgba(255,255,255,.16)' }}>
+      <button type="button" aria-label={cancelLabel} disabled={cancelDisabled} onClick={() => { haptic(8); onCancel() }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-0 disabled:opacity-40" style={{ background: '#d8231f', color: '#fff' }}><X size={22} /></button>
+      {children}
+      <button type="button" aria-label={confirmLabel} onClick={() => { haptic(12); onConfirm() }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-0" style={{ background: '#fff', color: '#15130f' }}><Check size={24} /></button>
+    </div>
+  )
+}
+
+/* ── Horizon: an arc with a marker between two times, dotted below the line ── */
+export function Horizon({ progress, left, right, centre, label }: { progress: number; left: [string, string]; right: [string, string]; centre: string; label: string }) {
+  const p = clamp(progress)
+  const a = Math.PI * (1 - p)
+  const mx = 160 + 78 * Math.cos(a), my = 78 - 62 * Math.sin(a)
+  return (
+    <div role="img" aria-label={label} className="w-full">
+      <svg viewBox="0 0 320 110" className="block w-full overflow-visible" aria-hidden="true">
+        <line x1="0" x2="320" y1="78" y2="78" stroke="var(--fg)" strokeOpacity=".25" />
+        <path d="M82,78 A78,62 0 0 1 238,78" fill="none" stroke="var(--fg)" strokeWidth="1.6" strokeOpacity=".85" />
+        <path d="M20,78 A140,40 0 0 0 82,78 M238,78 A140,40 0 0 0 300,78" fill="none" stroke="var(--fg)" strokeOpacity=".4" strokeDasharray="1 7" strokeLinecap="round" strokeWidth="2" />
+        <circle cx="82" cy="78" r="3.2" fill="var(--fg)" /><circle cx="238" cy="78" r="3.2" fill="var(--fg)" /><circle cx="160" cy="78" r="3.2" fill="var(--fg)" />
+        <line x1={mx} x2={mx} y1={my} y2="78" stroke="var(--fg)" strokeOpacity=".5" />
+        <circle cx={mx} cy={my} r="13" fill="var(--accent-2)" fillOpacity=".95" /><path d={`M${mx - 3},${my - 7} a7,7 0 1 0 6,10 a5.5,5.5 0 0 1 -6,-10z`} fill="#15130f" />
+      </svg>
+      <div className="mt-1 grid grid-cols-3 items-start text-center">
+        <div><div className="tabnum text-[20px] font-medium">{left[0]}</div><div className="text-[13px]" style={{ color: 'var(--fg2)' }}>{left[1]}</div></div>
+        <div className="eyebrow pt-1.5">{centre}</div>
+        <div><div className="tabnum text-[20px] font-medium">{right[0]}</div><div className="text-[13px]" style={{ color: 'var(--fg2)' }}>{right[1]}</div></div>
+      </div>
+    </div>
+  )
 }

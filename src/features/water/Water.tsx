@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Minus, Trash2 } from 'lucide-react'
-import { NumberField, Toggle } from '../../components/ui/Controls'
+import { Trash2 } from 'lucide-react'
+import { NumberField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, Dial, Dock, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
@@ -22,7 +22,7 @@ export default function Water() {
   const der = useDerived()
   const s = useDaySummary()
   const week = useRange(7)
-  const [custom, setCustom] = useState(150)
+  const [amount, setAmount] = useState(settings.glassMl)
   const goal = der.waterGoal
   const glasses = glassCount(goal, settings.glassMl)
   const filled = Math.floor(s.waterMl / settings.glassMl)
@@ -36,7 +36,7 @@ export default function Water() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Wasser" />
+      <PageHeader title="Wasser" right={<ReminderPill checked={w.enabled} onChange={(v) => setReminders('water', { enabled: v })} label="Wasser-Erinnerung" />} />
       <WeekPills days={week.days} values={week.days.map((_, i) => (week.rows?.[i]?.water ?? 0) / goal)} today={day} />
 
       <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
@@ -47,20 +47,16 @@ export default function Water() {
         <div className="grid grid-cols-3 gap-2">
           {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} onClick={() => void add(n)}>+{n} ml</Btn>)}
         </div>
-        <ActionPill label={`${settings.glassMl} ml trinken`} aria={`${settings.glassMl} Milliliter trinken`} onClick={() => void add(settings.glassMl)} />
-        <Btn aria-label="Letztes Glas rückgängig" onClick={() => void undo()} disabled={!s.water.length}><Minus size={18} /> Letztes rückgängig</Btn>
       </AuraCard>
+
+      <Dock cancelLabel="Letztes Glas rückgängig" onCancel={() => void undo()} cancelDisabled={!s.water.length} confirmLabel={`${amount} Milliliter trinken`} onConfirm={() => void add(amount)}>
+        <Dial value={amount} min={50} max={1000} step={50} onChange={setAmount} label="Menge wählen" unit="ml" />
+      </Dock>
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="blue" label="Gläser" value={`${filled}`} unit={`/ ${glasses}`} ratio={filled / glasses} visual="dots" />
         <Tile tone="teal" label="Noch offen" value={int(Math.max(0, goal - s.waterMl))} unit="ml" ratio={s.waterMl / goal} visual="ruler" />
       </div>
-
-      <Card className="flex flex-col gap-3">
-        <h2 className="m-0 mt-1 text-lg font-extrabold">Eigene Menge</h2>
-        <NumberField label="Menge" value={custom} step={50} min={10} max={2000} suffix="ml" onChange={setCustom} />
-        <Btn onClick={() => void add(custom)}>{custom} ml eintragen</Btn>
-      </Card>
 
       <Card className="flex flex-col gap-3">
         <h2 className="m-0 text-lg font-extrabold">Heute getrunken</h2>
@@ -81,7 +77,7 @@ export default function Water() {
         <NumberField label="Tagesziel" value={goal} step={100} min={500} max={8000} suffix="ml" hint={`Vorschlag: 35 ml pro kg = ${int(der.autoWater)} ml`} onChange={(n) => setSettings({ waterGoalMl: n })} />
         {settings.waterGoalMl != null && <Btn onClick={() => setSettings({ waterGoalMl: null })}>Vorschlag nutzen</Btn>}
         <NumberField label="Glasgröße" value={settings.glassMl} step={50} min={100} max={1000} suffix="ml" onChange={(n) => setSettings({ glassMl: n })} />
-        <div className="flex items-center justify-between"><span className="font-bold">Wasser-Erinnerung</span><Toggle checked={w.enabled} onChange={(v) => setReminders('water', { enabled: v })} label="Wasser-Erinnerung" /></div>
+        <p className="muted m-0 text-sm">Erinnerung ein- oder ausschalten: Schalter oben rechts.</p>
         {w.enabled && (
           <>
             <NumberField label="Intervall" value={w.intervalMin} step={15} min={15} max={480} suffix="min" onChange={(n) => setReminders('water', { intervalMin: n })} />

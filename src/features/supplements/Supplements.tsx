@@ -4,7 +4,7 @@ import { useState, type ComponentType } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -47,7 +47,7 @@ export default function Supplements() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Supplements" />
+      <PageHeader title="Supplements" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('supplements', { enabled: v })} label="Einnahme-Erinnerung" />} />
       <WeekPills days={lastDays(today, 7)} values={lastDays(today, 7).map((d) => { const c = dayCompliance(S, I, d); return c.due ? c.taken / c.due : 0 })} today={today} />
 
       <AuraCard title="Heute genommen" pill={<span className="aura-pill">{due === 0 ? 'Nichts geplant' : taken === due ? 'Alles genommen' : `${due - taken} offen`}</span>}
@@ -107,7 +107,7 @@ export default function Supplements() {
       )}
 
       <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between"><span className="font-bold">Einnahme-Erinnerung</span><Toggle checked={rem.enabled} onChange={(v) => setReminders('supplements', { enabled: v })} label="Einnahme-Erinnerung" /></div>
+        <h2 className="m-0 text-lg font-extrabold">Erinnerung</h2><p className="muted m-0 text-sm">Ein- oder ausschalten: Schalter oben rechts.</p>
         {rem.enabled && <PermissionBlock />}
         <p className="muted m-0 flex gap-2 text-xs"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /> Vita ist ein Erinnerungswerkzeug und gibt keine medizinische Beratung. Dosierungen sprichst du mit deiner Ärztin oder deinem Arzt ab.</p>
       </Card>
