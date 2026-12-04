@@ -93,24 +93,26 @@ export function TickDial({ value, label, valueText, size = 276, ticks = 72, chil
   )
 }
 
-/* ── Ruler with marker ───────────────────────────────────────── */
-export function Ruler({ value, ticks = 41, label, valueText }: { value: number; ticks?: number; label: string; valueText: string }) {
-  const v = clamp(value)
+/* ── Trail: dots that light up with progress, echoing the dot-matrix numbers ── */
+export function Trail({ value, dots = 24, label, valueText }: { value: number; dots?: number; label: string; valueText: string }) {
+  const v = useTween(clamp(value), 1.1)
   const reduced = useReduced()
-  const W = 320
-  const x = v * W
+  const W = 320, pitch = W / dots
+  const lit = v * dots
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} aria-valuetext={valueText} className="w-full">
-      <svg viewBox={`0 0 ${W} 44`} className="block h-11 w-full" preserveAspectRatio="none" aria-hidden="true">
-        {Array.from({ length: ticks }, (_, i) => {
-          const tx = (i / (ticks - 1)) * W
-          const near = Math.max(0, 1 - Math.abs(tx - x) / 46)
-          const major = i % 5 === 0
-          return <line key={i} x1={tx} x2={tx} y1={major ? 14 : 20} y2={34} stroke="var(--fg)" strokeOpacity={0.22 + near * 0.7} strokeWidth="1.6" strokeLinecap="round" />
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="w-full">
+      <svg viewBox={`0 0 ${W} 30`} className="block h-[30px] w-full overflow-visible" aria-hidden="true">
+        {Array.from({ length: dots }, (_, i) => {
+          const on = i + 0.5 <= lit
+          const lead = on && i + 1.5 > lit
+          const x = pitch * (i + 0.5)
+          return (
+            <g key={i}>
+              {lead && <m.circle cx={x} cy={15} r={9} fill="var(--accent-2)" opacity=".35" animate={reduced ? undefined : { r: [8, 13, 8], opacity: [0.4, 0.12, 0.4] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }} />}
+              <circle cx={x} cy={15} r={lead ? 5.2 : 3.1} fill={lead ? 'var(--accent-2)' : 'var(--fg)'} opacity={on ? 1 : 0.2} />
+            </g>
+          )
         })}
-        <m.g initial={{ x: reduced ? x : 0 }} animate={{ x }} transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 70, damping: 16 }}>
-          <rect x="-1.75" y="6" width="3.5" height="32" rx="1.75" fill="var(--accent-2)" />
-        </m.g>
       </svg>
     </div>
   )
@@ -224,7 +226,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
           <DotNumber text={text} height={height} label={valueText} />
         </div>
       </div>
-      {ruler && <Ruler {...ruler} />}
+      {ruler && <Trail {...ruler} />}
       {children}
     </section>
   )
@@ -273,10 +275,7 @@ export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }:
         <span className="tabnum block whitespace-nowrap text-[30px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[14px] font-normal" style={{ color: 'rgba(255,255,255,.85)' }}>{unit}</span>}</span>
         {sub && <span className="mt-1 block truncate text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}>{sub}</span>}
         {visual === 'ruler' && (
-          <svg viewBox="0 0 100 14" className="mt-2 block h-3.5 w-full" preserveAspectRatio="none" aria-hidden="true">
-            {Array.from({ length: 26 }, (_, i) => <line key={i} x1={i * 4} x2={i * 4} y1="5" y2="14" stroke="#fff" strokeOpacity={Math.abs(i * 4 - r * 100) < 8 ? 0.95 : 0.3} strokeWidth="1" />)}
-            <path d={`M${r * 100 - 3},0 L${r * 100 + 3},0 L${r * 100},5Z`} fill="#f2d94a" />
-          </svg>
+          <span aria-hidden="true" className="mt-2 flex justify-between">{Array.from({ length: 14 }, (_, i) => <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: i + 0.5 <= r * 14 && i + 1.5 > r * 14 ? '#f2d94a' : '#fff', opacity: i + 0.5 <= r * 14 ? 0.95 : 0.26 }} />)}</span>
         )}
         {visual === 'dots' && (
           <span aria-hidden="true" className="mt-2 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: '#fff', opacity: i < Math.round(r * 7) ? 0.95 : 0.28 }} />)}</span>

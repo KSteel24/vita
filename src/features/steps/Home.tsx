@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { DotNumber, Ruler, useRingAlign } from '../../components/ui/Studio'
+import { DotNumber, Trail, useRingAlign } from '../../components/ui/Studio'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
@@ -106,7 +106,7 @@ export default function Home() {
           <DotNumber text={int(s.steps)} height={64} label={`${int(s.steps)} Schritte`} />
           <span className="absolute left-0 right-0 text-center text-sm" style={{ top: 'calc(50% + 43px)', color: 'var(--fg2)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
         </div>
-        <Ruler value={s.steps / settings.stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(settings.stepGoal)}`} />
+        <Trail value={s.steps / settings.stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(settings.stepGoal)}`} />
       </Link>
 
       <div className="grid grid-cols-2 gap-3">
