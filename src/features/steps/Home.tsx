@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { useRingAlign } from '../../components/ui/Studio'
+import { MoreFold, useRingAlign } from '../../components/ui/Studio'
 import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
@@ -97,7 +97,7 @@ export default function Home() {
           <h1 className="m-0 text-[24px] font-medium leading-tight tracking-tight">{isToday ? greeting() : 'Rückblick'}</h1>
           {!isToday && <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>{dateText}</p>}
         </div>
-        <Link to="/settings" aria-label="Einstellungen" className="btn iconbtn shrink-0 justify-self-end no-underline"><Cog size={22} /></Link>
+        <Link to="/settings" aria-label="Einstellungen" className="press grid h-11 w-11 shrink-0 place-items-center justify-self-end no-underline" style={{ color: '#fff' }}><Cog size={22} strokeWidth={1.6} /></Link>
       </header>
 
       <div role="radiogroup" aria-label="Tag wählen" className="flex justify-between">
@@ -106,7 +106,7 @@ export default function Home() {
           return (
             <button key={d} type="button" role="radio" aria-checked={on} aria-label={parseDayKey(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setPicked(d)}
               className="grid h-11 w-11 place-items-center rounded-full text-sm font-semibold transition-colors"
-              style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'var(--fg)', border: '1px solid var(--glass-border)' }}>
+              style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid transparent' }}>
               {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
             </button>
           )
@@ -121,6 +121,7 @@ export default function Home() {
         </div>
       </Link>
 
+      <MoreFold>
       <div className="grid grid-cols-2 gap-3">
         <Tile wide to="/steps" label="Schritte" icon={<Footprints size={16} />} style={look()}
           value={<><CountUp value={Math.round((s.steps / settings.stepGoal) * 100)} format={(n) => `${int(n)} %`} /></>} sub={`von ${int(settings.stepGoal)} Schritten`}
@@ -157,6 +158,7 @@ export default function Home() {
             : <><p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>Offline nutzbar, eigenes Icon, Vollbild.</p><Btn variant="primary" onClick={() => void inst.install()}>Installieren</Btn></>}
         </Card>
       )}
+      </MoreFold>
     </div>
   )
 }
