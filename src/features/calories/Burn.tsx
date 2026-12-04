@@ -23,8 +23,7 @@ export default function Burn() {
       <PageHeader title="Verbrannt" back="/" />
       <AuraCard
         value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`}
-        caption="kcal bisher" text={int(s.burned)}>
-        <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>Der Grundumsatz läuft anteilig mit der Uhrzeit mit.</p>
+        caption="kcal" text={int(s.burned)}>
       </AuraCard>
 
       <div className="grid grid-cols-2 gap-3">
@@ -33,21 +32,19 @@ export default function Burn() {
       </div>
 
       <Card className="flex flex-col gap-2">
-        <h2 className="m-0 text-lg font-extrabold">Zusammensetzung</h2>
         {rows.map(([icon, label, v]) => (
           <div key={label} className="flex items-center gap-3 rounded-2xl px-4 py-3" style={{ background: 'var(--field)' }}>
             <span aria-hidden="true">{icon}</span><span className="flex-1 font-semibold">{label}</span><strong className="tabnum">{int(v)} kcal</strong>
           </div>
         ))}
-        <p className="muted m-0 text-xs">Schritte: 0,5 kcal pro kg und km. Training: MET mal kg mal Stunden.</p>
       </Card>
       <Card className="flex flex-col gap-2">
-        <h2 className="m-0 text-lg font-extrabold">Aktivitätskalorien, 7 Tage</h2>
+        <h2 className="m-0 text-lg font-extrabold">7 Tage</h2>
         {r.rows && <LineChart title="Aktivitätskalorien" color="#ff8a4d" values={r.rows.map((x) => Math.round(x.active))} labels={r.rows.map((x) => WEEKDAYS[weekdayIndex(x.day)])} format={(n) => `${int(n)} kcal`} />}
       </Card>
       <Card>
         <div className="mb-2 flex items-center justify-between"><h2 className="m-0 text-lg font-extrabold">Training heute</h2><Link to="/activity" className="btn no-underline">Hinzufügen</Link></div>
-        {s.workouts.length === 0 ? <Empty icon={<Dumbbell size={34} />} title="Noch kein Training" text="Trage ein Training ein, um mehr Kalorien zu verbuchen." /> : (
+        {s.workouts.length === 0 ? <Empty icon={<Dumbbell size={34} />} title="Noch kein Training" /> : (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {s.workouts.map((w) => (
               <li key={w.id} className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: 'var(--field)' }}>

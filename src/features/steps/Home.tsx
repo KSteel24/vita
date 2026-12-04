@@ -9,7 +9,7 @@ import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
-import { distText, int, litersText, sleepText } from '../../core/format'
+import { int, litersText, sleepText } from '../../core/format'
 import { useInstall } from '../../core/install'
 import { dosesForDay } from '../../core/notifications/schedule'
 import { useApp } from '../../core/store'
@@ -35,7 +35,7 @@ const greeting = () => {
 }
 
 function Delta({ pct, neutral }: { pct: number | null; neutral?: boolean }) {
-  if (pct == null) return <span className="text-xs" style={{ color: 'rgba(255,255,255,.72)' }}>kein Vergleich</span>
+  if (pct == null) return null
   return <span className="text-xs font-semibold" style={{ color: neutral ? 'rgba(255,255,255,.85)' : pct >= 0 ? '#9af0bd' : '#ffb3a8' }}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)} % zum Vortag</span>
 }
 
@@ -92,7 +92,7 @@ export default function Home() {
       <header className="flex items-center justify-between gap-3 pt-1">
         <div className="min-w-0">
           <h1 className="m-0 text-[24px] font-medium leading-tight tracking-tight">{isToday ? greeting() : 'Rückblick'}</h1>
-          <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>{dateText}</p>
+          {!isToday && <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>{dateText}</p>}
         </div>
         <Link to="/settings" aria-label="Einstellungen" className="btn iconbtn shrink-0 no-underline"><Cog size={22} /></Link>
       </header>
@@ -115,7 +115,6 @@ export default function Home() {
           <div className="absolute inset-0 grid place-items-center">
             <p className="quote-in m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>
           </div>
-          <span className="absolute left-0 right-0 text-center text-[13px]" style={{ bottom: 20, color: 'rgba(255,255,255,.82)' }}>{distText(s.km, settings.units)}, {int(s.active)} kcal aktiv, Ziel {int(settings.stepGoal)}</span>
         </div>
       </Link>
 

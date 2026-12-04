@@ -61,12 +61,11 @@ export default function Food() {
       <Card className="flex flex-col gap-2">
         <h2 className="m-0 text-lg font-extrabold">Letzte 7 Tage</h2>
         {r.rows && <BarChart title="Gegessene Kalorien" color="var(--accent)" color2="var(--accent-2)" goal={der.goalKcal} height={130} values={r.rows.map((x) => x.eaten)} labels={r.rows.map((x) => WEEKDAYS[weekdayIndex(x.day)])} format={(n) => `${int(n)} kcal`} />}
-        <p className="muted m-0 text-xs">Gestrichelt: dein Kalorienziel.</p>
       </Card>
 
       <Card className="flex flex-col gap-3">
         <h2 className="m-0 text-lg font-extrabold">Heute gegessen</h2>
-        {grouped.length === 0 && s.ready && <Empty icon={<Utensils size={34} />} title="Noch nichts eingetragen" text="Tippe auf Eintragen. Favoriten und letzte Mahlzeiten gehen mit einem Tipp." />}
+        {grouped.length === 0 && s.ready && <Empty icon={<Utensils size={34} />} title="Noch nichts eingetragen" />}
         {grouped.map((g) => (
           <section key={g.t} aria-label={TYPE_NAME[g.t]}>
             <h3 className="label m-0 mb-1">{TYPE_NAME[g.t]}, {int(g.items.reduce((a, m) => a + m.kcal, 0))} kcal</h3>

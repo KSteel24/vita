@@ -173,13 +173,13 @@ export function fitDots(text: string, maxH = 50, maxW = 270): number {
 }
 
 /* ── Aura card: the ring with the living number, hairline rings, orbit dots, pager ─── */
-export function AuraCard({ value, label, valueText, caption, text, children, more }: {
-  value: number; label: string; valueText: string; caption: string; text: string;
+export function AuraCard({ value, label, valueText, caption = '', text, children, more }: {
+  value: number; label: string; valueText: string; caption?: string; text: string;
   children?: ReactNode; more?: { caption: string; text: string }[]
 }) {
   const ring = useRingAlign()
   const reduced = useReduced()
-  const views = [{ caption, text }, { caption: 'Prozent', text: String(Math.round(clamp(value) * 100)) }, ...(more ?? [])]
+  const views = [{ caption, text }, { caption: '%', text: String(Math.round(clamp(value) * 100)) }, ...(more ?? [])]
   const [idx, setIdx] = useState(0)
   const cur = views[idx % views.length]
   const step = (d: number) => { setIdx((i) => (i + d + views.length) % views.length); haptic(6) }
@@ -194,14 +194,14 @@ export function AuraCard({ value, label, valueText, caption, text, children, mor
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
         {burst > 0 && <span key={burst} aria-hidden="true" className="burst pointer-events-none absolute left-1/2 top-1/2 rounded-full" />}
         <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
-          aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
+          aria-label={`Ansicht wechseln, jetzt ${cur.caption || 'Wert'}`}
           onPointerDown={(e) => { down.current = e.clientX }}
           onPointerUp={(e) => { const dx = e.clientX - down.current; if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1) }}
           onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>
               <DotNumber text={cur.text} height={h} label={`${cur.text} ${cur.caption}`} />
-              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>{cur.caption}</span>
+              {cur.caption && <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>{cur.caption}</span>}
             </m.span>
           </AnimatePresence>
         </button>
@@ -387,7 +387,6 @@ export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, 
             const near = Math.max(0, 1 - Math.abs(ml - shown) / 120)
             return <line key={i} x1={ml * PX} x2={ml * PX} y1={major ? 10 : mid ? 18 : 26} y2="44" stroke="#fff" strokeOpacity={0.22 + near * 0.6} strokeWidth="1" />
           })}
-          {[250, 500, 750, 1000].map((ml) => <text key={ml} x={ml * PX} y="59" textAnchor="middle" fontSize="10" fill="#fff" fillOpacity=".65">{ml}</text>)}
         </svg>
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[4px] -translate-x-1/2 rounded-full" style={{ width: 2.5, height: 44, background: 'var(--yellow)', boxShadow: '0 0 12px var(--yellow)' }} />
       </div>

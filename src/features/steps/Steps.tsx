@@ -31,12 +31,12 @@ export default function Steps() {
       <PageHeader title="Schritte" back="/" />
       <AuraCard
         value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}
-        caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)}>
+        text={stepView === 'km' ? dec2(s.km) : int(s.steps)}>
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
       </AuraCard>
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile to="/burn" tone="orange" label="Verbrannt" value={int(s.burned)} unit="kcal" sub="inkl. Grundumsatz" ratio={s.burned / der.tdee} visual="bars" />
+        <Tile to="/burn" tone="orange" label="Verbrannt" value={int(s.burned)} unit="kcal" ratio={s.burned / der.tdee} visual="bars" />
         <Tile to="/water" tone="blue" label="Wasser" value={int(s.waterMl)} unit="ml" sub={`Ziel ${int(der.waterGoal)}`} ratio={s.waterMl / der.waterGoal} visual="bars" />
       </div>
 
@@ -50,7 +50,7 @@ export default function Steps() {
           <div className="w-44"><Segmented<7 | 30> label="Zeitraum" value={range} onChange={setRange} options={[{ v: 7, t: 'Woche' }, { v: 30, t: 'Monat' }]} /></div>
         </div>
         {!r.ready ? <div className="h-[130px] animate-pulse rounded-2xl" style={{ background: 'var(--field)' }} /> : r.rows!.every((x) => x.steps === 0) ? (
-          <Empty icon={<Footprints size={34} />} title="Noch keine Schritte" text="Trag deine Schritte unten ein oder starte den Sensor." />
+          <Empty icon={<Footprints size={34} />} title="Noch keine Schritte" />
         ) : (
           <BarChart title="Schritte" color="var(--accent-2)" color2="var(--accent)" goal={stepView === 'km' ? undefined : stepGoal} height={130}
             values={r.rows!.map((x) => (stepView === 'km' ? distanceKm(x.steps, der.stepLen) : x.steps))}

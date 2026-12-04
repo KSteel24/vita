@@ -57,7 +57,7 @@ export default function Activity() {
       <PageHeader title="Aktivität" back="/" />
       <AuraCard
         value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}
-        caption="Minuten" text={String(todayMin)} />
+        text={String(todayMin)} />
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="sage" label="Training" value={int(s.workoutKcal)} unit="kcal" sub="heute" ratio={Math.min(1, s.workoutKcal / 400)} visual="bars" />
@@ -90,14 +90,12 @@ export default function Activity() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Diese Woche</h2>
         <BarChart title="Trainingsminuten" color="var(--chart)" color2="var(--chart2)" goal={GOAL_MIN} height={110} values={weekMin} labels={week.map((d) => WEEKDAYS[weekdayIndex(d)])} format={(n) => `${int(n)} min`} />
-        <p className="muted m-0 text-sm">{int(weekMin.reduce((a, b) => a + b, 0))} Minuten in 7 Tagen, {weekMin.filter((m) => m >= GOAL_MIN).length} Tage am Ziel.</p>
       </Card>
 
       <Card>
         <h2 className="m-0 mb-2 text-lg font-extrabold">Verlauf, 30 Tage</h2>
-        {!byDay.length ? <Empty icon={<ShoeIcon size={34} />} title="Noch kein Training" text="Dein erstes Training erscheint hier." /> : (
+        {!byDay.length ? <Empty icon={<ShoeIcon size={34} />} title="Noch kein Training" /> : (
           <div className="flex flex-col gap-3">
             {byDay.map(({ d, items, min, kcal }) => (
               <section key={d} aria-label={d === day ? 'Heute' : d}>

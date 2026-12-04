@@ -50,7 +50,7 @@ export default function Supplements() {
       <PageHeader title="Supplements" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('supplements', { enabled: v })} label="Einnahme-Erinnerung" />} />
       <AuraCard
         value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}
-        caption="Einnahmen" text={`${taken}/${due}`}>
+        text={`${taken}/${due}`}>
         <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />
       </AuraCard>
 
@@ -62,8 +62,8 @@ export default function Supplements() {
 
       <Card className="flex flex-col gap-3">
         <h2 className="m-0 text-lg font-extrabold">Einnahmen heute</h2>
-        {ready && S.length === 0 && <Empty icon={<Pill size={34} />} title="Noch keine Supplements" text="Lege Tabletten oder Supplements mit Uhrzeiten an, dann erinnert dich Vita." />}
-        {ready && S.length > 0 && doses.length === 0 && <Empty icon={<Pill size={34} />} title="Heute nichts geplant" text="Für heute sind keine Einnahmen eingetragen." />}
+        {ready && S.length === 0 && <Empty icon={<Pill size={34} />} title="Noch keine Supplements" />}
+        {ready && S.length > 0 && doses.length === 0 && <Empty icon={<Pill size={34} />} title="Heute nichts geplant" />}
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {doses.map(({ s, time }) => {
             const t = takenOf(s.id!, time)
@@ -104,7 +104,7 @@ export default function Supplements() {
       )}
 
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Erinnerung</h2><p className="muted m-0 text-sm">Ein- oder ausschalten: Schalter oben rechts.</p>
+        <h2 className="m-0 text-lg font-extrabold">Erinnerung</h2>
         {rem.enabled && <PermissionBlock />}
         <p className="muted m-0 flex gap-2 text-xs"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /> Vita ist ein Erinnerungswerkzeug und gibt keine medizinische Beratung. Dosierungen sprichst du mit deiner Ärztin oder deinem Arzt ab.</p>
       </Card>

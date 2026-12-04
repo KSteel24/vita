@@ -38,7 +38,7 @@ export default function Sleep() {
       <PageHeader title="Schlaf" right={<ReminderPill checked={rem.enabled} onChange={(v) => setReminders('sleep', { enabled: v })} label="Schlafenszeit-Erinnerung" />} />
       <AuraCard
         value={lastMin / goal} label="Letzte Nacht" valueText={lastMin ? `${durText(lastMin)} von ${durText(goal)}` : 'Keine Daten'}
-        caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}>
+        text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}>
         {sleepStart == null
           ? <Btn variant="primary" className="w-full" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }}><Moon size={18} /> Gute Nacht</Btn>
           : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><Btn variant="primary" onClick={() => setSheet('morning')}><Sunrise size={18} /> Guten Morgen</Btn><Btn onClick={() => setSleepStart(null)}>Abbrechen</Btn></div>}
@@ -59,7 +59,7 @@ export default function Sleep() {
           <div className="rounded-2xl p-3" style={{ background: 'var(--field)' }}><div className="text-xl font-black" style={debt > 0 ? { color: 'var(--danger)' } : undefined}>{durText(debt)}</div><div className="muted text-xs">Schlafschuld</div></div>
         </div>
         {r.rows && logged.length > 0 ? <BarChart title="Schlafdauer in Stunden" color="#a493ff" color2="#6a56d8" goal={goal / 60} height={140} values={mins.map((m) => Number((m / 60).toFixed(2)))} labels={r.rows.map((x) => WEEKDAYS[weekdayIndex(x.day)])} format={(n) => `${dec1(n)} h`} />
-          : <Empty icon={<Moon size={34} />} title="Noch keine Nächte" text="Tippe abends auf Gute Nacht oder trage eine Nacht nach." />}
+          : <Empty icon={<Moon size={34} />} title="Noch keine Nächte" />}
         <NumberField label="Schlafziel" value={goal / 60} step={0.5} min={4} max={12} decimals={1} suffix="h" onChange={(h) => setSettings({ sleepGoalMin: Math.round(h * 60) })} />
       </Card>
 
@@ -79,7 +79,7 @@ export default function Sleep() {
       )}
 
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Erinnerung</h2><p className="muted m-0 text-sm">Ein- oder ausschalten: Schalter oben rechts.</p>
+        <h2 className="m-0 text-lg font-extrabold">Erinnerung</h2>
         {rem.enabled && <><TimeField label="Uhrzeit" value={rem.time} onChange={(v) => setReminders('sleep', { time: v })} /><PermissionBlock /></>}
       </Card>
 

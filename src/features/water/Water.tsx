@@ -38,10 +38,10 @@ export default function Water() {
       <PageHeader title="Wasser" right={<ReminderPill checked={w.enabled} onChange={(v) => setReminders('water', { enabled: v })} label="Wasser-Erinnerung" />} />
       <AuraCard
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
-        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
+        text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
       </AuraCard>
 
-      <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!s.water.length} hint={s.water.length === 0 ? 'Zahl antippen oder nach oben wischen' : undefined} />
+      <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
 
       <p className="m-0 text-center text-[13px]" style={{ color: 'rgba(255,255,255,.88)' }}>
         {filled} von {glasses} Gläsern · noch {int(Math.max(0, goal - s.waterMl))} ml
@@ -65,15 +65,13 @@ export default function Water() {
 
       {more && (
       <Card className="flex flex-col gap-3">
-        <NumberField label="Tagesziel" value={goal} step={100} min={500} max={8000} suffix="ml" hint={`Vorschlag: 35 ml pro kg = ${int(der.autoWater)} ml`} onChange={(n) => setSettings({ waterGoalMl: n })} />
+        <NumberField label="Tagesziel" value={goal} step={100} min={500} max={8000} suffix="ml" onChange={(n) => setSettings({ waterGoalMl: n })} />
         {settings.waterGoalMl != null && <Btn onClick={() => setSettings({ waterGoalMl: null })}>Vorschlag nutzen</Btn>}
         <NumberField label="Glasgröße" value={settings.glassMl} step={50} min={100} max={1000} suffix="ml" onChange={(n) => setSettings({ glassMl: n })} />
-        <p className="muted m-0 text-sm">Erinnerung ein- oder ausschalten: Schalter oben rechts.</p>
         {w.enabled && (
           <>
             <NumberField label="Intervall" value={w.intervalMin} step={15} min={15} max={480} suffix="min" onChange={(n) => setReminders('water', { intervalMin: n })} />
             <div className="grid grid-cols-2 gap-3"><TimeField label="Von" value={w.from} onChange={(v) => setReminders('water', { from: v })} /><TimeField label="Bis" value={w.to} onChange={(v) => setReminders('water', { to: v })} /></div>
-            <p className="muted m-0 text-sm">Pausiert automatisch, sobald das Tagesziel erreicht ist.</p>
           </>
         )}
         {w.enabled && <PermissionBlock />}

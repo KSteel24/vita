@@ -28,12 +28,12 @@ export function Btn({ variant = 'glass', icon, className = '', onClick, ...p }: 
   return <button type="button" className={`btn ${v} ${icon ? 'iconbtn' : ''} ${className}`} onClick={(e) => { haptic(8); onClick?.(e) }} {...p} />
 }
 
-export function Empty({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+export function Empty({ icon, title, text }: { icon: ReactNode; title: string; text?: string }) {
   return (
     <div className="flex flex-col items-center gap-2 py-6 text-center">
       <div className="opacity-80" aria-hidden="true">{icon}</div>
       <p className="m-0 font-bold">{title}</p>
-      <p className="muted m-0 max-w-[260px] text-sm">{text}</p>
+      {text && <p className="muted m-0 max-w-[260px] text-sm">{text}</p>}
     </div>
   )
 }
