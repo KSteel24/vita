@@ -120,3 +120,9 @@ input[type="time"].field::-webkit-date-and-time-value, input[type="date"].field:
 .pill-action .plus { width: 40px; height: 40px; border-radius: 50%; background: #f4f1ea; color: #15130f; display: grid; place-items: center; }
 .nav-pill { background: rgba(14,14,16,.9); border: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg2); }
+
+.aura-card { background: var(--card); border-radius: 40px; margin: 0; padding: 18px 16px 16px; min-height: 0; box-shadow: none; }
+.aura-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: rgba(21,19,15,.14); font-size: 13px; font-weight: 600; }
+.aura-card .pill-action { background: rgba(21,19,15,.78); }
+.aura-card .btn { white-space: nowrap; padding-inline: 10px; }
+.aura-card .pill-action { background: #15130f; }

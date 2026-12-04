@@ -1,10 +1,10 @@
-import { Droplet, Flame, Footprints, Info, Smartphone } from 'lucide-react'
+import { Footprints, Info, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented } from '../../components/ui/Controls'
-import { Btn, Card, Empty, PageHeader, Stat } from '../../components/ui/Glass'
-import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
+import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
+import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { cmToIn, distanceKm, inToCm } from '../../core/calc'
 import { WEEKDAYS, parseDayKey, weekdayIndex } from '../../core/date'
@@ -23,30 +23,32 @@ export default function Steps() {
   const s = useDaySummary()
   const [range, setRange] = useState<7 | 30>(7)
   const r = useRange(range)
+  const wk = useRange(7)
   const { units, stepView, stepGoal } = settings
   const setSteps = (n: number, source: 'manual' | 'sensor' = 'manual') => db.steps.put({ day, steps: Math.max(0, Math.round(n)), source })
 
   return (
     <div className="stack flex flex-col gap-4">
       <PageHeader title="Schritte" back="/" />
-      <div className="flex flex-col items-center gap-3 pb-3">
-        <TickDial value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}>
-          <span className="eyebrow">Schritte heute</span>
-          <DotNumber text={stepView === 'km' ? dec2(s.km) : int(s.steps)} height={50} label={stepView === 'km' ? distText(s.km, units) : `${int(s.steps)} Schritte`} />
-          <span className="text-sm" style={{ color: 'var(--fg2)' }}>{stepView === 'km' ? `${units === 'metric' ? 'km' : 'mi'}, ${int(s.steps)} Schritte` : stepView === 'both' ? `${distText(s.km, units)}, Ziel ${int(stepGoal)}` : `von ${int(stepGoal)}`}</span>
-        </TickDial>
+      <WeekPills days={wk.days} values={wk.days.map((_, i) => (wk.rows?.[i]?.steps ?? 0) / stepGoal)} today={day} />
+
+      <AuraCard title="Schritte heute" pill={<span className="aura-pill">Ziel {int(stepGoal)}</span>}
+        value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}
+        caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)} height={56}
+        ruler={{ value: s.steps / stepGoal, label: 'Fortschritt zum Schrittziel', valueText: `${Math.round((s.steps / stepGoal) * 100)} Prozent vom Ziel` }}>
+        <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
+      </AuraCard>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Tile to="/burn" tone="orange" label="Verbrannt" value={int(s.burned)} unit="kcal" sub="inkl. Grundumsatz" ratio={s.burned / der.tdee} visual="ruler" />
+        <Tile to="/water" tone="blue" label="Wasser" value={int(s.waterMl)} unit="ml" sub={`Ziel ${int(der.waterGoal)}`} ratio={s.waterMl / der.waterGoal} visual="ruler" />
       </div>
-      <Surface>
+
       <Card className="flex flex-col items-center gap-3">
         <Segmented<'steps' | 'km' | 'both'> label="Anzeige" value={stepView} onChange={(v) => setSettings({ stepView: v })} options={[{ v: 'steps', t: 'Schritte' }, { v: 'km', t: units === 'metric' ? 'km' : 'mi' }, { v: 'both', t: 'Beides' }]} />
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <div className="flex gap-3">
-          <Link to="/burn" className="flex-1 no-underline" style={{ color: 'inherit' }}><Stat icon={<Flame size={22} color="#ff7a3d" />} label="Verbrannt" value={`${int(s.burned)} kcal`} sub="inkl. Grundumsatz" /></Link>
-          <Link to="/water" className="flex-1 no-underline" style={{ color: 'inherit' }}><Stat icon={<Droplet size={22} color="#5cc8ff" />} label="Wasser" value={`${int(s.waterMl)} ml`} sub={`Ziel ${int(der.waterGoal)}`} /></Link>
-        </div>
-        <hr className="m-0 w-full border-0 border-t" style={{ borderColor: 'var(--glass-border)' }} />
         <div className="flex items-center justify-between">
           <h2 className="m-0 text-lg font-extrabold">{range === 7 ? 'Diese Woche' : 'Letzte 30 Tage'}</h2>
           <div className="w-44"><Segmented<7 | 30> label="Zeitraum" value={range} onChange={setRange} options={[{ v: 7, t: 'Woche' }, { v: 30, t: 'Monat' }]} /></div>
@@ -73,7 +75,6 @@ export default function Steps() {
         <div className="grid grid-cols-2 gap-2"><Link to="/activity" className="btn no-underline">Training</Link><Link to="/stats" className="btn no-underline">Statistik</Link></div>
       </Card>
 
-      </Surface>
     </div>
   )
 }

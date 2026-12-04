@@ -1,7 +1,8 @@
 import { Dumbbell, Footprints, HeartPulse, Trash2 } from 'lucide-react'
 import { LineChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
+import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
+import { useToday } from '../../core/today'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
@@ -12,6 +13,7 @@ import { Link } from 'react-router-dom'
 export default function Burn() {
   const der = useDerived()
   const s = useDaySummary()
+  const today = useToday((st) => st.day)
   const r = useRange(7)
   const rows: [React.ReactNode, string, number][] = [
     [<HeartPulse key="a" size={20} />, 'Grundumsatz bisher', s.bmrSoFar],
@@ -21,17 +23,20 @@ export default function Burn() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Verbrannt" back="/" />
-      <div className="flex flex-col items-center gap-3 pb-3">
-        <TickDial value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`}>
-          <span className="eyebrow">Verbrannt</span>
-          <DotNumber text={int(s.burned)} height={52} label={`${int(s.burned)} Kilokalorien`} />
-          <span className="text-sm" style={{ color: 'var(--fg2)' }}>kcal bisher</span>
-        </TickDial>
+      <WeekPills days={r.days} values={r.days.map((_, i) => (r.rows?.[i]?.active ?? 0) / 600)} today={today} />
+
+      <AuraCard title="Verbrannt" pill={<span className="aura-pill">Bedarf {int(der.tdee)} kcal</span>}
+        value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`}
+        caption="kcal bisher" text={int(s.burned)} height={60}
+        ruler={{ value: s.burned / der.tdee, label: 'Anteil am Tagesbedarf', valueText: `${Math.round((s.burned / der.tdee) * 100)} Prozent vom Tagesbedarf` }}>
+        <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>Der Grundumsatz läuft anteilig mit der Uhrzeit mit.</p>
+      </AuraCard>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Tile tone="orange" label="Tagesbedarf" value={int(der.tdee)} unit="kcal" ratio={1} visual="ruler" />
+        <Tile tone="pink" label="Aktivität" value={int(s.active)} unit="kcal" ratio={Math.min(1, s.active / 600)} visual="dots" />
       </div>
-      <Surface>
-      <Card className="flex flex-col items-center gap-2">
-        <p className="muted m-0 text-center text-sm">Tagesbedarf: {int(der.tdee)} kcal. Der Grundumsatz läuft anteilig mit der Uhrzeit mit.</p>
-      </Card>
+
       <Card className="flex flex-col gap-2">
         <h2 className="m-0 text-lg font-extrabold">Zusammensetzung</h2>
         {rows.map(([icon, label, v]) => (
@@ -58,7 +63,6 @@ export default function Burn() {
           </ul>
         )}
       </Card>
-      </Surface>
     </div>
   )
 }

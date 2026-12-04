@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
 import { ShoeIcon } from '../../components/ui/Icons'
-import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
+import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
 import { TextField } from '../../components/ui/Controls'
 import { toast } from '../../components/ui/Toast'
 import { workoutKcal } from '../../core/calc'
@@ -55,17 +55,17 @@ export default function Activity() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Aktivität" back="/" />
-      <div className="flex flex-col items-center gap-3 pb-3">
-        <TickDial value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}>
-          <span className="eyebrow">Aktiv heute</span>
-          <DotNumber text={String(todayMin)} height={56} label={`${todayMin} Minuten`} />
-          <span className="text-sm" style={{ color: 'var(--fg2)' }}>von {GOAL_MIN} min, {int(s.workoutKcal)} kcal</span>
-        </TickDial>
+      <WeekPills days={week} values={weekMin.map((m) => m / GOAL_MIN)} today={day} />
+
+      <AuraCard title="Aktiv heute" pill={<span className="aura-pill">Ziel {GOAL_MIN} min</span>}
+        value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}
+        caption="Minuten" text={String(todayMin)} height={64}
+        ruler={{ value: todayMin / GOAL_MIN, label: 'Fortschritt zum Minutenziel', valueText: `${Math.round((todayMin / GOAL_MIN) * 100)} Prozent vom Ziel` }} />
+
+      <div className="grid grid-cols-2 gap-3">
+        <Tile tone="sage" label="Training" value={int(s.workoutKcal)} unit="kcal" sub="heute" ratio={Math.min(1, s.workoutKcal / 400)} visual="ruler" />
+        <Tile tone="amber" label="Diese Woche" value={int(weekMin.reduce((a, b) => a + b, 0))} unit="min" sub={`${weekMin.filter((m) => m >= GOAL_MIN).length} Tage am Ziel`} ratio={weekMin.filter((m) => m >= GOAL_MIN).length / 7} visual="dots" />
       </div>
-      <Surface>
-      <Card className="flex flex-col items-center gap-3">
-        <p className="muted m-0 text-sm">Training heute: {int(s.workoutKcal)} kcal</p>
-      </Card>
 
       <Card className="flex flex-col gap-4">
         <h2 className="m-0 text-lg font-extrabold">Training eintragen</h2>
@@ -118,7 +118,6 @@ export default function Activity() {
           </div>
         )}
       </Card>
-      </Surface>
     </div>
   )
 }

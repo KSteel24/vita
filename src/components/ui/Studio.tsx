@@ -187,3 +187,103 @@ export function ActionPill({ label, onClick, icon, disabled, aria }: { label: st
     </button>
   )
 }
+
+/* ── Aura card: the coloured main card of every area ─────────── */
+export function AuraCard({ title, pill, value, label, valueText, caption, text, height = 46, children, ruler, danger }: {
+  title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string; height?: number
+  ruler?: { value: number; label: string; valueText: string }; danger?: boolean; children?: ReactNode
+}) {
+  const id = useId()
+  const reduced = useReduced()
+  const v = useTween(value, 1.3)
+  const paths = useMemo(() => SHAPES.map((sh) => blobPath(sh.map((r) => r * 1.32), 160, 130)), [])
+  const morph = { d: [paths[0], paths[1], paths[2], paths[0]] }
+  const scale = 0.8 + 0.2 * v
+  return (
+    <section className="surface aura-card flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="m-0 text-[17px] font-medium">{title}</h2>
+        {pill}
+      </div>
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="relative w-full" style={{ aspectRatio: '320 / 250' }}>
+        <svg viewBox="0 0 320 260" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <radialGradient id={id}>
+              <stop offset="0" stopColor={danger ? '#3a0a08' : 'var(--core)'} /><stop offset=".42" stopColor={danger ? '#3a0a08' : 'var(--core)'} />
+              <stop offset=".72" stopColor={danger ? '#ff4a3a' : 'var(--hot)'} /><stop offset="1" stopColor={danger ? '#ff4a3a' : 'var(--hot)'} stopOpacity="0" />
+            </radialGradient>
+            <filter id={id + 'b'} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
+          </defs>
+          <m.g style={{ transformBox: 'fill-box', transformOrigin: 'center' }} initial={false} animate={{ scale: reduced ? scale : [scale, scale * 1.03, scale] }} transition={reduced ? { duration: 0 } : { duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+            <m.path d={paths[0]} animate={morph} transition={reduced ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut' }} fill={`url(#${id})`} filter={`url(#${id}b)`} />
+          </m.g>
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center" style={{ color: '#fff' }}>
+          <span className="eyebrow" style={{ color: 'rgba(255,255,255,.85)' }}>{caption}</span>
+          <DotNumber text={text} height={height} label={valueText} />
+        </div>
+      </div>
+      {ruler && <Ruler {...ruler} />}
+      {children}
+    </section>
+  )
+}
+
+/* ── Week strip: seven days, filled by how much of the goal was reached ── */
+export function WeekPills({ days, values, today }: { days: string[]; values: number[]; today: string }) {
+  const letters = ['M', 'D', 'M', 'D', 'F', 'S', 'S']
+  return (
+    <div role="group" aria-label="Letzte sieben Tage" className="flex justify-between">
+      {days.map((d, i) => {
+        const [y, mo, da] = d.split('-').map(Number)
+        const wd = (new Date(y, mo - 1, da).getDay() + 6) % 7
+        const f = clamp(values[i] ?? 0)
+        const on = d === today
+        return (
+          <div key={d} role="img" aria-label={`${['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][wd]}: ${Math.round(f * 100)} Prozent`}
+            className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full text-sm font-semibold"
+            style={on ? { background: '#f4f1ea', color: '#0b0b0d' } : { border: '1px solid var(--glass-border)', color: 'var(--fg)' }}>
+            {!on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0" style={{ height: `${f * 100}%`, background: 'var(--accent)', opacity: 0.4 }} />}
+            <span className="relative">{letters[wd]}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ── Bento tile ──────────────────────────────────────────────── */
+const TONES = {
+  sage: ['#2f5d3d', '#14301f', 'rgba(200,242,107,.5)'], pink: ['#a3216f', '#3a1040', 'rgba(255,122,200,.5)'], blue: ['#1b3f8f', '#0b1d4a', 'rgba(111,208,255,.55)'],
+  orange: ['#b8431c', '#4e1a14', 'rgba(255,179,71,.55)'], violet: ['#4a2f9c', '#1a1140', 'rgba(224,128,224,.5)'], teal: ['#14636f', '#0a2a33', 'rgba(111,224,208,.5)'], amber: ['#8f5a14', '#3a2208', 'rgba(244,199,106,.5)'],
+} as const
+export type Tone = keyof typeof TONES
+
+export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }: { tone: Tone; label: string; value: string; unit?: string; sub?: string; wide?: boolean; ratio?: number; visual?: 'ruler' | 'dots'; to?: string }) {
+  const [a, b, g] = TONES[tone]
+  const r = clamp(ratio ?? 0)
+  const body = (
+    <>
+      <span className="text-[13px] font-medium" style={{ color: 'rgba(255,255,255,.9)' }}>{label}</span>
+      {wide && ratio !== undefined && (
+        <span aria-hidden="true" className="absolute right-4 top-4 grid h-[72px] w-[72px] place-items-center rounded-full text-[20px] font-medium" style={{ border: '1.5px solid rgba(255,255,255,.55)' }}>{Math.round(r * 100)}</span>
+      )}
+      <span>
+        <span className="tabnum block whitespace-nowrap text-[30px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[14px] font-normal" style={{ color: 'rgba(255,255,255,.85)' }}>{unit}</span>}</span>
+        {sub && <span className="mt-1 block truncate text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}>{sub}</span>}
+        {visual === 'ruler' && (
+          <svg viewBox="0 0 100 14" className="mt-2 block h-3.5 w-full" preserveAspectRatio="none" aria-hidden="true">
+            {Array.from({ length: 26 }, (_, i) => <line key={i} x1={i * 4} x2={i * 4} y1="5" y2="14" stroke="#fff" strokeOpacity={Math.abs(i * 4 - r * 100) < 8 ? 0.95 : 0.3} strokeWidth="1" />)}
+            <path d={`M${r * 100 - 3},0 L${r * 100 + 3},0 L${r * 100},5Z`} fill="#f2d94a" />
+          </svg>
+        )}
+        {visual === 'dots' && (
+          <span aria-hidden="true" className="mt-2 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: '#fff', opacity: i < Math.round(r * 7) ? 0.95 : 0.28 }} />)}</span>
+        )}
+      </span>
+    </>
+  )
+  const cls = `relative flex min-h-[132px] min-w-0 flex-col justify-between rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`
+  const st = { background: `radial-gradient(130px 110px at 88% 12%, ${g}, transparent 70%), linear-gradient(145deg, ${a}, ${b})`, color: '#fff' }
+  return to ? <a href={`#${to}`} className={cls} style={st}>{body}</a> : <div className={cls} style={st}>{body}</div>
+}

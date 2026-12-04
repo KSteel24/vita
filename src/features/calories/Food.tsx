@@ -1,11 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Flame, Plus, Star, Trash2, Utensils } from 'lucide-react'
+import { Flame, Star, Trash2, Utensils } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { Blob, DotNumber, Ruler, Surface } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { toast } from '../../components/ui/Toast'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
@@ -22,6 +22,7 @@ const guessType = (): MealType => { const h = new Date().getHours(); return h < 
 
 export default function Food() {
   const der = useDerived()
+  const today = useToday((st) => st.day)
   const s = useDaySummary()
   const settings = useApp((st) => st.settings)
   const r = useRange(7)
@@ -35,23 +36,23 @@ export default function Food() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Ernährung" />
-      <div className="flex flex-col items-center gap-3 pb-3">
-        <Blob size={248} scale={over ? 1 : 0.6 + 0.4 * b.ratioLeft} value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}>
-          <span className="eyebrow">{over ? 'Über dem Ziel' : 'Noch übrig'}</span>
-          <DotNumber text={int(Math.abs(b.remaining))} height={52} color={over ? 'var(--danger)' : 'currentColor'} label={`${int(Math.abs(b.remaining))} Kilokalorien`} />
-          <span className="text-sm" style={{ color: 'var(--fg)' }}>kcal</span>
-        </Blob>
-        <Ruler value={s.eaten / (b.allowance || 1)} label="Gegessen" valueText={`${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen`} />
-        <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>{int(s.eaten)} von {int(b.allowance)} kcal gegessen</p>
+      <WeekPills days={r.days} values={r.days.map((_, i) => (r.rows?.[i]?.eaten ?? 0) / (der.goalKcal || 1))} today={today} />
+
+      <AuraCard danger={over} title="Kalorien" pill={<span className="aura-pill">{int(s.eaten)} von {int(b.allowance)} gegessen</span>}
+        value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
+        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))} height={60}
+        ruler={{ value: s.eaten / (b.allowance || 1), label: 'Gegessen', valueText: `${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen` }}>
+        <ActionPill label="Eintragen" onClick={() => setOpen(true)} />
+      </AuraCard>
+
+      <div className="grid grid-cols-2 gap-3" aria-label="Rechnung: Ziel minus gegessen plus Aktivität gleich übrig" role="group">
+        <Tile tone="orange" label="Ziel" value={int(der.goalKcal)} unit="kcal" ratio={1} visual="ruler" />
+        <Tile tone="amber" label="Gegessen" value={int(s.eaten)} unit="kcal" ratio={s.eaten / (b.allowance || 1)} visual="ruler" />
+        <Tile tone="sage" label="Aktivität" value={`+${int(s.active)}`} unit="kcal" sub={settings.addActiveToBudget ? 'im Budget' : 'nicht im Budget'} ratio={Math.min(1, s.active / 600)} visual="dots" />
+        <Tile tone={over ? 'pink' : 'teal'} label="Übrig" value={int(b.remaining)} unit="kcal" ratio={over ? 1 : b.ratioLeft} visual="dots" />
       </div>
-      <Surface>
+
       <Card className="flex flex-col items-center gap-3">
-        <div className="grid w-full grid-cols-4 items-center gap-1 text-center text-xs" aria-label="Rechnung: Ziel minus gegessen plus Aktivität gleich übrig">
-          <div><div className="tabnum text-base font-extrabold">{int(der.goalKcal)}</div><div className="muted">Ziel</div></div>
-          <div><div className="tabnum text-base font-extrabold">−{int(s.eaten)}</div><div className="muted">Gegessen</div></div>
-          <div><div className="tabnum text-base font-extrabold" style={{ opacity: settings.addActiveToBudget ? 1 : 0.4 }}>+{int(s.active)}</div><div className="muted">Aktivität</div></div>
-          <div><div className="tabnum text-base font-extrabold" style={{ color: over ? 'var(--danger)' : 'var(--ok)' }}>={int(b.remaining)}</div><div className="muted">Übrig</div></div>
-        </div>
         <p className="muted m-0 w-full text-xs">So kommt das Ziel zustande: Grundumsatz {int(der.bmr)} kcal × Aktivitätsfaktor {(der.tdee / der.bmr).toFixed(2).replace('.', ',')} = Tagesbedarf {int(der.tdee)} kcal{settings.kcalGoalManual != null ? `. Du nutzt ein eigenes Ziel von ${int(settings.kcalGoalManual)} kcal (Einstellungen).` : `, angepasst an dein Ziel auf ${int(der.goalKcal)} kcal.`}</p>
         <div className="w-full">
           <div className="mb-1 flex items-center gap-2"><Flame size={18} aria-hidden="true" style={{ color: over ? 'var(--danger)' : 'var(--accent)' }} /><span className="label flex-1">Gegessen von {int(b.allowance)} kcal</span></div>
@@ -68,7 +69,7 @@ export default function Food() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between"><h2 className="m-0 text-lg font-extrabold">Heute gegessen</h2><Btn variant="primary" onClick={() => setOpen(true)}><Plus size={18} /> Eintragen</Btn></div>
+        <h2 className="m-0 text-lg font-extrabold">Heute gegessen</h2>
         {grouped.length === 0 && s.ready && <Empty icon={<Utensils size={34} />} title="Noch nichts eingetragen" text="Tippe auf Eintragen. Favoriten und letzte Mahlzeiten gehen mit einem Tipp." />}
         {grouped.map((g) => (
           <section key={g.t} aria-label={TYPE_NAME[g.t]}>
@@ -86,7 +87,6 @@ export default function Food() {
         ))}
       </Card>
       <MealSheet open={open} onClose={() => setOpen(false)} />
-      </Surface>
     </div>
   )
 }

@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AlertTriangle, Droplet, Flame, Heart, Leaf, Pencil, Pill, Plus, Sun, Trash2, X, Zap } from 'lucide-react'
+import { AlertTriangle, Droplet, Heart, Leaf, Pencil, Pill, Plus, Sun, Trash2, X, Zap } from 'lucide-react'
 import { useState, type ComponentType } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { DotNumber, Surface, TickDial } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -48,24 +48,23 @@ export default function Supplements() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Supplements" />
-      <div className="flex flex-col items-center gap-3 pb-3">
-        <TickDial value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}>
-          <span className="eyebrow">Heute genommen</span>
-          <DotNumber text={`${taken}/${due}`} height={52} label={`${taken} von ${due}`} />
-          <span className="text-sm" style={{ color: 'var(--fg2)' }}>{due === 0 ? 'Noch nichts geplant' : taken === due ? 'Alles genommen' : `${due - taken} noch offen`}</span>
-        </TickDial>
+      <WeekPills days={lastDays(today, 7)} values={lastDays(today, 7).map((d) => { const c = dayCompliance(S, I, d); return c.due ? c.taken / c.due : 0 })} today={today} />
+
+      <AuraCard title="Heute genommen" pill={<span className="aura-pill">{due === 0 ? 'Nichts geplant' : taken === due ? 'Alles genommen' : `${due - taken} offen`}</span>}
+        value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}
+        caption="Einnahmen" text={`${taken}/${due}`} height={64}
+        ruler={{ value: due ? taken / due : 0, label: 'Einnahmequote heute', valueText: `${due ? Math.round((taken / due) * 100) : 0} Prozent` }}>
+        <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />
+      </AuraCard>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Tile tone="orange" label="Serie" value={`${streak}`} unit={streak === 1 ? 'Tag' : 'Tage'} ratio={Math.min(1, streak / 7)} visual="dots" />
+        <Tile tone="pink" label="7 Tage" value={rate7 == null ? '–' : `${Math.round(rate7 * 100)} %`} ratio={rate7 ?? 0} visual="ruler" />
+        <Tile tone="violet" wide label="30 Tage" value={rate30 == null ? '–' : `${Math.round(rate30 * 100)} %`} sub="Einnahmequote" ratio={rate30 ?? 0} />
       </div>
-      <Surface>
-      <Card className="flex flex-col items-center gap-3">
-        <div className="grid w-full grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl p-2" style={{ background: 'var(--field)' }}><div className="flex items-center justify-center gap-1 text-xl font-black"><Flame size={18} aria-hidden="true" />{streak}</div><div className="muted text-xs">Tage Serie</div></div>
-          <div className="rounded-2xl p-2" style={{ background: 'var(--field)' }}><div className="text-xl font-black">{rate7 == null ? '–' : `${Math.round(rate7 * 100)} %`}</div><div className="muted text-xs">7 Tage</div></div>
-          <div className="rounded-2xl p-2" style={{ background: 'var(--field)' }}><div className="text-xl font-black">{rate30 == null ? '–' : `${Math.round(rate30 * 100)} %`}</div><div className="muted text-xs">30 Tage</div></div>
-        </div>
-      </Card>
 
       <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between"><h2 className="m-0 text-lg font-extrabold">Heute</h2><Btn variant="primary" aria-label="Supplement hinzufügen" onClick={() => setEdit('new')}><Plus size={18} /> Neu</Btn></div>
+        <h2 className="m-0 text-lg font-extrabold">Einnahmen heute</h2>
         {ready && S.length === 0 && <Empty icon={<Pill size={34} />} title="Noch keine Supplements" text="Lege Tabletten oder Supplements mit Uhrzeiten an, dann erinnert dich Vita." />}
         {ready && S.length > 0 && doses.length === 0 && <Empty icon={<Pill size={34} />} title="Heute nichts geplant" text="Für heute sind keine Einnahmen eingetragen." />}
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -113,7 +112,6 @@ export default function Supplements() {
         <p className="muted m-0 flex gap-2 text-xs"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /> Vita ist ein Erinnerungswerkzeug und gibt keine medizinische Beratung. Dosierungen sprichst du mit deiner Ärztin oder deinem Arzt ab.</p>
       </Card>
       <SupSheet item={edit} onClose={() => setEdit(null)} />
-      </Surface>
     </div>
   )
 }

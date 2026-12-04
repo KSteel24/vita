@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Stars, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { DotNumber, Ruler, Surface } from '../../components/ui/Studio'
+import { AuraCard, Tile, WeekPills } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -36,19 +36,22 @@ export default function Sleep() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Schlaf" />
-      <div className="flex flex-col items-center gap-4 pb-3 pt-4">
-        <span className="eyebrow">Letzte Nacht</span>
-        <DotNumber text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'} height={84} label={lastMin ? durText(lastMin) : 'Keine Daten'} />
-        <span className="text-sm" style={{ color: 'var(--fg2)' }}>Stunden, Ziel {durText(goal)}</span>
-        <Ruler value={lastMin / goal} label="Letzte Nacht" valueText={`${durText(lastMin)} von ${durText(goal)}`} />
-      </div>
-      <Surface>
-      <Card className="flex flex-col items-center gap-3">
+      <WeekPills days={r.days} values={r.days.map((_, i) => (mins[i] ?? 0) / goal)} today={today} />
+
+      <AuraCard title="Letzte Nacht" pill={<span className="aura-pill">Ziel {durText(goal)}</span>}
+        value={lastMin / goal} label="Letzte Nacht" valueText={lastMin ? `${durText(lastMin)} von ${durText(goal)}` : 'Keine Daten'}
+        caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'} height={64}
+        ruler={{ value: lastMin / goal, label: 'Fortschritt zum Schlafziel', valueText: `${Math.round((lastMin / goal) * 100)} Prozent vom Ziel` }}>
         {sleepStart == null
           ? <Btn variant="primary" className="w-full" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }}><Moon size={18} /> Gute Nacht</Btn>
           : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><Btn variant="primary" onClick={() => setSheet('morning')}><Sunrise size={18} /> Guten Morgen</Btn><Btn onClick={() => setSleepStart(null)}>Abbrechen</Btn></div>}
         <Btn className="w-full" onClick={() => setSheet('manual')}><Plus size={18} /> Nachträglich eintragen</Btn>
-      </Card>
+      </AuraCard>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Tile tone="violet" label="Durchschnitt" value={logged.length ? durText(avg) : '–'} sub="letzte 7 Tage" ratio={avg / goal} visual="ruler" />
+        <Tile tone="pink" label="Schlafschuld" value={durText(debt)} sub={debt > 0 ? 'nachholen' : 'alles im Plan'} ratio={1 - Math.min(1, debt / goal)} visual="dots" />
+      </div>
 
       <Card className="flex flex-col gap-3">
         <h2 className="m-0 text-lg font-extrabold">Letzte 7 Tage</h2>
@@ -82,7 +85,6 @@ export default function Sleep() {
       </Card>
 
       <SleepSheet mode={sheet} start={sleepStart} onClose={() => setSheet(null)} onSaved={() => { setSleepStart(null); setSheet(null) }} />
-      </Surface>
     </div>
   )
 }
