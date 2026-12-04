@@ -14,7 +14,7 @@ const ITEMS = [
 
 export function NavBar() {
   return (
-    <nav aria-label="Hauptnavigation" className="absolute inset-x-3 z-30" style={{ bottom: 'calc(10px + var(--sab))' }}>
+    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-3 z-30" style={{ bottom: 'calc(10px + var(--sab))' }}>
       <ul className="nav-pill m-0 flex list-none items-center justify-between p-1.5" style={{ borderRadius: 30 }}>
         {ITEMS.map(({ to, label, Icon, end }) => (
           <li key={to} className="flex-1">

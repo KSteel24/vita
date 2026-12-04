@@ -30,6 +30,8 @@ export const SCENES: Record<string, Scene> = {
   profile: { id: 'profile', accent: '#ffd24a', accent2: '#ffb347', ink: '#8a5a00', ink2: '#b3441f', tint: '#ece6d8', card: '#e6cfa0', hot: '#f0a020', core: '#2a1c05', blobs: ['#8a5a1c', '#e8b04a', '#2a1c10'] },
 }
 
+export const isPastel = (id: string) => ['steps', 'burn', 'food', 'water', 'supps', 'sleep', 'activity'].includes(id)
+
 export function sceneFor(path: string): Scene {
   if (path.startsWith('/stats')) return SCENES.body
   if (path.startsWith('/burn')) return SCENES.burn

@@ -19,9 +19,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <AnimatePresence>
       {open && (
         <m.div className="absolute inset-0 z-40 flex items-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ pointerEvents: 'auto' }}>
-          <div className="absolute inset-0" style={{ background: 'rgba(3,6,18,.55)' }} onClick={onClose} aria-hidden="true" />
+          <div className="absolute inset-0" style={{ background: 'rgba(3,6,18,.7)' }} onClick={onClose} aria-hidden="true" />
           <m.div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
-            className="glass scroll relative w-full outline-none" style={{ borderRadius: '32px 32px 0 0', maxHeight: '88%', padding: '20px 20px calc(24px + var(--sab))', background: 'var(--glass-strong)' }}
+            className="glass scroll relative w-full outline-none" style={{ borderRadius: '32px 32px 0 0', maxHeight: '88%', padding: '20px 20px calc(24px + var(--sab))', background: '#17151c', border: '1px solid rgba(255,255,255,.14)' }}
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 320 }}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="m-0 text-xl font-extrabold">{title}</h2>
