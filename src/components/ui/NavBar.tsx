@@ -18,7 +18,7 @@ const SUB: Record<string, string> = { '/steps': 'Schritte', '/activity': 'Traini
 
 const GLASS = { background: 'rgba(255,255,255,.12)', border: '.75px solid rgba(255,255,255,.55)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', color: '#fff' } as const
 
-/** Navigation as an island: the current area plus six dots; a tap opens all areas, a swipe moves to the neighbour. */
+/** Navigation as an island: the current area only; a tap opens all areas, a swipe moves to the neighbour. */
 export function NavBar() {
   const { pathname } = useLocation()
   const nav = useNavigate()
@@ -69,18 +69,12 @@ export function NavBar() {
             </m.ul>
           ) : (
             <m.button key="island" layout type="button" aria-label={`${label}, Navigation öffnen`} aria-expanded={false}
-              className="flex h-[56px] items-center gap-4 border-0 px-5" style={{ ...GLASS, borderRadius: 30, touchAction: 'pan-y' }}
+              className="flex h-[56px] items-center border-0 bg-transparent px-6" style={{ color: '#fff', touchAction: 'pan-y', textShadow: '0 1px 10px rgba(0,0,0,.35)', filter: 'drop-shadow(0 1px 8px rgba(0,0,0,.3))' }}
               initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
               onPointerDown={(e) => { down.current = e.clientX }}
               onPointerUp={(e) => { const dx = e.clientX - down.current; if (dx < -40) go(1); else if (dx > 40) go(-1) }}
               onClick={(e) => { if (Math.abs(e.clientX - down.current) < 12) { haptic(8); setOpen(true) } }}>
               <span className="flex items-center gap-2.5"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /><span className="text-[15px] font-semibold">{label}</span></span>
-              <span aria-hidden="true" className="h-[22px] w-px" style={{ background: 'rgba(255,255,255,.4)' }} />
-              <span aria-hidden="true" className="flex items-center gap-[7px]">
-                {ITEMS.map((it, i) => i === idx
-                  ? <m.span key={it.to} layoutId="nav-dot" className="h-[6px] w-[18px] rounded-full" style={{ background: 'var(--yellow)', boxShadow: '0 0 10px var(--yellow)' }} />
-                  : <span key={it.to} className="h-[6px] w-[6px] rounded-full" style={{ background: '#fff', opacity: 0.55 }} />)}
-              </span>
             </m.button>
           )}
         </AnimatePresence>
