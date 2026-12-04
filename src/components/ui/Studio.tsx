@@ -316,12 +316,15 @@ export function Horizon({ progress, left, right, centre, label }: { progress: nu
 
 /* ── Lineal-Regler: die Skala gleitet unter einer festen gelben Linie, die Zahl steht darüber ── */
 
-/* Die Punkte der gewählten Menge fliegen nach oben in die große Zahl; danach wird eingetragen. */
+/* Die Punkte der gewählten Menge fliegen in die große Zahl, dort wird eingetragen; danach setzen sie sich zur neuen Zahl zusammen. */
+const heroSvg = () => document.querySelector('.aura-stage svg[data-dots]')
 function flyDots(from: Element, to: Element, onArrive: () => void): number {
   const tb = to.getBoundingClientRect()
+  const heroBtn = to.closest('button') as HTMLElement | null
   const layer = document.createElement('div')
   layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:200'
   document.body.appendChild(layer)
+  const dots: { el: HTMLElement; dx: number; dy: number; r: DOMRect }[] = []
   let last = 0
   from.querySelectorAll('circle').forEach((c, i) => {
     const r = c.getBoundingClientRect()
@@ -331,15 +334,36 @@ function flyDots(from: Element, to: Element, onArrive: () => void): number {
     const dx = tb.left + Math.random() * tb.width - r.left, dy = tb.top + Math.random() * tb.height - r.top
     const delay = i * 9 + Math.random() * 90, dur = 640 + Math.random() * 160
     last = Math.max(last, delay + dur)
+    dots.push({ el, dx, dy, r })
     el.animate([
       { transform: 'translate(0,0) scale(1)', opacity: 1 },
       { transform: `translate(${dx * 0.18}px,${dy * 0.18 + 14}px) scale(1.25)`, opacity: 1, offset: 0.22 },
       { transform: `translate(${dx}px,${dy}px) scale(.55)`, opacity: 0.95 },
     ], { duration: dur, delay, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' })
   })
+  // die alte Zahl löst sich auf, solange die Punkte einfliegen
+  if (heroBtn) { heroBtn.style.transition = 'opacity .35s'; heroBtn.style.opacity = '0' }
   setTimeout(onArrive, Math.max(0, last - 140))
-  setTimeout(() => layer.remove(), last + 150)
-  return last
+  const settle = last + 760 // neue Zahl ist gerendert und eingeblendet
+  const asm = 640
+  setTimeout(() => {
+    const nb = heroSvg()?.closest('button') as HTMLElement | null ?? heroBtn
+    const targets = [...(heroSvg()?.querySelectorAll('circle') ?? [])].map((c) => c.getBoundingClientRect())
+    dots.forEach((d, i) => {
+      const t = targets[i % Math.max(1, targets.length)]
+      if (!t) { d.el.animate([{ opacity: 0.95 }, { opacity: 0 }], { duration: 300, fill: 'both' }); return }
+      const extra = i >= targets.length
+      d.el.animate([
+        { transform: `translate(${d.dx}px,${d.dy}px) scale(.55)`, opacity: 0.95 },
+        { transform: `translate(${t.left - d.r.left}px,${t.top - d.r.top}px) scale(${t.width / d.r.width})`, opacity: extra ? 0 : 1 },
+      ], { duration: asm, delay: Math.random() * 160, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'both' })
+    })
+    setTimeout(() => {
+      if (nb) { nb.style.transition = 'none'; nb.style.opacity = '1' }
+      layer.remove()
+    }, asm + 200)
+  }, settle)
+  return settle + asm + 220
 }
 const PX = 0.5 // Pixel je ml
 export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, hint, min = 50, max = 1000, step = 50 }: {
