@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Stars, TextField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, MoreFold, Horizon, ReminderPill, Tile } from '../../components/ui/Studio'
+import { AuraCard, MoreFold, TextAction, Horizon, ReminderPill, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -40,9 +40,9 @@ export default function Sleep() {
         value={lastMin / goal} label="Letzte Nacht" valueText={lastMin ? `${durText(lastMin)} von ${durText(goal)}` : 'Keine Daten'}
         text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}>
         {sleepStart == null
-          ? <Btn variant="primary" className="w-full" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }}><Moon size={18} /> Gute Nacht</Btn>
-          : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><Btn variant="primary" onClick={() => setSheet('morning')}><Sunrise size={18} /> Guten Morgen</Btn><Btn onClick={() => setSleepStart(null)}>Abbrechen</Btn></div>}
-        <Btn className="w-full" onClick={() => setSheet('manual')}><Plus size={18} /> Nachträglich eintragen</Btn>
+          ? <TextAction strong icon={<Moon size={18} />} label="Gute Nacht" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }} />
+          : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><TextAction strong icon={<Sunrise size={18} />} label="Guten Morgen" onClick={() => setSheet('morning')} /><TextAction label="Abbrechen" onClick={() => setSleepStart(null)} /></div>}
+        <TextAction icon={<Plus size={18} />} label="Nachträglich eintragen" onClick={() => setSheet('manual')} />
       </AuraCard>
 
       <MoreFold>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, MoreFold, Tile } from '../../components/ui/Studio'
+import { AuraCard, MoreFold, TextAction, Tile } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { cmToIn, distanceKm, inToCm } from '../../core/calc'
 import { WEEKDAYS, parseDayKey, weekdayIndex } from '../../core/date'
@@ -35,8 +35,8 @@ export default function Steps() {
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
       </AuraCard>
 
-      <div className="flex gap-2">
-        {[500, 1000, 2500].map((n) => <Btn key={n} className="flex-1" onClick={() => void setSteps(s.steps + n)}>+{int(n)}</Btn>)}
+      <div className="flex justify-center gap-2">
+        {[500, 1000, 2500].map((n) => <TextAction key={n} strong label={`+${int(n)}`} onClick={() => void setSteps(s.steps + n)} />)}
       </div>
 
       <MoreFold>

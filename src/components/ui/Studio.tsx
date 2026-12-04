@@ -161,8 +161,16 @@ export function Surface({ children }: { children: ReactNode }) {
 
 export function ActionPill({ label, onClick, icon, disabled, aria }: { label: string; onClick: () => void; icon?: ReactNode; disabled?: boolean; aria?: string }) {
   return (
-    <button type="button" className="pill-action" aria-label={aria} disabled={disabled} onClick={() => { haptic(10); onClick() }}>
-      {label}<span className="plus" aria-hidden="true">{icon ?? <Plus size={20} />}</span>
+    <TextAction label={label} aria={aria} disabled={disabled} icon={icon ?? <Plus size={18} />} onClick={onClick} />
+  )
+}
+
+/** Aktion ohne Rahmen und ohne Kapsel: nur Schrift, ein kleines Symbol, Druck-Effekt. */
+export function TextAction({ label, onClick, icon, disabled, aria, strong }: { label: string; onClick: () => void; icon?: ReactNode; disabled?: boolean; aria?: string; strong?: boolean }) {
+  return (
+    <button type="button" className="press flex min-h-[44px] items-center justify-center gap-2 border-0 bg-transparent px-3" aria-label={aria} disabled={disabled} onClick={() => { haptic(10); onClick() }}
+      style={{ color: '#fff', fontSize: 16, fontWeight: strong ? 600 : 500, opacity: disabled ? 0.4 : 1, textShadow: '0 1px 10px rgba(0,0,0,.25)' }}>
+      {icon && <span aria-hidden="true" className="grid place-items-center">{icon}</span>}{label}
     </button>
   )
 }
@@ -474,7 +482,7 @@ export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, 
       </div>
       <div className="flex w-full items-center justify-center gap-3">
         <button type="button" aria-label="Letztes Glas rückgängig" disabled={undoDisabled} onClick={() => { haptic(8); onUndo() }}
-          className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: '.75px solid rgba(255,255,255,.6)', color: '#fff' }}><Undo2 size={17} /></button>
+          className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: 0, color: '#fff', opacity: undoDisabled ? 0.35 : 0.9 }}><Undo2 size={17} /></button>
         {hint && <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.85)' }}>{hint}</span>}
       </div>
     </div>
