@@ -27,13 +27,12 @@ export default function Burn() {
 
       <AuraCard title="Verbrannt" pill={<span className="aura-pill">Bedarf {int(der.tdee)} kcal</span>}
         value={s.burned / der.tdee} label="Verbrannte Kalorien" valueText={`${int(s.burned)} von ${int(der.tdee)} kcal`}
-        caption="kcal bisher" text={int(s.burned)}
-        ruler={{ value: s.burned / der.tdee, label: 'Anteil am Tagesbedarf', valueText: `${Math.round((s.burned / der.tdee) * 100)} Prozent vom Tagesbedarf` }}>
+        caption="kcal bisher" text={int(s.burned)}>
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>Der Grundumsatz läuft anteilig mit der Uhrzeit mit.</p>
       </AuraCard>
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile tone="orange" label="Tagesbedarf" value={int(der.tdee)} unit="kcal" ratio={1} visual="ruler" />
+        <Tile tone="orange" label="Tagesbedarf" value={int(der.tdee)} unit="kcal" ratio={1} visual="bars" />
         <Tile tone="pink" label="Aktivität" value={int(s.active)} unit="kcal" ratio={Math.min(1, s.active / 600)} visual="dots" />
       </div>
 

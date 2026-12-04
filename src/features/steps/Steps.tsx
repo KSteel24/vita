@@ -34,14 +34,13 @@ export default function Steps() {
 
       <AuraCard title="Schritte heute" pill={<span className="aura-pill">Ziel {int(stepGoal)}</span>}
         value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}
-        caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)}
-        ruler={{ value: s.steps / stepGoal, label: 'Fortschritt zum Schrittziel', valueText: `${Math.round((s.steps / stepGoal) * 100)} Prozent vom Ziel` }}>
+        caption={stepView === 'km' ? (units === 'metric' ? 'Kilometer' : 'Meilen') : 'Schritte'} text={stepView === 'km' ? dec2(s.km) : int(s.steps)}>
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
       </AuraCard>
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile to="/burn" tone="orange" label="Verbrannt" value={int(s.burned)} unit="kcal" sub="inkl. Grundumsatz" ratio={s.burned / der.tdee} visual="ruler" />
-        <Tile to="/water" tone="blue" label="Wasser" value={int(s.waterMl)} unit="ml" sub={`Ziel ${int(der.waterGoal)}`} ratio={s.waterMl / der.waterGoal} visual="ruler" />
+        <Tile to="/burn" tone="orange" label="Verbrannt" value={int(s.burned)} unit="kcal" sub="inkl. Grundumsatz" ratio={s.burned / der.tdee} visual="bars" />
+        <Tile to="/water" tone="blue" label="Wasser" value={int(s.waterMl)} unit="ml" sub={`Ziel ${int(der.waterGoal)}`} ratio={s.waterMl / der.waterGoal} visual="bars" />
       </div>
 
       <Card className="flex flex-col items-center gap-3">

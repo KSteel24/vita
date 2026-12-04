@@ -52,14 +52,13 @@ export default function Supplements() {
 
       <AuraCard title="Heute genommen" pill={<span className="aura-pill">{due === 0 ? 'Nichts geplant' : taken === due ? 'Alles genommen' : `${due - taken} offen`}</span>}
         value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}
-        caption="Einnahmen" text={`${taken}/${due}`}
-        ruler={{ value: due ? taken / due : 0, label: 'Einnahmequote heute', valueText: `${due ? Math.round((taken / due) * 100) : 0} Prozent` }}>
+        caption="Einnahmen" text={`${taken}/${due}`}>
         <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />
       </AuraCard>
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="orange" label="Serie" value={`${streak}`} unit={streak === 1 ? 'Tag' : 'Tage'} ratio={Math.min(1, streak / 7)} visual="dots" />
-        <Tile tone="pink" label="7 Tage" value={rate7 == null ? '–' : `${Math.round(rate7 * 100)} %`} ratio={rate7 ?? 0} visual="ruler" />
+        <Tile tone="pink" label="7 Tage" value={rate7 == null ? '–' : `${Math.round(rate7 * 100)} %`} ratio={rate7 ?? 0} visual="bars" />
         <Tile tone="violet" wide label="30 Tage" value={rate30 == null ? '–' : `${Math.round(rate30 * 100)} %`} sub="Einnahmequote" ratio={rate30 ?? 0} />
       </div>
 

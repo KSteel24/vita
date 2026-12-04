@@ -40,14 +40,13 @@ export default function Food() {
 
       <AuraCard title="Kalorien" pill={<span className="aura-pill">{int(s.eaten)} von {int(b.allowance)} gegessen</span>}
         value={over ? 1 : b.ratioLeft} label="Kalorien übrig" valueText={over ? `${int(-b.remaining)} kcal über dem Ziel` : `${int(b.remaining)} kcal übrig`}
-        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))}
-        ruler={{ value: s.eaten / (b.allowance || 1), label: 'Gegessen', valueText: `${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen` }}>
+        caption={over ? 'Über dem Ziel' : 'Noch übrig'} text={int(Math.abs(b.remaining))}>
         <ActionPill label="Eintragen" onClick={() => setOpen(true)} />
       </AuraCard>
 
       <div className="grid grid-cols-2 gap-3" aria-label="Rechnung: Ziel minus gegessen plus Aktivität gleich übrig" role="group">
-        <Tile tone="orange" label="Ziel" value={int(der.goalKcal)} unit="kcal" ratio={1} visual="ruler" />
-        <Tile tone="amber" label="Gegessen" value={int(s.eaten)} unit="kcal" ratio={s.eaten / (b.allowance || 1)} visual="ruler" />
+        <Tile tone="orange" label="Ziel" value={int(der.goalKcal)} unit="kcal" ratio={1} visual="bars" />
+        <Tile tone="amber" label="Gegessen" value={int(s.eaten)} unit="kcal" ratio={s.eaten / (b.allowance || 1)} visual="bars" />
         <Tile tone="sage" label="Aktivität" value={`+${int(s.active)}`} unit="kcal" sub={settings.addActiveToBudget ? 'im Budget' : 'nicht im Budget'} ratio={Math.min(1, s.active / 600)} visual="dots" />
         <Tile tone={over ? 'pink' : 'teal'} label="Übrig" value={int(b.remaining)} unit="kcal" ratio={over ? 1 : b.ratioLeft} visual="dots" />
       </div>

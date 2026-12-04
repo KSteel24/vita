@@ -5,7 +5,7 @@ import { haptic } from '../../core/haptics'
 import { useApp } from '../../core/store'
 
 /* VITA Studio: the parts of the visual language. Black stage on top, light surface below.
-   Data is shown as instruments: tick dial, ruler, living blob and dot-matrix numerals. */
+   Data is shown as instruments: orbit dots, living blob and dot-matrix numerals. */
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const clamp = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0))
@@ -93,28 +93,26 @@ export function TickDial({ value, label, valueText, size = 276, ticks = 72, chil
   )
 }
 
-/* ── Ruler: hairline ticks and one glowing yellow line ───────── */
-export function Ruler({ value, label, valueText }: { value: number; label: string; valueText: string }) {
+/* ── Orbit: dots circle the core, lit clockwise up to the value, a glowing yellow head ── */
+export function Orbit({ value, size = 360 }: { value: number; size?: number }) {
   const v = clamp(value)
   const reduced = useReduced()
-  const id = useId()
-  const W = 320, N = 81, x = v * W
+  const N = 72, R = size / 2 - 3
+  const lit = Math.round(v * N)
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} aria-valuetext={valueText} className="w-full">
-      <svg viewBox={`0 0 ${W} 46`} className="block h-[46px] w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
-        <defs><filter id={id} x="-300%" y="-20%" width="700%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter></defs>
-        {Array.from({ length: N }, (_, i) => {
-          const tx = (i / (N - 1)) * W
-          const major = i % 10 === 0, mid = i % 5 === 0
-          const near = Math.max(0, 1 - Math.abs(tx - x) / 40)
-          return <line key={i} x1={tx} x2={tx} y1={major ? 14 : mid ? 20 : 25} y2={38} stroke="#fff" strokeOpacity={0.2 + near * 0.55} strokeWidth="0.9" vectorEffect="non-scaling-stroke" />
-        })}
-        <m.g initial={{ x: reduced ? x : 0 }} animate={{ x }} transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 70, damping: 16 }}>
-          <line x1="0" x2="0" y1="4" y2="42" stroke="var(--yellow)" strokeWidth="6" strokeOpacity=".75" filter={`url(#${id})`} />
-          <line x1="0" x2="0" y1="4" y2="42" stroke="var(--yellow)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-        </m.g>
-      </svg>
-    </div>
+    <svg aria-hidden="true" viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="pointer-events-none absolute left-1/2 top-1/2 overflow-visible" style={{ transform: 'translate(-50%,-50%)' }}>
+      {Array.from({ length: N }, (_, i) => {
+        const a = (i / N) * Math.PI * 2 - Math.PI / 2
+        const on = i < lit, head = on && i === lit - 1
+        const major = i % 6 === 0
+        return (
+          <m.circle key={i} cx={size / 2 + R * Math.cos(a)} cy={size / 2 + R * Math.sin(a)} r={head ? 5 : on ? 3 : major ? 1.8 : 1.3}
+            fill={head ? 'var(--yellow)' : '#fff'} fillOpacity={head ? 1 : on ? 0.95 : major ? 0.4 : 0.26}
+            style={head ? { filter: 'drop-shadow(0 0 7px var(--yellow))' } : on ? { filter: 'drop-shadow(0 0 3px rgba(255,255,255,.7))' } : undefined}
+            initial={reduced ? false : { opacity: 0, scale: 0.2 }} animate={{ opacity: 1, scale: 1 }} transition={reduced ? { duration: 0 } : { delay: Math.min(i, lit) * 0.012, type: 'spring', stiffness: 160, damping: 14 }} />
+        )
+      })}
+    </svg>
   )
 }
 
@@ -197,10 +195,10 @@ export function fitDots(text: string, maxH = 112, maxW = 270): number {
   return Math.min(maxH, (maxW / Math.max(units, 5)) * 7)
 }
 
-/* ── Aura card: the ring with the living number, hairline rings, ruler, pager ─── */
-export function AuraCard({ title, pill, value, label, valueText, caption, text, children, ruler, more }: {
+/* ── Aura card: the ring with the living number, hairline rings, orbit dots, pager ─── */
+export function AuraCard({ title, pill, value, label, valueText, caption, text, children, more }: {
   title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string;
-  ruler?: { value: number; label: string; valueText: string }; children?: ReactNode; more?: { caption: string; text: string }[]
+  children?: ReactNode; more?: { caption: string; text: string }[]
 }) {
   const ring = useRingAlign()
   const reduced = useReduced()
@@ -214,7 +212,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
     <section className="aura-card flex flex-col gap-3">
       <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
-        <span aria-hidden="true" className="halo-ring pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 360, height: 360 }} />
+        <Orbit value={value} />
         <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
         <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
           aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
@@ -233,8 +231,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
           {views.map((_, i) => <span key={i} className="rounded-full transition-all duration-300" style={{ width: i === idx ? 8 : 5, height: i === idx ? 8 : 5, background: '#fff', opacity: i === idx ? 1 : 0.4 }} />)}
         </div>
       </div>
-      {ruler && <Ruler {...ruler} />}
-      <div aria-hidden="true" className="-mt-2 flex items-center justify-between text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}><span>0</span><span className="text-center">{pill}</span><span>100 %</span></div>
+      <div aria-hidden="true" className="-mt-1 flex items-center justify-center text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}>{pill}</div>
       {children}
     </section>
   )
@@ -281,7 +278,7 @@ function Gauge({ r }: { r: number }) {
   )
 }
 
-export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }: { tone: Tone; label: string; value: string; unit?: string; sub?: string; wide?: boolean; ratio?: number; visual?: 'ruler' | 'dots'; to?: string }) {
+export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }: { tone: Tone; label: string; value: string; unit?: string; sub?: string; wide?: boolean; ratio?: number; visual?: 'bars' | 'dots'; to?: string }) {
   const r = clamp(ratio ?? 0)
   const dot = /^[0-9.,:/ -]+$/.test(value)
   const body = (
@@ -294,11 +291,8 @@ export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }:
           ? <span className="flex items-end gap-1.5"><DotNumber text={value} height={26} label={`${value}${unit ? ' ' + unit : ''}`} />{unit && <span className="pb-px text-[13px]" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>
           : <span className="tabnum block whitespace-nowrap text-[26px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[13px] font-normal" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>}
         {sub && <span className="mt-1.5 block truncate text-[13px]" style={{ color: 'var(--fg2)' }}>{sub}</span>}
-        {visual === 'ruler' && (
-          <svg viewBox="0 0 100 14" className="mt-2.5 block h-3.5 w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
-            {Array.from({ length: 31 }, (_, i) => <line key={i} x1={i * (100 / 30)} x2={i * (100 / 30)} y1={i % 5 === 0 ? 3 : 6} y2="13" stroke="var(--fg)" strokeOpacity=".3" strokeWidth=".8" vectorEffect="non-scaling-stroke" />)}
-            <line x1={r * 100} x2={r * 100} y1="0" y2="14" stroke="var(--yellow)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 3px var(--yellow))' }} />
-          </svg>
+        {visual === 'bars' && (
+          <span aria-hidden="true" className="mt-2.5 flex h-4 items-end gap-[3px]">{Array.from({ length: 14 }, (_, k) => { const on = k < Math.round(r * 14), head = on && k === Math.round(r * 14) - 1; return <span key={k} className="flex-1 rounded-full" style={{ height: 4 + k * 0.85, background: head ? 'var(--yellow)' : 'var(--fg)', opacity: head ? 1 : on ? 0.9 : 0.22, boxShadow: head ? '0 0 8px var(--yellow)' : undefined }} /> })}</span>
         )}
         {visual === 'dots' && (
           <span aria-hidden="true" className="mt-2.5 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 }} />)}</span>

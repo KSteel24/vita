@@ -40,8 +40,7 @@ export default function Sleep() {
 
       <AuraCard title="Letzte Nacht" pill={<span className="aura-pill">Ziel {durText(goal)}</span>}
         value={lastMin / goal} label="Letzte Nacht" valueText={lastMin ? `${durText(lastMin)} von ${durText(goal)}` : 'Keine Daten'}
-        caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}
-        ruler={{ value: lastMin / goal, label: 'Fortschritt zum Schlafziel', valueText: `${Math.round((lastMin / goal) * 100)} Prozent vom Ziel` }}>
+        caption="Stunden" text={lastMin ? `${Math.floor(lastMin / 60)}:${String(lastMin % 60).padStart(2, '0')}` : '-'}>
         {sleepStart == null
           ? <Btn variant="primary" className="w-full" onClick={() => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }}><Moon size={18} /> Gute Nacht</Btn>
           : <div className="flex w-full flex-col gap-2 text-center"><p className="m-0 text-sm font-bold">Gute Nacht seit {timeText(sleepStart)}</p><Btn variant="primary" onClick={() => setSheet('morning')}><Sunrise size={18} /> Guten Morgen</Btn><Btn onClick={() => setSleepStart(null)}>Abbrechen</Btn></div>}
@@ -51,7 +50,7 @@ export default function Sleep() {
       {last && <Horizon progress={lastMin / goal} left={[timeText(last.bed), 'Eingeschlafen']} right={[timeText(last.wake), 'Aufgewacht']} centre={lastMin >= goal ? 'Ziel erreicht' : `${durText(goal - lastMin)} fehlen`} label={`Letzte Nacht von ${timeText(last.bed)} bis ${timeText(last.wake)}`} />}
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile tone="violet" label="Durchschnitt" value={logged.length ? durText(avg) : '–'} sub="letzte 7 Tage" ratio={avg / goal} visual="ruler" />
+        <Tile tone="violet" label="Durchschnitt" value={logged.length ? durText(avg) : '–'} sub="letzte 7 Tage" ratio={avg / goal} visual="bars" />
         <Tile tone="pink" label="Schlafschuld" value={durText(debt)} sub={debt > 0 ? 'nachholen' : 'alles im Plan'} ratio={1 - Math.min(1, debt / goal)} visual="dots" />
       </div>
 

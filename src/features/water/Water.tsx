@@ -41,8 +41,7 @@ export default function Water() {
 
       <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
-        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}
-        ruler={{ value: s.waterMl / goal, label: 'Fortschritt zum Tagesziel', valueText: `${Math.round((s.waterMl / goal) * 100)} Prozent vom Ziel` }}>
+        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
       </AuraCard>
 
       <Dock cancelLabel="Letztes Glas rückgängig" onCancel={() => void undo()} cancelDisabled={!s.water.length} confirmLabel={`${amount} Milliliter trinken`} onConfirm={() => void add(amount)}>
@@ -58,7 +57,7 @@ export default function Water() {
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="blue" label="Gläser" value={`${filled}`} unit={`/ ${glasses}`} ratio={filled / glasses} visual="dots" />
-        <Tile tone="teal" label="Noch offen" value={int(Math.max(0, goal - s.waterMl))} unit="ml" ratio={s.waterMl / goal} visual="ruler" />
+        <Tile tone="teal" label="Noch offen" value={int(Math.max(0, goal - s.waterMl))} unit="ml" ratio={s.waterMl / goal} visual="bars" />
       </div>
 
       <Card className="flex flex-col gap-3">

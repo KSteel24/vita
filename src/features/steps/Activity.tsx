@@ -59,11 +59,10 @@ export default function Activity() {
 
       <AuraCard title="Aktiv heute" pill={<span className="aura-pill">Ziel {GOAL_MIN} min</span>}
         value={todayMin / GOAL_MIN} label="Aktive Minuten heute" valueText={`${todayMin} von ${GOAL_MIN} Minuten`}
-        caption="Minuten" text={String(todayMin)}
-        ruler={{ value: todayMin / GOAL_MIN, label: 'Fortschritt zum Minutenziel', valueText: `${Math.round((todayMin / GOAL_MIN) * 100)} Prozent vom Ziel` }} />
+        caption="Minuten" text={String(todayMin)} />
 
       <div className="grid grid-cols-2 gap-3">
-        <Tile tone="sage" label="Training" value={int(s.workoutKcal)} unit="kcal" sub="heute" ratio={Math.min(1, s.workoutKcal / 400)} visual="ruler" />
+        <Tile tone="sage" label="Training" value={int(s.workoutKcal)} unit="kcal" sub="heute" ratio={Math.min(1, s.workoutKcal / 400)} visual="bars" />
         <Tile tone="amber" label="Diese Woche" value={int(weekMin.reduce((a, b) => a + b, 0))} unit="min" sub={`${weekMin.filter((m) => m >= GOAL_MIN).length} Tage am Ziel`} ratio={weekMin.filter((m) => m >= GOAL_MIN).length / 7} visual="dots" />
       </div>
 
