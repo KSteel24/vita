@@ -1,7 +1,7 @@
-import { Trash2, Undo2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { NumberField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
+import { AuraCard, HoldHint, ReminderPill, Tile, WeekPills } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
@@ -39,13 +39,10 @@ export default function Water() {
 
       <AuraCard title="Heute getrunken" pill={<span className="aura-pill">{filled} von {glasses} Gläsern</span>}
         value={s.waterMl / goal} label="Wasser heute" valueText={`${int(s.waterMl)} von ${int(goal)} Milliliter`}
-        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')}>
+        caption="Liter" text={(s.waterMl / 1000).toFixed(1).replace('.', ',')} hold={(n) => void add(n)}>
       </AuraCard>
 
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label="Letztes Glas rückgängig" disabled={!s.water.length} onClick={() => void undo()} className="press grid h-12 w-12 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: '.75px solid rgba(255,255,255,.6)', color: '#fff' }}><Undo2 size={18} /></button>
-        {[150, 250, 500].map((n) => <Btn key={n} aria-label={`${n} Milliliter hinzufügen`} className="flex-1" style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }} onClick={() => void add(n)}>+{n} ml</Btn>)}
-      </div>
+      <HoldHint amounts={[150, 250, 500]} onPick={(n) => void add(n)} onUndo={() => void undo()} undoDisabled={!s.water.length} />
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="blue" label="Gläser" value={`${filled}`} unit={`/ ${glasses}`} ratio={filled / glasses} visual="dots" />

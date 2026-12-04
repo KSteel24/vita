@@ -177,3 +177,8 @@ h1 { font-weight: 300; }
 @keyframes quoteIn { from { opacity: 0; filter: blur(10px); transform: translateY(10px) scale(.97); } }
 .glow-breathe { animation: glowBreathe 4s ease-in-out infinite; }
 @keyframes glowBreathe { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+.gl-wave { animation: glWave 2.6s linear infinite; }
+@keyframes glWave { to { transform: translateX(-32px); } }
+.hold-fill { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; overflow: hidden; pointer-events: none; border: .75px solid rgba(255,255,255,.55); animation: holdIn .25s ease-out both; }
+@keyframes holdIn { from { opacity: 0; transform: translate(-50%,-50%) scale(.9); } }
+.hold-water { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(rgba(120,210,255,.55), rgba(30,110,255,.5)); transition: height .14s linear; }

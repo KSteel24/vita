@@ -197,9 +197,9 @@ export function fitDots(text: string, maxH = 50, maxW = 270): number {
 }
 
 /* ── Aura card: the ring with the living number, hairline rings, orbit dots, pager ─── */
-export function AuraCard({ title, pill, value, label, valueText, caption, text, children, more }: {
+export function AuraCard({ title, pill, value, label, valueText, caption, text, children, more, hold }: {
   title: string; pill?: ReactNode; value: number; label: string; valueText: string; caption: string; text: string;
-  children?: ReactNode; more?: { caption: string; text: string }[]
+  children?: ReactNode; more?: { caption: string; text: string }[]; hold?: (ml: number) => void
 }) {
   const ring = useRingAlign()
   const reduced = useReduced()
@@ -209,6 +209,24 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
   const step = (d: number) => { setIdx((i) => (i + d + views.length) % views.length); haptic(6) }
   const down = useRef(0)
   const h = fitDots(cur.text)
+  const hs = useRef<{ t?: ReturnType<typeof setTimeout>; iv?: ReturnType<typeof setInterval>; held: boolean; v: number }>({ held: false, v: 0 })
+  const [holdMl, setHoldMl] = useState<number | null>(null)
+  const startHold = () => {
+    if (!hold) return
+    const h = hs.current
+    h.held = false; h.v = 0
+    h.t = setTimeout(() => {
+      h.held = true; h.v = 50; setHoldMl(50); haptic([18])
+      h.iv = setInterval(() => { h.v = Math.min(1000, h.v + 50); setHoldMl(h.v); haptic(h.v % 250 === 0 ? 22 : 8) }, 140)
+    }, 380)
+  }
+  const endHold = (commit: boolean) => {
+    const h = hs.current
+    clearTimeout(h.t); clearInterval(h.iv)
+    if (commit && h.held && h.v > 0 && hold) hold(h.v)
+    setHoldMl(null)
+  }
+  useEffect(() => () => { clearTimeout(hs.current.t); clearInterval(hs.current.iv) }, [])
   const [burst, setBurst] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setBurst((n) => n + 1) }, [value])
@@ -216,14 +234,29 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
     <section className="aura-card flex flex-col gap-3">
       <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
         <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(value) * 100)} aria-valuetext={valueText} className="absolute inset-0" />
+        {holdMl != null && (
+          <div aria-hidden="true" className="hold-fill" style={{ width: 300, height: 300 }}>
+            <div className="hold-water" style={{ height: `${holdMl / 10}%` }}>
+              <svg viewBox="0 0 128 10" preserveAspectRatio="none" className="absolute left-0 w-[400%]" style={{ top: -9, height: 10 }}><g className="gl-wave"><path d="M0,10 L0,5 q8,-5 16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0 L128,10z" fill="rgba(120,210,255,.6)" /></g></svg>
+            </div>
+          </div>
+        )}
         <Orbit value={value} />
         {burst > 0 && <span key={burst} aria-hidden="true" className="burst pointer-events-none absolute left-1/2 top-1/2 rounded-full" />}
         <span aria-hidden="true" className="halo-ring halo-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 424, height: 424 }} />
-        <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y' }}
+        <button type="button" className="absolute inset-0 grid place-items-center border-0 bg-transparent p-0" style={{ color: '#fff', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as CSSProperties}
           aria-label={`Ansicht wechseln, jetzt ${cur.caption}`}
-          onPointerDown={(e) => { down.current = e.clientX }}
-          onPointerUp={(e) => { const dx = e.clientX - down.current; if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1) }}
-          onClick={(e) => { if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
+          onPointerDown={(e) => { down.current = e.clientX; startHold() }}
+          onPointerCancel={() => endHold(false)} onPointerLeave={() => endHold(false)} onContextMenu={(e) => e.preventDefault()}
+          onPointerUp={(e) => { const was = hs.current.held; endHold(true); const dx = e.clientX - down.current; if (!was && Math.abs(dx) > 36) step(dx < 0 ? 1 : -1) }}
+          onClick={(e) => { if (hs.current.held) { hs.current.held = false; return } if (Math.abs(e.clientX - down.current) <= 36) step(1) }}>
+          {holdMl != null ? (
+            <span className="relative block">
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: 'calc(100% + 18px)', color: 'rgba(255,255,255,.75)' }}>Loslassen zum Eintragen</span>
+              <DotNumber text={String(holdMl)} height={fitDots(String(holdMl))} label={`${holdMl} Milliliter`} />
+              <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>Milliliter</span>
+            </span>
+          ) : (
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={`${idx}-${cur.text}`} className="relative block" initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={reduced ? undefined : { opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.26, ease: 'easeOut' }}>
               <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: 'calc(100% + 18px)', color: 'rgba(255,255,255,.75)' }}>{title}</span>
@@ -231,6 +264,7 @@ export function AuraCard({ title, pill, value, label, valueText, caption, text, 
               <span className="eyebrow absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ top: 'calc(100% + 18px)', color: 'rgba(255,255,255,.92)' }}>{cur.caption}</span>
             </m.span>
           </AnimatePresence>
+          )}
         </button>
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 flex items-center justify-center gap-2" style={{ bottom: 22 }}>
           {views.map((_, i) => <span key={i} className="rounded-full transition-all duration-300" style={{ width: i === idx ? 8 : 5, height: i === idx ? 8 : 5, background: '#fff', opacity: i === idx ? 1 : 0.4 }} />)}
@@ -408,6 +442,25 @@ export function Horizon({ progress, left, right, centre, label }: { progress: nu
         <div className="eyebrow pt-1.5">{centre}</div>
         <div><div className="tabnum text-[20px] font-medium">{right[0]}</div><div className="text-[13px]" style={{ color: 'var(--fg2)' }}>{right[1]}</div></div>
       </div>
+    </div>
+  )
+}
+
+
+function UndoLink({ onUndo, disabled }: { onUndo: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" aria-label="Letztes Glas rückgängig" disabled={disabled} onClick={() => { haptic(8); onUndo() }}
+      className="press min-h-[44px] border-0 bg-transparent px-4 text-[13px] disabled:opacity-35" style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }}>Rückgängig</button>
+  )
+}
+
+/* ── Ring gedrückt halten füllt ihn; unsichtbare Knöpfe bleiben für VoiceOver und Tests ── */
+export function HoldHint({ amounts, onPick, onUndo, undoDisabled }: { amounts: number[]; onPick: (n: number) => void; onUndo: () => void; undoDisabled?: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <p className="m-0 text-center text-[13px]" style={{ color: '#fff', textShadow: '0 1px 6px rgba(0,30,90,.55)' }}>Ring gedrückt halten zum Füllen</p>
+      <UndoLink onUndo={onUndo} disabled={undoDisabled} />
+      <div className="sr-only">{amounts.map((n) => <button key={n} type="button" aria-label={`${n} Milliliter hinzufügen`} onClick={() => onPick(n)}>+{n} ml</button>)}</div>
     </div>
   )
 }
