@@ -43,9 +43,9 @@ const look = (): CSSProperties => ({ color: '#fff' })
 
 function Tile({ to, label, icon, value, sub, delta, neutral, style, wide }: { to: string; label: string; icon: ReactNode; value: ReactNode; sub: string; delta?: number | null; neutral?: boolean; style: CSSProperties; wide?: boolean }) {
   return (
-    <Link to={to} className={`tile flex min-h-[148px] min-w-0 flex-col justify-between rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`} style={style}>
+    <Link to={to} className={`tile flex min-h-[148px] min-w-0 flex-col items-center justify-between rounded-[28px] p-4 text-center no-underline ${wide ? 'col-span-2' : ''}`} style={style}>
       <span className="flex items-center gap-2 text-[13px] font-medium" style={{ color: 'rgba(255,255,255,.9)' }}><span aria-hidden="true">{icon}</span>{label}</span>
-      <span>
+      <span className="block w-full">
         <span className="tabnum block whitespace-nowrap text-[28px] font-medium leading-none tracking-tight">{value}</span>
         <span className="mt-1 block truncate text-[13px]" style={{ color: 'rgba(255,255,255,.82)' }}>{sub}</span>
         {delta !== undefined && <span className="mt-1 block"><Delta pct={delta} neutral={neutral} /></span>}
@@ -89,12 +89,13 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex items-center justify-between gap-3 pt-1">
-        <div className="min-w-0">
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 pt-1">
+        <span aria-hidden="true" />
+        <div className="min-w-0 text-center">
           <h1 className="m-0 text-[24px] font-medium leading-tight tracking-tight">{isToday ? greeting() : 'Rückblick'}</h1>
           {!isToday && <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>{dateText}</p>}
         </div>
-        <Link to="/settings" aria-label="Einstellungen" className="btn iconbtn shrink-0 no-underline"><Cog size={22} /></Link>
+        <Link to="/settings" aria-label="Einstellungen" className="btn iconbtn shrink-0 justify-self-end no-underline"><Cog size={22} /></Link>
       </header>
 
       <div role="radiogroup" aria-label="Tag wählen" className="flex justify-between">
@@ -149,7 +150,7 @@ export default function Home() {
 
       {!inst.installed && (inst.canPrompt || inst.ios) && (
         <Card className="flex flex-col gap-2">
-          <h2 className="m-0 flex items-center gap-2 text-lg font-medium"><Download size={20} aria-hidden="true" /> Als App installieren</h2>
+          <h2 className="m-0 flex items-center justify-center gap-2 text-lg font-medium"><Download size={20} aria-hidden="true" /> Als App installieren</h2>
           {inst.ios ? <p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>Tippe in Safari auf <strong>Teilen</strong> und dann auf <strong>Zum Home-Bildschirm</strong>. Nur so funktionieren Benachrichtigungen auf dem iPhone.</p>
             : <><p className="m-0 text-sm" style={{ color: 'var(--fg2)' }}>Offline nutzbar, eigenes Icon, Vollbild.</p><Btn variant="primary" onClick={() => void inst.install()}>Installieren</Btn></>}
         </Card>

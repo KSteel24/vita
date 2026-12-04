@@ -45,10 +45,7 @@ export default function Steps() {
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2 className="m-0 text-lg font-extrabold">{range === 7 ? 'Diese Woche' : 'Letzte 30 Tage'}</h2>
-          <div className="w-44"><Segmented<7 | 30> label="Zeitraum" value={range} onChange={setRange} options={[{ v: 7, t: 'Woche' }, { v: 30, t: 'Monat' }]} /></div>
-        </div>
+        <div className="mx-auto w-44"><Segmented<7 | 30> label="Zeitraum" value={range} onChange={setRange} options={[{ v: 7, t: 'Woche' }, { v: 30, t: 'Monat' }]} /></div>
         {!r.ready ? <div className="h-[130px] animate-pulse rounded-2xl" style={{ background: 'var(--field)' }} /> : r.rows!.every((x) => x.steps === 0) ? (
           <Empty icon={<Footprints size={34} />} title="Noch keine Schritte" />
         ) : (

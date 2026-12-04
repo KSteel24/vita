@@ -43,7 +43,7 @@ export default function Burn() {
         {r.rows && <LineChart title="Aktivitätskalorien" color="#ff8a4d" values={r.rows.map((x) => Math.round(x.active))} labels={r.rows.map((x) => WEEKDAYS[weekdayIndex(x.day)])} format={(n) => `${int(n)} kcal`} />}
       </Card>
       <Card>
-        <div className="mb-2 flex items-center justify-between"><h2 className="m-0 text-lg font-extrabold">Training heute</h2><Link to="/activity" className="btn no-underline">Hinzufügen</Link></div>
+        <div className="mb-2 flex flex-col items-center gap-2"><h2 className="m-0 text-lg font-extrabold">Training heute</h2><Link to="/activity" className="btn no-underline">Hinzufügen</Link></div>
         {s.workouts.length === 0 ? <Empty icon={<Dumbbell size={34} />} title="Noch kein Training" /> : (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {s.workouts.map((w) => (

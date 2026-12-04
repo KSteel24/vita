@@ -49,7 +49,7 @@ export default function Food() {
       </div>
 
       <Card className="flex flex-col items-center gap-3">
-        <p className="muted m-0 w-full text-xs">So kommt das Ziel zustande: Grundumsatz {int(der.bmr)} kcal × Aktivitätsfaktor {(der.tdee / der.bmr).toFixed(2).replace('.', ',')} = Tagesbedarf {int(der.tdee)} kcal{settings.kcalGoalManual != null ? `. Du nutzt ein eigenes Ziel von ${int(settings.kcalGoalManual)} kcal (Einstellungen).` : `, angepasst an dein Ziel auf ${int(der.goalKcal)} kcal.`}</p>
+        <p className="muted m-0 w-full text-center text-xs">So kommt das Ziel zustande: Grundumsatz {int(der.bmr)} kcal × Aktivitätsfaktor {(der.tdee / der.bmr).toFixed(2).replace('.', ',')} = Tagesbedarf {int(der.tdee)} kcal{settings.kcalGoalManual != null ? `. Du nutzt ein eigenes Ziel von ${int(settings.kcalGoalManual)} kcal (Einstellungen).` : `, angepasst an dein Ziel auf ${int(der.goalKcal)} kcal.`}</p>
         <div className="w-full">
           <div className="mb-1 flex items-center gap-2"><Flame size={18} aria-hidden="true" style={{ color: over ? 'var(--danger)' : 'var(--accent)' }} /><span className="label flex-1">Gegessen von {int(b.allowance)} kcal</span></div>
           <div className="h-3 overflow-hidden rounded-full" style={{ background: 'var(--field)' }} role="img" aria-label={`${int(s.eaten)} von ${int(b.allowance)} Kilokalorien gegessen`}>

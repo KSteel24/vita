@@ -239,19 +239,19 @@ export function Tile({ tone, label, value, unit, sub, wide, ratio, visual, to }:
       {wide && ratio !== undefined && <Gauge r={r} />}
       <span className="relative">
         {dot
-          ? <span className="flex items-end gap-1.5"><DotNumber text={value} height={26} label={`${value}${unit ? ' ' + unit : ''}`} />{unit && <span className="pb-px text-[13px]" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>
+          ? <span className="flex items-end justify-center gap-1.5"><DotNumber text={value} height={26} label={`${value}${unit ? ' ' + unit : ''}`} />{unit && <span className="pb-px text-[13px]" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>
           : <span className="tabnum block whitespace-nowrap text-[26px] font-medium leading-none tracking-tight">{value}{unit && <span className="ml-1 text-[13px] font-normal" style={{ color: 'var(--fg2)' }}>{unit}</span>}</span>}
         {sub && <span className="mt-1.5 block truncate text-[13px]" style={{ color: 'var(--fg2)' }}>{sub}</span>}
         {visual === 'bars' && (
-          <span aria-hidden="true" className="mt-2.5 flex h-4 items-end gap-[3px]">{Array.from({ length: 14 }, (_, k) => { const on = k < Math.round(r * 14), head = on && k === Math.round(r * 14) - 1; return <span key={k} className="bar-grow flex-1 rounded-full" style={{ '--i': k, height: 4 + k * 0.85, background: head ? 'var(--yellow)' : 'var(--fg)', opacity: head ? 1 : on ? 0.9 : 0.22, boxShadow: head ? '0 0 8px var(--yellow)' : undefined } as CSSProperties} /> })}</span>
+          <span aria-hidden="true" className="mt-2.5 flex h-4 items-end justify-center gap-[3px]">{Array.from({ length: 14 }, (_, k) => { const on = k < Math.round(r * 14), head = on && k === Math.round(r * 14) - 1; return <span key={k} className="bar-grow flex-1 rounded-full" style={{ '--i': k, height: 4 + k * 0.85, background: head ? 'var(--yellow)' : 'var(--fg)', opacity: head ? 1 : on ? 0.9 : 0.22, boxShadow: head ? '0 0 8px var(--yellow)' : undefined } as CSSProperties} /> })}</span>
         )}
         {visual === 'dots' && (
-          <span aria-hidden="true" className="mt-2.5 flex gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="dot-pop h-2 w-2 rounded-full" style={{ '--i': i, background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 } as CSSProperties} />)}</span>
+          <span aria-hidden="true" className="mt-2.5 flex justify-center gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className="dot-pop h-2 w-2 rounded-full" style={{ '--i': i, background: 'var(--fg)', opacity: i < Math.round(r * 7) ? 0.95 : 0.24 } as CSSProperties} />)}</span>
         )}
       </span>
     </>
   )
-  const cls = `tile relative flex min-h-[132px] min-w-0 flex-col justify-between overflow-hidden rounded-[28px] p-4 no-underline ${wide ? 'col-span-2' : ''}`
+  const cls = `tile relative flex min-h-[132px] min-w-0 flex-col justify-between overflow-hidden items-center rounded-[28px] p-4 text-center no-underline ${wide ? 'col-span-2' : ''}`
   return to ? <a href={`#${to}`} className={cls} style={{ color: 'var(--fg)' }}>{body}</a> : <div className={cls} style={{ color: 'var(--fg)' }}>{body}</div>
 }
 

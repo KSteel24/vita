@@ -10,14 +10,16 @@ export function Card({ className = '', ...p }: HTMLAttributes<HTMLDivElement>) {
 export function PageHeader({ title, back, right }: { title: string; back?: boolean | string; right?: ReactNode }) {
   const nav = useNavigate()
   return (
-    <header className="mb-1 flex min-h-[44px] items-center gap-3 pt-1">
-      {back && (
-        <button className="btn iconbtn shrink-0" aria-label="Zurück" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))}>
-          <ChevronLeft size={22} />
-        </button>
-      )}
-      <h1 className="m-0 min-w-0 flex-1 truncate text-[26px] font-light leading-tight tracking-tight">{title}</h1>
-      {right}
+    <header className="mb-1 grid min-h-[44px] grid-cols-[1fr_auto_1fr] items-center gap-3 pt-1">
+      <div className="flex justify-start">
+        {back && (
+          <button className="btn iconbtn shrink-0" aria-label="Zurück" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))}>
+            <ChevronLeft size={22} />
+          </button>
+        )}
+      </div>
+      <h1 className="m-0 min-w-0 truncate text-center text-[26px] font-light leading-tight tracking-tight">{title}</h1>
+      <div className="flex justify-end">{right}</div>
     </header>
   )
 }

@@ -176,3 +176,6 @@ h1 { font-weight: 300; }
 @keyframes quoteIn { from { opacity: 0; filter: blur(10px); transform: translateY(10px) scale(.97); } }
 .glow-breathe { animation: glowBreathe 4s ease-in-out infinite; }
 @keyframes glowBreathe { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* Symmetrie: Überschriften und Fließtext auf der Mittelachse */
+main h2, main h3.label { text-align: center; }
