@@ -8,19 +8,34 @@ export async function iconPixels(svg: Element, cells = 12): Promise<Source[]> {
   const r = svg.getBoundingClientRect()
   const markup = new XMLSerializer().serializeToString(svg).replace(/currentColor/g, '#fff').replace(/<svg /, '<svg xmlns="http://www.w3.org/2000/svg" ')
   const img = new Image()
+  img.width = 96; img.height = 96
+  const loaded = new Promise<boolean>((res) => { img.onload = () => res(true); img.onerror = () => res(false); setTimeout(() => res(false), 600) })
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup)
-  await img.decode().catch(() => undefined)
+  const ok = await loaded
+  if (!ok) return fallbackPixels(r, cells)
   const N = cells * 4
   const cv = document.createElement('canvas'); cv.width = N; cv.height = N
   const ctx = cv.getContext('2d')!
-  ctx.drawImage(img, 0, 0, N, N)
-  const data = ctx.getImageData(0, 0, N, N).data
+  let data: Uint8ClampedArray
+  try { ctx.drawImage(img, 0, 0, N, N); data = ctx.getImageData(0, 0, N, N).data } catch { return fallbackPixels(r, cells) }
   const out: Source[] = []
   const cw = r.width / cells, ch = r.height / cells
   for (let cy = 0; cy < cells; cy++) for (let cx = 0; cx < cells; cx++) {
     let a = 0
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) a += data[((cy * 4 + y) * N + cx * 4 + x) * 4 + 3]
     if (a / 16 > 70) out.push({ x: r.left + (cx + 0.5) * cw, y: r.top + (cy + 0.5) * ch, size: Math.max(2.4, cw * 0.95) })
+  }
+  return out.length ? out : fallbackPixels(r, cells)
+}
+
+/** Notlösung: schräge Kapsel aus Punkten, falls der Browser das Symbol nicht rastern kann. */
+function fallbackPixels(r: DOMRect, cells: number): Source[] {
+  const out: Source[] = []
+  const cw = r.width / cells, ch = r.height / cells
+  for (let cy = 0; cy < cells; cy++) for (let cx = 0; cx < cells; cx++) {
+    const u = (cx + 0.5 - cells / 2) / cells, v = (cy + 0.5 - cells / 2) / cells
+    const a = (u + v) / Math.SQRT2, b = (u - v) / Math.SQRT2
+    if (Math.abs(b) < 0.2 && Math.abs(a) < 0.42) out.push({ x: r.left + (cx + 0.5) * cw, y: r.top + (cy + 0.5) * ch, size: Math.max(2.4, cw * 0.95) })
   }
   return out
 }

@@ -60,7 +60,7 @@ export function NavBar() {
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag) return
     const dx = e.clientX - g.current.x
-    if (Math.abs(dx) > 6) g.current.moved = true
+    if (Math.abs(dx) > 14) g.current.moved = true
     if (!g.current.moved) return
     const p = clampPos(g.current.p - dx / PER)
     setPos(p)
@@ -83,7 +83,7 @@ export function NavBar() {
         const d = Math.abs(x - (R + 18) * Math.sin(a))
         if (Math.abs(i - pos) <= 2.2 && d < bd) { bd = d; best = i }
       })
-      if (bd < 34) {
+      if (bd < 48) {
         if (best === home && idx >= 0) {
           // Tipp aufs aktive Symbol: die Seite kann eine Aktion daran hängen (Supplements: Symbol löst sich in Pixel auf)
           const icon = e.currentTarget.querySelector(`[data-nav-icon="${ITEMS[idx].to}"] svg`)
