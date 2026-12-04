@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Stars, TextField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Horizon, ReminderPill, Tile } from '../../components/ui/Studio'
+import { AuraCard, MoreFold, Horizon, ReminderPill, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -45,6 +45,7 @@ export default function Sleep() {
         <Btn className="w-full" onClick={() => setSheet('manual')}><Plus size={18} /> Nachträglich eintragen</Btn>
       </AuraCard>
 
+      <MoreFold>
       {last && <Horizon progress={lastMin / goal} left={[timeText(last.bed), 'Eingeschlafen']} right={[timeText(last.wake), 'Aufgewacht']} centre={lastMin >= goal ? 'Ziel erreicht' : `${durText(goal - lastMin)} fehlen`} label={`Letzte Nacht von ${timeText(last.bed)} bis ${timeText(last.wake)}`} />}
 
       <div className="grid grid-cols-2 gap-3">
@@ -83,6 +84,7 @@ export default function Sleep() {
         {rem.enabled && <><TimeField label="Uhrzeit" value={rem.time} onChange={(v) => setReminders('sleep', { time: v })} /><PermissionBlock /></>}
       </Card>
 
+      </MoreFold>
       <SleepSheet mode={sheet} start={sleepStart} onClose={() => setSheet(null)} onSaved={() => { setSleepStart(null); setSheet(null) }} />
     </div>
   )

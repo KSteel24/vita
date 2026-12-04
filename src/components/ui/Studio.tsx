@@ -1,5 +1,5 @@
 import { AnimatePresence, animate, m } from 'framer-motion'
-import { Plus, Undo2 } from 'lucide-react'
+import { ChevronDown, Plus, Undo2 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useModeSwipe } from '../../core/modeSwipe'
@@ -212,6 +212,19 @@ export function AuraCard({ value, label, valueText, caption = '', text, children
       </div>
       {children}
     </section>
+  )
+}
+
+/* ── Mehr: alles Zweitrangige hinter einem Griff, die Seite bleibt ruhig ── */
+export function MoreFold({ children, label = 'Mehr' }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" aria-expanded={open} onClick={() => { haptic(6); setOpen((v) => !v) }} className="press flex min-h-[44px] items-center justify-center gap-1 border-0 bg-transparent text-[13px]" style={{ color: 'rgba(255,255,255,.88)' }}>
+        {label} <ChevronDown size={16} aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .25s' }} />
+      </button>
+      {open && <div className="flex flex-col gap-4">{children}</div>}
+    </>
   )
 }
 

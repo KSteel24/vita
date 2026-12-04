@@ -1,11 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Flame, Star, Trash2, Utensils } from 'lucide-react'
+import { Flame, Star, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented, TextField, Toggle } from '../../components/ui/Controls'
-import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, Tile } from '../../components/ui/Studio'
+import { Btn, Card, PageHeader } from '../../components/ui/Glass'
+import { ActionPill, AuraCard, MoreFold, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { toast } from '../../components/ui/Toast'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
@@ -30,7 +30,6 @@ export default function Food() {
   useEffect(() => { if (params.get('add')) { setOpen(true); setParams({}, { replace: true }) } }, [params, setParams])
   const b = s.budget
   const over = b.over
-  const grouped = (['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map((t) => ({ t, items: s.meals.filter((m) => m.type === t) })).filter((g) => g.items.length)
 
   return (
     <div className="flex flex-col gap-4">
@@ -41,6 +40,20 @@ export default function Food() {
         <ActionPill label="Eintragen" onClick={() => setOpen(true)} />
       </AuraCard>
 
+      {s.meals.length > 0 && (
+        <ul className="m-0 flex list-none flex-col p-0" aria-label="Heute gegessen">
+          {[...s.meals].sort((a, b) => b.ts - a.ts).map((m) => (
+            <li key={m.id} className="flex items-center gap-3 py-1" style={{ borderBottom: '.75px solid rgba(255,255,255,.2)' }}>
+              <span className="min-w-0 flex-1 truncate text-[15px]">{m.name}</span>
+              <span className="tabnum text-[15px]">{int(m.kcal)}</span>
+              <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.72)' }}>{timeText(m.ts)}</span>
+              <Btn icon aria-label={`${m.name} löschen`} onClick={() => void db.meals.delete(m.id!)}><Trash2 size={16} /></Btn>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <MoreFold>
       <div className="grid grid-cols-2 gap-3" aria-label="Rechnung: Ziel minus gegessen plus Aktivität gleich übrig" role="group">
         <Tile tone="orange" label="Ziel" value={int(der.goalKcal)} unit="kcal" ratio={1} visual="bars" />
         <Tile tone="amber" label="Gegessen" value={int(s.eaten)} unit="kcal" ratio={s.eaten / (b.allowance || 1)} visual="bars" />
@@ -63,24 +76,7 @@ export default function Food() {
         {r.rows && <BarChart title="Gegessene Kalorien" color="var(--accent)" color2="var(--accent-2)" goal={der.goalKcal} height={130} values={r.rows.map((x) => x.eaten)} labels={r.rows.map((x) => WEEKDAYS[weekdayIndex(x.day)])} format={(n) => `${int(n)} kcal`} />}
       </Card>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-extrabold">Heute gegessen</h2>
-        {grouped.length === 0 && s.ready && <Empty icon={<Utensils size={34} />} title="Noch nichts eingetragen" />}
-        {grouped.map((g) => (
-          <section key={g.t} aria-label={TYPE_NAME[g.t]}>
-            <h3 className="label m-0 mb-1">{TYPE_NAME[g.t]}, {int(g.items.reduce((a, m) => a + m.kcal, 0))} kcal</h3>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {g.items.map((m) => (
-                <li key={m.id} className="flex items-center gap-2 rounded-2xl py-1.5 pl-3 pr-1.5" style={{ background: 'var(--field)' }}>
-                  <div className="min-w-0 flex-1"><div className="truncate font-bold">{m.name}</div><div className="muted text-xs">{timeText(m.ts)}{m.protein || m.carbs || m.fat ? `, E ${m.protein ?? 0} K ${m.carbs ?? 0} F ${m.fat ?? 0} g` : ''}</div></div>
-                  <strong className="tabnum">{int(m.kcal)}</strong>
-                  <Btn icon aria-label={`${m.name} löschen`} onClick={() => void db.meals.delete(m.id!)}><Trash2 size={18} /></Btn>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </Card>
+      </MoreFold>
       <MealSheet open={open} onClose={() => setOpen(false)} />
     </div>
   )

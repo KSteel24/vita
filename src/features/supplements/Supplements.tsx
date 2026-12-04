@@ -4,7 +4,7 @@ import { useState, type ComponentType } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { ActionPill, AuraCard, PillBreak, ReminderPill, Tile } from '../../components/ui/Studio'
+import { ActionPill, AuraCard, MoreFold, PillBreak, ReminderPill, Tile } from '../../components/ui/Studio'
 import { Sheet } from '../../components/ui/Sheet'
 import { TimeField } from '../../components/ui/TimeField'
 import { toast } from '../../components/ui/Toast'
@@ -53,8 +53,11 @@ export default function Supplements() {
         value={due ? taken / due : 0} label="Einnahmen heute" valueText={`${taken} von ${due} genommen`}
         text={`${taken}/${due}`}
         above={doses.length > 0 ? <PillBreak name={next?.s.name ?? ''} ready={!!next} onBreak={() => { if (next) void toggle(next.s.id!, next.time, true) }} /> : undefined}>
-        <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />
+        {ready && S.length === 0 && <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />}
       </AuraCard>
+
+      <MoreFold>
+      {S.length > 0 && <ActionPill label="Neues Supplement" aria="Supplement hinzufügen" onClick={() => setEdit('new')} />}
 
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="orange" label="Serie" value={`${streak}`} unit={streak === 1 ? 'Tag' : 'Tage'} ratio={Math.min(1, streak / 7)} visual="dots" />
@@ -110,6 +113,7 @@ export default function Supplements() {
         {rem.enabled && <PermissionBlock />}
         <p className="muted m-0 flex gap-2 text-xs"><AlertTriangle size={16} className="shrink-0" aria-hidden="true" /> Vita ist ein Erinnerungswerkzeug und gibt keine medizinische Beratung. Dosierungen sprichst du mit deiner Ärztin oder deinem Arzt ab.</p>
       </Card>
+      </MoreFold>
       <SupSheet item={edit} onClose={() => setEdit(null)} />
     </div>
   )

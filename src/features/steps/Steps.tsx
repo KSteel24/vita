@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Tile } from '../../components/ui/Studio'
+import { AuraCard, MoreFold, Tile } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { cmToIn, distanceKm, inToCm } from '../../core/calc'
 import { WEEKDAYS, parseDayKey, weekdayIndex } from '../../core/date'
@@ -35,6 +35,11 @@ export default function Steps() {
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
       </AuraCard>
 
+      <div className="flex gap-2">
+        {[500, 1000, 2500].map((n) => <Btn key={n} className="flex-1" onClick={() => void setSteps(s.steps + n)}>+{int(n)}</Btn>)}
+      </div>
+
+      <MoreFold>
       <div className="grid grid-cols-2 gap-3">
         <Tile to="/burn" tone="orange" label="Verbrannt" value={int(s.burned)} unit="kcal" ratio={s.burned / der.tdee} visual="bars" />
         <Tile to="/water" tone="blue" label="Wasser" value={int(s.waterMl)} unit="ml" sub={`Ziel ${int(der.waterGoal)}`} ratio={s.waterMl / der.waterGoal} visual="bars" />
@@ -59,14 +64,12 @@ export default function Steps() {
       <Card className="flex flex-col gap-4">
         <h2 className="m-0 text-lg font-extrabold">Schritte eintragen</h2>
         <NumberField label="Heute" value={s.steps} step={100} max={200000} suffix="Schritte" onChange={(n) => void setSteps(n)} />
-        <div className="flex gap-2">
-          {[500, 1000, 2500].map((n) => <Btn key={n} className="flex-1" onClick={() => void setSteps(s.steps + n)}>+{int(n)}</Btn>)}
-        </div>
         <StepLength />
         <Sensor day={day} onAdd={(n) => void db.transaction('rw', db.steps, async () => { const cur = await db.steps.get(day); await db.steps.put({ day, steps: (cur?.steps ?? 0) + n, source: 'sensor' }) })} />
         <NumberField label="Tagesziel" value={stepGoal} step={500} min={1000} max={100000} suffix="Schritte" onChange={(n) => setSettings({ stepGoal: n })} />
         <div className="grid grid-cols-2 gap-2"><Link to="/activity" className="btn no-underline">Training</Link><Link to="/stats" className="btn no-underline">Statistik</Link></div>
       </Card>
+      </MoreFold>
 
     </div>
   )

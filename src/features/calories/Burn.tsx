@@ -1,7 +1,7 @@
 import { Dumbbell, Footprints, HeartPulse, Trash2 } from 'lucide-react'
 import { LineChart } from '../../components/ui/Charts'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, Tile } from '../../components/ui/Studio'
+import { AuraCard, MoreFold, Tile } from '../../components/ui/Studio'
 import { WEEKDAYS, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
@@ -26,6 +26,7 @@ export default function Burn() {
         caption="kcal" text={int(s.burned)}>
       </AuraCard>
 
+      <MoreFold>
       <div className="grid grid-cols-2 gap-3">
         <Tile tone="orange" label="Tagesbedarf" value={int(der.tdee)} unit="kcal" ratio={1} visual="bars" />
         <Tile tone="pink" label="Aktivität" value={int(s.active)} unit="kcal" ratio={Math.min(1, s.active / 600)} visual="dots" />
@@ -55,6 +56,7 @@ export default function Burn() {
           </ul>
         )}
       </Card>
+      </MoreFold>
     </div>
   )
 }
