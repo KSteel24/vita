@@ -23,3 +23,12 @@ self.addEventListener('notificationclick', (event) => {
     }),
   )
 })
+
+// Server-Push: Nachricht anzeigen, auch wenn die App geschlossen ist (iOS verlangt bei jedem Push eine sichtbare Mitteilung).
+self.addEventListener('push', (event) => {
+  let d: { title?: string; body?: string; tag?: string; url?: string } = {}
+  try { d = (event.data?.json() as typeof d) ?? {} } catch { /* leere Nachricht */ }
+  event.waitUntil(
+    self.registration.showNotification(d.title ?? 'Vita', { body: d.body, tag: d.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url ?? './' } }),
+  )
+})
