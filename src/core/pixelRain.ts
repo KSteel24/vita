@@ -44,7 +44,7 @@ function fallbackPixels(r: DOMRect, cells: number): Source[] {
  * Pixel-Auflösung: Die Punkte der Quelle steigen nach oben in die große Zahl, dort wird der neue Stand
  * geschrieben, und sie setzen sich zur neuen Zahl zusammen. Die echte Zahl bleibt dabei unsichtbar.
  */
-export function pixelRain(source: Source[], change: () => void) {
+export function pixelRain(source: Source[], change: () => void, wait = 1600) {
   const root = document.documentElement
   const old = hero()
   root.dataset.swarm = '1'
@@ -104,7 +104,7 @@ export function pixelRain(source: Source[], change: () => void) {
   const poll = () => {
     const h = hero()
     if (h && h !== old && h.isConnected) setTimeout(() => { try { const n = hero(); if (n) rain(n); else done() } catch { done() } }, 320)
-    else if (performance.now() - t0 > 1600) { try { const n = hero(); if (n) rain(n); else done() } catch { done() } }
+    else if (performance.now() - t0 > wait) { try { const n = hero(); if (n) rain(n); else done() } catch { done() } }
     else setTimeout(poll, 50)
   }
   setTimeout(poll, 60)

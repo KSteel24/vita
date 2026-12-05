@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Moon, Plus, Sunrise, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Stars, TextField } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
@@ -14,6 +14,9 @@ import { db } from '../../core/db/db'
 import { dec1, durText, timeText } from '../../core/format'
 import { useApp } from '../../core/store'
 import { useRange } from '../../core/summary'
+import { haptic } from '../../core/haptics'
+import { registerTake } from '../../core/takeAction'
+import { dissolve } from '../../core/takeFx'
 import { useToday } from '../../core/today'
 import { PermissionBlock } from '../profile/Reminders'
 
@@ -32,6 +35,29 @@ export default function Sleep() {
   const last = (entries ?? [])[0]
   const lastMin = last ? (entries ?? []).filter((e) => e.day === last.day).reduce((a, e) => a + e.minutes, 0) : 0
   const rem = settings.reminders.sleep
+  const startRef = useRef(sleepStart)
+  startRef.current = sleepStart
+  const reduced = settings.reduceMotion
+  useEffect(() => {
+    // Tipp aufs Symbol: abends "Gute Nacht", morgens direkt speichern (Details über den Knopf "Guten Morgen")
+    registerTake(async (icon) => {
+      const start = startRef.current
+      if (start == null) {
+        await dissolve(icon, () => { setSleepStart(Date.now()); toast('Gute Nacht. Schlaf gut!') }, reduced, 250)
+        return true
+      }
+      const wake = Date.now(), minutes = sleepMinutes(new Date(start), new Date(wake))
+      if (minutes < 10 || minutes > 20 * 60) { haptic(4); toast('Schlafdauer unplausibel. Bitte über Guten Morgen eintragen.'); return false }
+      await dissolve(icon, async () => {
+        await db.sleep.add({ day: dayKey(new Date(wake)), bed: start, wake, minutes })
+        setSleepStart(null)
+        toast(`${durText(minutes)} Schlaf gespeichert`)
+      }, reduced)
+      return true
+    })
+    return () => registerTake(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced])
 
   return (
     <div className="flex flex-col gap-4">

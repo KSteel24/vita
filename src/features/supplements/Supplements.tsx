@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Droplet, Heart, Leaf, Pencil, Pill, Plus, Sun, Trash2, X, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { iconPixels, pixelRain } from '../../core/pixelRain'
 import { registerTake } from '../../core/takeAction'
+import { dissolve } from '../../core/takeFx'
 import { haptic } from '../../core/haptics'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, TextField, Toggle } from '../../components/ui/Controls'
@@ -55,18 +55,8 @@ export default function Supplements() {
   useEffect(() => {
     registerTake(async (icon) => {
       const n = nextRef.current
-      if (!n) { haptic(4); return false }
-      let fired = false
-      const take = () => { if (fired) return; fired = true; void toggle(n.s.id!, n.time, true) }
-      if (reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { take(); return true }
-      // Der Eintrag passiert in jedem Fall, auch wenn die Animation scheitert
-      const safety = setTimeout(take, 1500)
-      try {
-        const px = await iconPixels(icon)
-        haptic([8, 30, 8, 30, 8, 30, 8])
-        if (px.length) pixelRain(px, take); else take()
-      } catch { take() }
-      void safety
+      if (!n) { haptic(4); toast('Alles genommen'); return false }
+      await dissolve(icon, () => toggle(n.s.id!, n.time, true), reduced)
       return true
     })
     return () => registerTake(null)

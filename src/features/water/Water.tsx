@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { NumberField } from '../../components/ui/Controls'
 import { Btn, Card, PageHeader } from '../../components/ui/Glass'
@@ -8,6 +8,8 @@ import { glassCount } from '../../core/calc'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
 import { haptic } from '../../core/haptics'
+import { registerTake } from '../../core/takeAction'
+import { dissolve } from '../../core/takeFx'
 import { int, timeText } from '../../core/format'
 import { useApp } from '../../core/store'
 import { useDaySummary } from '../../core/summary'
@@ -30,6 +32,15 @@ export default function Water() {
     haptic([10, 40, 10])
     if (s.waterMl < goal && s.waterMl + ml >= goal) toast('Tagesziel erreicht!')
   }
+  const addRef = useRef(add)
+  addRef.current = add
+  const amountRef = useRef(amount)
+  amountRef.current = amount
+  const reduced = settings.reduceMotion
+  useEffect(() => {
+    registerTake(async (icon) => { await dissolve(icon, () => addRef.current(amountRef.current), reduced); return true })
+    return () => registerTake(null)
+  }, [reduced])
   const undo = async () => { const last = s.water[s.water.length - 1]; if (last) await db.water.delete(last.id!) }
   const w = settings.reminders.water
 

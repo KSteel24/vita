@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Flame, Star, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented, TextField, Toggle } from '../../components/ui/Controls'
@@ -12,7 +12,10 @@ import { WEEKDAYS, weekdayIndex } from '../../core/date'
 import { db, type Meal, type MealType } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
 import { int, timeText } from '../../core/format'
+import { haptic } from '../../core/haptics'
 import { useApp } from '../../core/store'
+import { registerTake } from '../../core/takeAction'
+import { dissolve } from '../../core/takeFx'
 import { useDaySummary, useRange } from '../../core/summary'
 import { useToday } from '../../core/today'
 
@@ -30,6 +33,27 @@ export default function Food() {
   useEffect(() => { if (params.get('add')) { setOpen(true); setParams({}, { replace: true }) } }, [params, setParams])
   const b = s.budget
   const over = b.over
+  const day = useToday((st) => st.day)
+  const reduced = settings.reduceMotion
+  const dayRef = useRef(day)
+  dayRef.current = day
+  useEffect(() => {
+    // Tipp aufs Symbol: die typische Mahlzeit dieser Tageszeit (häufigste der letzten 14 Tage) noch einmal eintragen
+    registerTake(async (icon) => {
+      const t = guessType()
+      const recent = (await db.meals.where('ts').above(Date.now() - 14 * 86400000).toArray()).filter((m) => m.type === t)
+      const count = new Map<string, number>()
+      for (const m of recent) count.set(m.name.toLowerCase(), (count.get(m.name.toLowerCase()) ?? 0) + 1)
+      const best = [...recent].sort((a, c) => (count.get(c.name.toLowerCase()) ?? 0) - (count.get(a.name.toLowerCase()) ?? 0) || c.ts - a.ts)[0]
+      if (!best) { haptic(4); toast('Noch keine typische Mahlzeit für diese Tageszeit'); return false }
+      await dissolve(icon, async () => {
+        await db.meals.add({ day: dayRef.current, ts: Date.now(), name: best.name, kcal: best.kcal, protein: best.protein, carbs: best.carbs, fat: best.fat, type: best.type })
+        toast(`${best.name}: ${int(best.kcal)} kcal eingetragen`)
+      }, reduced)
+      return true
+    })
+    return () => registerTake(null)
+  }, [reduced])
 
   return (
     <div className="flex flex-col gap-4">
