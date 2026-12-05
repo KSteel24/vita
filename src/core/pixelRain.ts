@@ -6,6 +6,8 @@ type Grain = { el: HTMLElement; ox: number; oy: number; x: number; y: number }
 /** Zerlegt ein SVG-Symbol in Pixel-Punkte (Mittelpunkt und Größe im Viewport). */
 export async function iconPixels(svg: Element, cells = 12): Promise<Source[]> {
   const r = svg.getBoundingClientRect()
+  const geo = geometryPixels(svg, r, cells)
+  if (geo.length) return geo
   const markup = new XMLSerializer().serializeToString(svg).replace(/currentColor/g, '#fff').replace(/<svg /, '<svg xmlns="http://www.w3.org/2000/svg" ')
   const img = new Image()
   img.width = 96; img.height = 96
@@ -26,6 +28,31 @@ export async function iconPixels(svg: Element, cells = 12): Promise<Source[]> {
     if (a / 16 > 70) out.push({ x: r.left + (cx + 0.5) * cw, y: r.top + (cy + 0.5) * ch, size: Math.max(2.4, cw * 0.95) })
   }
   return out.length ? out : fallbackPixels(r, cells)
+}
+
+/**
+ * Zuverlässigster Weg (auch auf iOS): Die Linien des Symbols direkt per SVG-Geometrie abtasten,
+ * ohne Bild und Leinwand. So behält jedes Symbol seine eigene Form (Tropfen, Besteck, Mond, Pille).
+ */
+function geometryPixels(svg: Element, r: DOMRect, cells: number): Source[] {
+  try {
+    const root = svg as SVGSVGElement
+    const vb = root.viewBox?.baseVal
+    const vw = vb?.width || 24, vh = vb?.height || 24
+    const els = [...svg.querySelectorAll('path,circle,line,rect,ellipse,polyline,polygon')] as SVGGeometryElement[]
+    if (!els.length || typeof els[0].isPointInStroke !== 'function') return []
+    const out: Source[] = []
+    const cw = r.width / cells, ch = r.height / cells, S = 4
+    for (let cy = 0; cy < cells; cy++) for (let cx = 0; cx < cells; cx++) {
+      let hit = 0
+      for (let sy = 0; sy < S && hit < 2; sy++) for (let sx = 0; sx < S && hit < 2; sx++) {
+        const pt = new DOMPoint(((cx + (sx + 0.5) / S) / cells) * vw, ((cy + (sy + 0.5) / S) / cells) * vh)
+        if (els.some((e) => e.isPointInStroke(pt))) hit++
+      }
+      if (hit >= 1) out.push({ x: r.left + (cx + 0.5) * cw, y: r.top + (cy + 0.5) * ch, size: Math.max(2.4, cw * 0.95) })
+    }
+    return out
+  } catch { return [] }
 }
 
 /** Notlösung: schräge Kapsel aus Punkten, falls der Browser das Symbol nicht rastern kann. */
