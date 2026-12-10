@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Btn, Card } from '../../components/ui/Glass'
 import { NumberField, Segmented } from '../../components/ui/Controls'
-import { RunnerFigure } from '../../components/ui/Icons'
-import { Ring } from '../../components/ui/Ring'
+import { DotNumber, TickDial } from '../../components/ui/Studio'
 import { bmr, glassCount, goalKcal, stepLengthCm, tdee, waterGoalMl, type Goal, type Sex } from '../../core/calc'
 import { int } from '../../core/format'
 import { defaultProfile, useApp, type Profile } from '../../core/store'
@@ -31,13 +30,12 @@ export default function Onboarding() {
 
   const body = [
     <div key="0" className="flex flex-col items-center gap-5 pt-4 text-center">
-      <div className="relative" style={{ width: 280, height: 300 }}>
-        <div className="absolute left-1/2 top-0 -translate-x-1/2"><Ring value={0.72} size={280} stroke={8} label="Willkommen" color="#fff7e6" color2="#ffe3b0"><span /></Ring></div>
-        <div className="absolute left-1/2 top-[30px] -translate-x-1/2"><RunnerFigure size={230} /></div>
-        <div className="absolute inset-x-6 bottom-6 h-3 rounded-full" style={{ background: 'rgba(14,20,36,.65)' }} />
-      </div>
+      {/* Hero: the app's own signature ring of ticks sweeps once around the dot-matrix wordmark. */}
+      <TickDial value={1} size={280} ticks={72} label="Willkommen bei Vita" valueText="Vita">
+        <span style={{ filter: 'drop-shadow(0 0 10px rgba(255,214,150,.7))' }}><DotNumber text="VITA" height={56} color="#fff7e6" label="Vita" /></span>
+      </TickDial>
       <div className="glass px-6 py-5">
-        <h1 className="m-0 text-3xl font-black tracking-tight">Vita</h1>
+        <h1 className="m-0 text-3xl font-black tracking-tight">Willkommen</h1>
         <p className="muted m-0 mt-2">Schritte, Kalorien, Wasser, Supplements und Schlaf. Ruhig, schnell und komplett privat.</p>
         <p className="m-0 mt-3 flex items-center justify-center gap-2 text-sm font-bold"><ShieldCheck size={18} aria-hidden="true" /> Alle Daten bleiben auf deinem Gerät.</p>
       </div>

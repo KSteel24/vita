@@ -33,6 +33,8 @@ export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
               animate={reduced ? undefined : { scale: [1, 1.045, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
             <div className="absolute inset-x-0 top-0" style={{ height: CY * 2 + 280, background: rim }} />
           </div>
+          {/* Top edge: opaque in the scene's own colour (= the colour iOS paints behind the status bar), then melts into the aura. */}
+          <div className="absolute inset-x-0 top-0" style={{ height: 'calc(var(--sat) + 110px)', background: `linear-gradient(${a.c2} 0%, ${a.c2}cc 40%, ${a.c2}55 75%, ${a.c2}00 100%)` }} />
         </m.div>
       </AnimatePresence>
       <div className="grain" />
