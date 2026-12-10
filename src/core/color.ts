@@ -66,9 +66,3 @@ export function contrast(a: string, b: string): number {
   const [x, y] = [L(a), L(b)]
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
-
-/** The colour that turns into `hex` after a white veil of the given alpha is drawn over it (clamped at 0). Cancels the hairline iOS draws at the status strip's edge. */
-export function cancelWhiteVeil(hex: string, alpha: number): string {
-  const ch = [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round((parseInt(hex.slice(i, i + 2), 16) - 255 * alpha) / (1 - alpha)))))
-  return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('')
-}

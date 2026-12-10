@@ -1,7 +1,6 @@
 import { m } from 'framer-motion'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import type { Aura } from './scenes'
-import { cancelWhiteVeil } from '../../core/color'
 import { useReduced } from './Studio'
 
 
@@ -41,8 +40,6 @@ export const Backdrop = memo(function Backdrop({ aura: a, ringY }: { aura: Aura;
           {/* Bottom edge, mirror of the top: the last row is exactly c2, the colour of html, so the strip behind the home indicator is not a seam. */}
           <div className="absolute inset-x-0" style={{ bottom: -4, height: 'calc(var(--sab) + 220px)', background: `linear-gradient(0deg, ${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
       </div>
-      {/* iOS draws a 10% white hairline on the last device row of the status strip (measured on device). This row is pre-darkened so that the veil lands exactly on c2. Only the bottom third of a CSS pixel (one device row at 3x) carries the colour. */}
-      <div className="absolute inset-x-0" style={{ top: 'calc(var(--sat) - 1px)', height: 1, background: `linear-gradient(180deg, transparent 0, transparent 66%, ${cancelWhiteVeil(a.c2, 0.1)} 66%, ${cancelWhiteVeil(a.c2, 0.1)} 100%)` }} />
       <div className="grain" />
     </div>
   )
