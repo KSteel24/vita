@@ -10,8 +10,10 @@
 html, body, #root { width: 100%; height: 100%; min-height: 100%; margin: 0; }
 /* Side gutter: 16px on phones, centres a 560px column on tablets and desktops while the aura keeps filling the whole screen. */
 :root { --gutter: max(16px, calc((100% - 560px) / 2)); }
-/* Full bleed: the canvas (html) is painted with the aura's top and edge colours, fixed to the whole screen, so no white can show above, below or behind the status bar and home indicator. Safe areas only position content. */
-html { background: linear-gradient(180deg, var(--canvas-top, #b3122f), var(--canvas-bottom, #ea6f78)) fixed; background-color: var(--canvas-bottom, #ea6f78); }
+/* One surface: iOS standalone may give the web view less height than the screen and paints whatever lies outside the html box with the canvas
+   background. `fixed` attachment is ignored there, so the gradient image is made 800px taller than the box and centred: the extra 400px on each side
+   continue the aura's top colour (c2) and edge colour, which are exactly the colours of the page's first and last row (see Backdrop). No flat tile, no seam. */
+html { background-image: linear-gradient(180deg, var(--canvas-top, #b3122f) 0, var(--canvas-top, #b3122f) 400px, var(--canvas-bottom, #ea6f78) calc(100% - 400px), var(--canvas-bottom, #ea6f78) 100%); background-repeat: no-repeat; background-size: 100% calc(100% + 800px); background-position: 50% 50%; background-color: var(--canvas-top, #b3122f); }
 body, #root { background: transparent; }
 html, body { overscroll-behavior: none; touch-action: pan-x pan-y; }
 html { -webkit-text-size-adjust: 100%; }
@@ -118,7 +120,7 @@ input[type="time"].field::-webkit-date-and-time-value, input[type="date"].field:
 @keyframes spotB { to { transform: translate(-12%, 14%) scale(.92); } }
 .grain { position: absolute; inset: 0; opacity: .1; mix-blend-mode: overlay; pointer-events: none;
   /* No grain at the very top: overlay blending shifts the colour a few levels, which showed as a seam against the flat strip iOS paints behind the status bar. */
-  -webkit-mask-image: linear-gradient(transparent 0, #000 calc(var(--sat) + 160px)); mask-image: linear-gradient(transparent 0, #000 calc(var(--sat) + 160px));
+  -webkit-mask-image: linear-gradient(transparent 0, #000 calc(var(--sat) + 160px), #000 calc(100% - var(--sab) - 120px), transparent 100%); mask-image: linear-gradient(transparent 0, #000 calc(var(--sat) + 160px), #000 calc(100% - var(--sab) - 120px), transparent 100%);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
 
