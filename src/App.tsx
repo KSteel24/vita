@@ -11,7 +11,7 @@ import { useMode } from './core/theme'
 import { useApp } from './core/store'
 import { useTodayTicker } from './core/today'
 import { useAura } from './components/ui/useAura'
-import { useCanvasColors } from './core/statusBar'
+import { useCanvasColor } from './core/statusBar'
 import { themeVars } from './core/tokens'
 import { useReminders } from './core/notifications/useReminders'
 import { Banners } from './features/profile/Banners'
@@ -81,7 +81,7 @@ export function App() {
   useShortcuts(onboarded)
 
   const aura = useAura(scene.aura)
-  useCanvasColors(aura.c2, aura.edge)
+  useCanvasColor(aura.c2)
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>

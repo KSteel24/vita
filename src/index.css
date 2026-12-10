@@ -10,10 +10,8 @@
 html, body, #root { width: 100%; height: 100%; min-height: 100%; margin: 0; }
 /* Side gutter: 16px on phones, centres a 560px column on tablets and desktops while the aura keeps filling the whole screen. */
 :root { --gutter: max(16px, calc((100% - 560px) / 2)); }
-/* One surface: iOS standalone may give the web view less height than the screen and paints whatever lies outside the html box with the canvas
-   background. `fixed` attachment is ignored there, so the gradient image is made 800px taller than the box and centred: the extra 400px on each side
-   continue the aura's top colour (c2) and edge colour, which are exactly the colours of the page's first and last row (see Backdrop). No flat tile, no seam. */
-html { background-image: linear-gradient(180deg, var(--canvas-top, #b3122f) 0, var(--canvas-top, #b3122f) 400px, var(--canvas-bottom, #ea6f78) calc(100% - 400px), var(--canvas-bottom, #ea6f78) 100%); background-repeat: no-repeat; background-size: 100% calc(100% + 800px); background-position: 50% 50%; background-color: var(--canvas-top, #b3122f); }
+/* One flat colour on html: this is what iOS paints behind the status bar and the home indicator. The page fades into it at both ends (Backdrop). */
+html { background: var(--canvas, #b3122f); }
 body, #root { background: transparent; }
 html, body { overscroll-behavior: none; touch-action: pan-x pan-y; }
 html { -webkit-text-size-adjust: 100%; }

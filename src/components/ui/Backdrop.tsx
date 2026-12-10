@@ -37,8 +37,8 @@ export const Backdrop = memo(function Backdrop({ aura: a, ringY }: { aura: Aura;
           {/* Top edge: iOS paints the strip behind the status bar flat, in the colour of the page's top row. So the aura starts in its own c2 and
               melts away on an eased curve (zero slope at the top), which makes the flat strip read as the first stretch of the gradient, not a bar. */}
           <div className="absolute inset-x-0" style={{ top: -4, height: 'calc(var(--sat) + 304px)', background: `linear-gradient(${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
-          {/* Bottom edge, mirror of the top: the last row is exactly the edge colour, so the strip behind the home indicator continues it. */}
-          <div className="absolute inset-x-0" style={{ bottom: -4, height: 'calc(var(--sab) + 220px)', background: `linear-gradient(0deg, ${EASE.map(([p, al]) => `${a.edge}${al} ${p}%`).join(', ')})` }} />
+          {/* Bottom edge, mirror of the top: the last row is exactly c2, the colour of html, so the strip behind the home indicator is not a seam. */}
+          <div className="absolute inset-x-0" style={{ bottom: -4, height: 'calc(var(--sab) + 220px)', background: `linear-gradient(0deg, ${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
       </div>
       <div className="grain" />
     </div>

@@ -1,14 +1,13 @@
 import { useEffect } from 'react'
 
 /**
- * Full-bleed canvas: html carries a vertical gradient (aura top colour -> aura edge colour) via two CSS variables, so every pixel the web view
- * owns, including the strips iOS reserves behind the status bar and the home indicator, is aura-coloured and never white.
- * There is deliberately no <meta name="theme-color">. Colours arrive already tweened (see useAura).
+ * iOS paints the strips behind the status bar and the home indicator with ONE flat colour: the background-colour of html (measured on device,
+ * variant "html einfarbig" fills both, gradients and fixed layers do not reach them). So html carries the aura's top colour (c2), and the
+ * Backdrop fades the first and the last rows of the page into that same colour. No tile, no seam, top and bottom alike.
+ * There is deliberately no <meta name="theme-color">. The colour arrives already tweened (see useAura).
  */
-export function useCanvasColors(top: string, bottom: string) {
+export function useCanvasColor(color: string) {
   useEffect(() => {
-    const s = document.documentElement.style
-    s.setProperty('--canvas-top', top)
-    s.setProperty('--canvas-bottom', bottom)
-  }, [top, bottom])
+    document.documentElement.style.setProperty('--canvas', color)
+  }, [color])
 }
