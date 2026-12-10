@@ -4,6 +4,9 @@ import type { Scene } from './scenes'
 import { useReduced } from './Studio'
 
 
+// Alpha (hex) over the height, cosine-eased from opaque to clear.
+const EASE: [number, string][] = [[0, 'ff'], [10, 'fb'], [20, 'ee'], [30, 'd9'], [40, 'bf'], [50, '9f'], [60, '80'], [70, '60'], [80, '40'], [90, '1f'], [100, '00']]
+
 /** The aura is the whole background: dark core, area colour, saturated edge. It scrolls away with the content. */
 export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
   const reduced = useReduced()
@@ -33,8 +36,9 @@ export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
               animate={reduced ? undefined : { scale: [1, 1.045, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
             <div className="absolute inset-x-0 top-0" style={{ height: CY * 2 + 280, background: rim }} />
           </div>
-          {/* Top edge: opaque in the scene's own colour (= the colour iOS paints behind the status bar), then melts into the aura. */}
-          <div className="absolute inset-x-0 top-0" style={{ height: 'calc(var(--sat) + 110px)', background: `linear-gradient(${a.c2} 0%, ${a.c2}cc 40%, ${a.c2}55 75%, ${a.c2}00 100%)` }} />
+          {/* Top edge: iOS paints the strip behind the status bar flat, in the colour of the page's top row. So the aura starts in its own c2 and
+              melts away on an eased curve (zero slope at the top), which makes the flat strip read as the first stretch of the gradient, not a bar. */}
+          <div className="absolute inset-x-0 top-0" style={{ height: 'calc(var(--sat) + 300px)', background: `linear-gradient(${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
         </m.div>
       </AnimatePresence>
       <div className="grain" />
