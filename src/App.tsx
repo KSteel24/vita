@@ -71,13 +71,15 @@ export function App() {
   useShortcuts(onboarded)
 
   useEffect(() => {
-    document.documentElement.style.background = '#0b0b0d'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0b0d')
+    // Same colour as the aura edge, so no black band can show if the viewport is ever taller than the shell.
+    document.documentElement.style.background = scene.aura.edge
+    document.body.style.background = scene.aura.edge
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', scene.aura.edge)
   }, [scene])
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
-    <div className="fixed inset-x-0 top-0 grid place-items-center sm:p-4" style={{ height: '100dvh', background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
+    <div className="fixed inset-0 grid place-items-center sm:p-4" style={{ background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
       <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page="dark"
         style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
         <Backdrop scene={scene} />
