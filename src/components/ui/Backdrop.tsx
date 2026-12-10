@@ -36,7 +36,7 @@ export const Backdrop = memo(function Backdrop({ aura: a, ringY }: { aura: Aura;
           </div>
           {/* Top edge: iOS paints the strip behind the status bar flat, in the colour of the page's top row. So the aura starts in its own c2 and
               melts away on an eased curve (zero slope at the top), which makes the flat strip read as the first stretch of the gradient, not a bar. */}
-          <div className="absolute inset-x-0 top-0" style={{ height: 'calc(var(--sat) + 300px)', background: `linear-gradient(${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
+          <div className="absolute inset-x-0" style={{ top: -4, height: 'calc(var(--sat) + 304px)', background: `linear-gradient(${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
       </div>
       <div className="grain" />
     </div>
