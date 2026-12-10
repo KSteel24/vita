@@ -83,6 +83,8 @@ export function App() {
       <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page="dark"
         style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
         <Backdrop scene={scene} />
+        {/* Scrim under the status bar / Dynamic Island: keeps clock and battery readable on bright aura edges. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-30" style={{ height: 'calc(var(--sat) + 10px)', background: 'linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,0))' }} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
           bottom: onboarded ? 'calc(100px + var(--sab))' : 0,
           padding: onboarded ? 'calc(var(--sat) + 14px) 16px 28px' : 'calc(var(--sat) + 14px) 16px calc(24px + var(--sab))',
