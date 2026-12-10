@@ -10,7 +10,6 @@ import { dayKey } from './core/date'
 import { useMode } from './core/theme'
 import { useApp } from './core/store'
 import { useTodayTicker } from './core/today'
-import { useStatusBarColor } from './core/statusBar'
 import { useAura } from './components/ui/useAura'
 import { themeVars } from './core/tokens'
 import { useReminders } from './core/notifications/useReminders'
@@ -81,7 +80,6 @@ export function App() {
   useShortcuts(onboarded)
 
   const aura = useAura(scene.aura)
-  useStatusBarColor(aura.c2)
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>

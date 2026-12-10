@@ -35,7 +35,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#b3122f',
-        theme_color: '#b3122f',
+        theme_color: '#b3122f', // explicit: vite-plugin-pwa otherwise injects its default #42b883
         categories: ['health', 'fitness', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
