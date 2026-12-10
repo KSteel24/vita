@@ -7,13 +7,15 @@ export interface Scene {
   id: string
   accent: string
   accent2: string
+  /** Exact colour of the aura's top edge (opaque). Drives the Backdrop fade, <meta theme-color>, html and body. */
+  top: string
   aura: Aura
   /** Vertical centre of the aura as a fraction of the screen height. */
   ringY?: number
 }
 
 const A = (core: string, c1: string, c2: string, c3: string, c4: string, edge: string): Aura => ({ core, c1, c2, c3, c4, edge })
-const mk = (id: string, aura: Aura, ringY = 0.5): Scene => ({ id, accent: '#f6f0e6', accent2: '#ffd60a', aura, ringY })
+const mk = (id: string, aura: Aura, ringY = 0.5): Scene => ({ id, accent: '#f6f0e6', accent2: '#ffd60a', top: aura.c2, aura, ringY })
 
 const HOME = A('#1d0510', '#4f0a1c', '#b3122f', '#e8463a', '#f58f3f', '#ea6f78')
 

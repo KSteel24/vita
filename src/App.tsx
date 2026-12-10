@@ -10,6 +10,7 @@ import { dayKey } from './core/date'
 import { useMode } from './core/theme'
 import { useApp } from './core/store'
 import { useTodayTicker } from './core/today'
+import { useStatusBarColor } from './core/statusBar'
 import { useReminders } from './core/notifications/useReminders'
 import { Banners } from './features/profile/Banners'
 import Home from './features/steps/Home'
@@ -70,12 +71,7 @@ export function App() {
   useTodayTicker()
   useShortcuts(onboarded)
 
-  useEffect(() => {
-    // c2 is the colour the Backdrop fades in at its top edge, so the strip iOS paints behind the status bar joins the aura without a seam.
-    document.documentElement.style.background = scene.aura.c2
-    document.body.style.background = scene.aura.c2
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', scene.aura.c2)
-  }, [scene])
+  useStatusBarColor(scene.top)
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
