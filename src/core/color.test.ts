@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chroma, mixAura, mixOklch } from './color'
+import { blend, chroma, cancelWhiteVeil, mixAura, mixOklch } from './color'
 import { SCENES } from '../components/ui/scenes'
 
 const GOLD = '#c98a14', VIOLET = '#5a34d6'
@@ -39,4 +39,16 @@ describe('scenes', () => {
     const lum = (h: string) => [1, 3, 5].reduce((s, i) => s + parseInt(h.slice(i, i + 2), 16), 0) / 3
     expect(lum(SCENES.profile.aura.core)).toBeGreaterThan(60)
   })
+})
+
+describe('cancelWhiteVeil', () => {
+  it('is the colour that a 10% white veil turns back into the input', () => {
+    expect(cancelWhiteVeil(VIOLET, 0.1)).toBe('#481dd1')
+    for (const c of [VIOLET, '#1f6bff', '#e8463a', '#7a4a3a']) {
+      const back = blend('rgba(255,255,255,0.1)', cancelWhiteVeil(c, 0.1))
+      const d = [1, 3, 5].map((i) => Math.abs(parseInt(back.slice(i, i + 2), 16) - parseInt(c.slice(i, i + 2), 16)))
+      expect(Math.max(...d)).toBeLessThanOrEqual(1)
+    }
+  })
+  it('clamps at black', () => { expect(cancelWhiteVeil('#000000', 0.1)).toBe('#000000') })
 })
