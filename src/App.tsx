@@ -37,8 +37,9 @@ const About = lazy(() => import('./features/profile/About'))
  * Top: the fade is only as long as needed. At rest it ends just above the header (sat + 14px padding), so nothing is dimmed;
  * --par (scroll distance, set on the shell) grows it to 30px more while content moves up under the status bar.
  */
-// On iOS 26.1+ the web view can start below the status bar (safe-area-inset-top is then 0), so the fade must not depend on it: at least 48px.
-const FADE = 'linear-gradient(transparent 0, #000 calc(max(var(--sat), 34px) + 14px + clamp(0px, calc(var(--par, 0) * 1px), 30px)), #000 calc(100% - 22px), transparent)'
+// Standalone iOS paints an opaque strip over the top --sat px of the web view. The scroll fade therefore starts exactly at its lower edge:
+// content is invisible there (no hard cut against the strip) and reaches full opacity 14px (more while scrolling) below.
+const FADE = 'linear-gradient(transparent 0, transparent var(--sat), #000 calc(var(--sat) + 14px + clamp(0px, calc(var(--par, 0) * 1px), 30px)), #000 calc(100% - 22px), transparent)'
 
 /** Handles manifest shortcuts: ?action=water|meal|sleep */
 function useShortcuts(ready: boolean) {
