@@ -19,3 +19,12 @@ html.c #bg { inset: -200px 0; background: var(--g); }
 /* D: one flat colour on html (control) */
 html.d { background: #e8463a; }
 html.d #bg { display: none; }
+
+/* Hairline experiments: all on a flat html colour, so only the line at the strip's edge differs. */
+#top { display: none; position: fixed; left: 0; right: 0; top: 0; z-index: 5; background: #e8463a; pointer-events: none; }
+html.e, html.f, html.g { background: #e8463a; }
+html.e #bg, html.f #bg, html.g #bg { display: none; }
+html.e #top { display: block; height: 4px; }
+html.f #top { display: block; height: calc(var(--sat) + 1px); }
+html.g body { overflow: hidden; }
+html.g main { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
