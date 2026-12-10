@@ -1,7 +1,7 @@
 # Vita
 
 Installierbare, offline-fähige Fitness-PWA. Schritte (auch in km), Kalorien, Wasser, Supplements und Schlaf.
-UI auf Deutsch, Code auf Englisch. **Alle Daten bleiben lokal auf dem Gerät.** Kein Backend, kein Konto, keine Analyse, keine CDNs oder Fremd-Fonts.
+UI auf Deutsch, Code auf Englisch. **Alle Daten bleiben lokal auf dem Gerät.** Kein Konto, keine Analyse, keine CDNs oder Fremd-Fonts. Einzige Ausnahme, nur bei eingeschalteten Erinnerungen: ein kleiner Push-Server (`worker/`) erhält Push-Adresse und anonyme Erinnerungs-Termine, nie Gesundheitsdaten.
 
 ## Funktionen
 
@@ -69,7 +69,7 @@ Shortcuts (Android, langer Druck auf das Icon): **Wasser +1**, **Mahlzeit**, **G
 
 ## Bekannte Plattform-Grenzen (ehrlich)
 
-1. **Erinnerungen ohne Server sind nicht garantiert.** Eine reine PWA ohne Push-Server kann im Hintergrund keine exakt geplanten Mitteilungen auslösen. Vita erinnert, solange die App offen oder aktiv ist, zeigt beim Öffnen einen **Banner** mit allem Offenen, setzt das **Badge** (Badge API) und nutzt **Notification Triggers**, falls der Browser sie anbietet (derzeit praktisch nirgends). Für zuverlässige Hintergrund-Pushes bräuchte es einen Push-Dienst, das widerspricht dem Local-first-Ziel und ist bewusst nicht enthalten.
+1. **Erinnerungen ohne Server sind nicht garantiert.** Eine reine PWA ohne Push-Server kann im Hintergrund keine exakt geplanten Mitteilungen auslösen. Vita erinnert, solange die App offen oder aktiv ist, zeigt beim Öffnen einen **Banner** mit allem Offenen, setzt das **Badge** (Badge API) und nutzt **Notification Triggers**, falls der Browser sie anbietet (derzeit praktisch nirgends). Für zuverlässige Hintergrund-Pushes gibt es den optionalen Push-Server in `worker/` (Cloudflare Worker). Er speichert nur Push-Adresse, Abo-Schlüssel und anonyme Termine und ist damit die einzige bewusste Ausnahme vom Local-first-Ziel; Details und Grenzen stehen in `worker/README.md`.
 2. **iOS:** Mitteilungen nur für zum Home-Bildschirm hinzugefügte PWAs (ab 16.4). Die Vibration API (Haptik) ignoriert Safari.
 3. **Schrittzähler:** experimentell, zählt nur bei geöffneter App und im Vordergrund, ersetzt weder Apple Health noch Google Fit. Kein Sensor-Zugriff? Dann sauberer Fallback auf manuelle Eingabe mit Hinweis. iOS fragt die Bewegungs-Freigabe ausdrücklich ab.
 4. **Kalorienbudget und Aktivitätsfaktor:** Der Tagesbedarf enthält den Aktivitätsfaktor bereits. Wer zusätzlich Schritte und Training addiert (Standard), zählt einen Teil doppelt. Dafür gibt es den Schalter „Aktivität zum Budget addieren". Bei Faktor 1,2 ist die Addition am ehrlichsten.

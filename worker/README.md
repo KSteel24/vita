@@ -4,6 +4,7 @@ Sendet Erinnerungen per Web-Push, auch wenn die App geschlossen ist.
 
 - `POST /sync`: Gerät meldet Push-Abo und kommende Termine (Zeitstempel, neutraler Titel/Text). `POST /unsubscribe`: löscht das Gerät. `GET /vapid`: öffentlicher Schlüssel.
 - Cron `* * * * *` sendet fällige Termine (Verschlüsselung nach RFC 8291, VAPID nach RFC 8292, siehe `push.js`).
-- Gespeichert wird in einem KV-Eintrag nur: Push-Adresse, Abo-Schlüssel, Termine. Keine Namen, Mengen oder Gesundheitsdaten. Der VAPID-Schlüssel wird beim ersten Aufruf im Worker erzeugt und verlässt ihn nie.
-- Schutz: nur Push-Dienste von Apple, Google, Mozilla und Microsoft als Ziel, CORS auf die App-Herkunft, Größen- und Geräte-Limits.
+- Gespeichert wird je Gerät ein KV-Eintrag `dev:<id>` (gleichzeitige Syncs überschreiben sich nicht) mit nur: Push-Adresse, Abo-Schlüssel, Termine, Zeitpunkt der letzten Meldung. Geräte, die 30 Tage nichts gemeldet haben, werden gelöscht; alte Einzel-Einträge (`state`) werden beim ersten Cron-Lauf umgezogen. Keine Namen, Mengen oder Gesundheitsdaten. Der VAPID-Schlüssel wird beim ersten Aufruf im Worker erzeugt und verlässt ihn nie.
+- Schutz: nur Push-Dienste von Apple, Google, Mozilla und Microsoft als Ziel, Schreibzugriffe nur mit der App-Herkunft im `Origin`-Header (sonst 403), Größen- und Geräte-Limits. Ist das Limit von 20 Geräten erreicht, verdrängt eine neue Meldung das am längsten stille Gerät, statt alle auszusperren.
+- Grenze: Es gibt kein Konto. Wer den `Origin`-Header fälscht und echte Push-Adressen besitzt, kann Plätze belegen und das älteste Gerät verdrängen. Eine echte Authentifizierung bräuchte ein Konto und widerspricht dem Local-first-Ziel.
 - Veröffentlichen: Module `index.js` und `push.js` per Cloudflare-API hochladen, KV-Bindung `KV`, Cron-Zeitplan setzen. Der API-Token wird nie im Repo gespeichert.
