@@ -1,6 +1,6 @@
-import { AnimatePresence, m } from 'framer-motion'
+import { m } from 'framer-motion'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
-import type { Scene } from './scenes'
+import type { Aura } from './scenes'
 import { useReduced } from './Studio'
 
 
@@ -8,9 +8,8 @@ import { useReduced } from './Studio'
 const EASE: [number, string][] = [[0, 'ff'], [10, 'fb'], [20, 'ee'], [30, 'd9'], [40, 'bf'], [50, '9f'], [60, '80'], [70, '60'], [80, '40'], [90, '1f'], [100, '00']]
 
 /** The aura is the whole background: dark core, area colour, saturated edge. It scrolls away with the content. */
-export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
+export const Backdrop = memo(function Backdrop({ aura: a, ringY }: { aura: Aura; ringY?: number }) {
   const reduced = useReduced()
-  const a = scene.aura
   const box = useRef<HTMLDivElement>(null)
   const [H, setH] = useState(874)
   useLayoutEffect(() => {
@@ -23,14 +22,13 @@ export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
     return () => ro.disconnect()
   }, [])
   // the dark core sits exactly where the page puts its big number: ring fraction of the real screen height
-  const CY = Math.round((scene.ringY ?? 0.5) * H)
+  const CY = Math.round((ringY ?? 0.5) * H)
   const k = H / 874
   const grad = `radial-gradient(ellipse ${Math.round(460)}px ${Math.round(500 * k)}px at 50% ${CY + 60}px, ${a.core} 0%, ${a.c1} 20%, ${a.c2} 38%, ${a.c3} 56%, ${a.c4} 74%, ${a.edge} 100%)`
   const rim = `radial-gradient(ellipse 120% 220px at 50% 60px, ${a.c4}55, transparent 75%), radial-gradient(ellipse 120% 220px at 50% ${CY * 2 - 20}px, ${a.c4}55, transparent 75%)`
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden" style={{ background: a.edge }} aria-hidden="true">
-      <AnimatePresence initial={false}>
-        <m.div key={scene.id} className="absolute inset-0" style={{ background: a.edge }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+      <div className="absolute inset-0">
           <div className="absolute inset-0" style={{ transform: 'translate3d(0, calc(var(--scroll, 0) * -1px), 0)', willChange: 'transform' }}>
             <m.div className="absolute" style={{ left: -60, right: -60, top: -60, height: CY + 500 * k + 180, filter: 'blur(14px)', background: grad, transformOrigin: `50% ${CY + 60}px` }}
               animate={reduced ? undefined : { scale: [1, 1.045, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
@@ -38,9 +36,8 @@ export const Backdrop = memo(function Backdrop({ scene }: { scene: Scene }) {
           </div>
           {/* Top edge: iOS paints the strip behind the status bar flat, in the colour of the page's top row. So the aura starts in its own c2 and
               melts away on an eased curve (zero slope at the top), which makes the flat strip read as the first stretch of the gradient, not a bar. */}
-          <div className="absolute inset-x-0 top-0" style={{ height: 'calc(var(--sat) + 300px)', background: `linear-gradient(${EASE.map(([p, al]) => `${scene.top}${al} ${p}%`).join(', ')})` }} />
-        </m.div>
-      </AnimatePresence>
+          <div className="absolute inset-x-0 top-0" style={{ height: 'calc(var(--sat) + 300px)', background: `linear-gradient(${EASE.map(([p, al]) => `${a.c2}${al} ${p}%`).join(', ')})` }} />
+      </div>
       <div className="grain" />
     </div>
   )

@@ -155,7 +155,8 @@ h1, h2 { font-weight: 400; letter-spacing: -.01em; }
 .shell { --tile-glow: 0; }
 .glass, .tile {
   border: 1px solid rgba(255,255,255,.34);
-  background: linear-gradient(160deg, rgba(16,4,26,.36), rgba(16,4,26,.16));
+  /* tinted with the scene's own deep colour (--tint = aura c1), not near-black violet, which turned gold into mud */
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tint, #10041a) 50%, transparent), color-mix(in srgb, var(--tint, #10041a) 24%, transparent));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 0 0 1px rgba(255,255,255,.05);
   -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
 }

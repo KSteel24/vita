@@ -7,15 +7,13 @@ export interface Scene {
   id: string
   accent: string
   accent2: string
-  /** Exact colour of the aura's top edge (opaque). Drives the Backdrop fade, <meta theme-color>, html and body. */
-  top: string
   aura: Aura
   /** Vertical centre of the aura as a fraction of the screen height. */
   ringY?: number
 }
 
 const A = (core: string, c1: string, c2: string, c3: string, c4: string, edge: string): Aura => ({ core, c1, c2, c3, c4, edge })
-const mk = (id: string, aura: Aura, ringY = 0.5): Scene => ({ id, accent: '#f6f0e6', accent2: '#ffd60a', top: aura.c2, aura, ringY })
+const mk = (id: string, aura: Aura, ringY = 0.5): Scene => ({ id, accent: '#f6f0e6', accent2: '#ffd60a', aura, ringY })
 
 const HOME = A('#1d0510', '#4f0a1c', '#b3122f', '#e8463a', '#f58f3f', '#ea6f78')
 
@@ -30,7 +28,8 @@ export const SCENES: Record<string, Scene> = {
   supps: mk('supps', A('#260620', '#6a0f55', '#c71f8a', '#ee5fb5', '#f6a6d8', '#d96cb4')),
   sleep: mk('sleep', A('#07041f', '#231070', '#5a34d6', '#9a76f5', '#c7b2fa', '#8068e0')),
   body: mk('body', A('#02161a', '#07424c', '#11909f', '#4fd0d0', '#a5ece0', '#3fb1b4')),
-  profile: mk('profile', A('#1f1202', '#5e3a05', '#c98a14', '#f0b83a', '#f7da8a', '#d49a3a')),
+  // Content pages (settings, achievements, about) carry no hero number, so their core is a deep amber, not black: glass cards on top stay clean.
+  profile: mk('profile', A('#7a4a0a', '#8d570b', '#c98a14', '#f0b83a', '#f7da8a', '#d49a3a')),
 }
 
 export function sceneFor(path: string): Scene {
