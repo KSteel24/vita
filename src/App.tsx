@@ -12,6 +12,7 @@ import { useApp } from './core/store'
 import { useTodayTicker } from './core/today'
 import { useStatusBarColor } from './core/statusBar'
 import { useAura } from './components/ui/useAura'
+import { themeVars } from './core/tokens'
 import { useReminders } from './core/notifications/useReminders'
 import { Banners } from './features/profile/Banners'
 import Home from './features/steps/Home'
@@ -84,13 +85,13 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
-    <div className="fixed inset-0 grid place-items-center sm:p-4" style={{ background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
-      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page="dark"
-        style={{ '--accent': scene.accent, '--tint': aura.c1, '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
+    <div className="fixed inset-0" style={{ background: aura.edge }} data-motion={reduce ? 'reduced' : 'full'}>
+      <div ref={shellRef}  className="shell absolute inset-0 overflow-hidden" data-mode={mode} data-page="dark"
+        style={{ ...themeVars(aura, scene.accent), '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5 } as React.CSSProperties}>
         <Backdrop aura={aura} ringY={scene.ringY} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
           bottom: onboarded ? 'calc(100px + var(--sab))' : 0,
-          padding: onboarded ? 'calc(var(--sat) + 14px) 16px 28px' : 'calc(var(--sat) + 14px) 16px calc(24px + var(--sab))',
+          padding: onboarded ? 'calc(var(--sat) + 14px) var(--gutter) 28px' : 'calc(var(--sat) + 14px) var(--gutter) calc(24px + var(--sab))',
           WebkitMaskImage: onboarded ? FADE : undefined,
           maskImage: onboarded ? FADE : undefined,
         }}>

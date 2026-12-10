@@ -104,12 +104,12 @@ export function NavBar() {
   const shownLabel = shown === home ? label : ITEMS[shown].label
 
   return (
-    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30" style={{ bottom: 'var(--sab)', height: 100, color: '#fff' }}>
+    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30 mx-auto" style={{ bottom: 'var(--sab)', height: 100, maxWidth: 560, color: '#fff' }}>
       {/* Screenreader und Tastatur erreichen alle Bereiche immer */}
       <ul className="sr-only">{ITEMS.map(({ to, label: l, end }) => <li key={to}><NavLink to={to} end={end}>{l}</NavLink></li>)}</ul>
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ touchAction: 'none', cursor: 'grab' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { setDrag(false); g.current.moved = false; setPos(home) }}>
-        <div className="pointer-events-none absolute left-1/2 rounded-full" style={{ width: 2 * R, height: 2 * R, top: APEX, transform: 'translateX(-50%)', border: '.75px solid rgba(255,255,255,.4)' }} />
+        <div className="pointer-events-none absolute left-1/2 rounded-full" style={{ width: 2 * R, height: 2 * R, top: APEX, transform: 'translateX(-50%)', border: '.75px solid var(--border-strong)' }} />
         {ITEMS.map(({ to, Icon }, i) => {
           const d = i - pos, a = d * GAP, rad = (a * Math.PI) / 180
           const near = Math.max(0, 1 - Math.abs(d))

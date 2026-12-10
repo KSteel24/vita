@@ -45,3 +45,24 @@ export function mixOklch(a: string, b: string, t: number): string {
 export function mixAura(a: Aura, b: Aura, t: number): Aura {
   return { core: mixOklch(a.core, b.core, t), c1: mixOklch(a.c1, b.c1, t), c2: mixOklch(a.c2, b.c2, t), c3: mixOklch(a.c3, b.c3, t), c4: mixOklch(a.c4, b.c4, t), edge: mixOklch(a.edge, b.edge, t) }
 }
+
+/** '#rrggbb' + alpha -> 'rgba(r,g,b,a)' */
+export function rgba(hex: string, a: number): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  return `rgba(${r},${g},${b},${a})`
+}
+
+/** Composites an 'rgba(r,g,b,a)' (or #rrggbb) colour over an opaque #rrggbb background. */
+export function blend(fg: string, bg: string): string {
+  const m = fg.match(/rgba?\(([^)]+)\)/)
+  const [r, g, b, a = 1] = m ? m[1].split(',').map(Number) : [...[1, 3, 5].map((i) => parseInt(fg.slice(i, i + 2), 16)), 1]
+  const base = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16))
+  return '#' + [r, g, b].map((v, i) => Math.round(v * a + base[i] * (1 - a)).toString(16).padStart(2, '0')).join('')
+}
+
+/** WCAG 2.x contrast ratio between two opaque #rrggbb colours. */
+export function contrast(a: string, b: string): number {
+  const L = (h: string) => { const [r, g, bl] = [1, 3, 5].map((i) => lin(parseInt(h.slice(i, i + 2), 16) / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * bl }
+  const [x, y] = [L(a), L(b)]
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}

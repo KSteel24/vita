@@ -30,7 +30,7 @@ export const Backdrop = memo(function Backdrop({ aura: a, ringY }: { aura: Aura;
     <div ref={box} className="absolute inset-0 overflow-hidden" style={{ background: a.edge }} aria-hidden="true">
       <div className="absolute inset-0">
           <div className="absolute inset-0" style={{ transform: 'translate3d(0, calc(var(--scroll, 0) * -1px), 0)', willChange: 'transform' }}>
-            <m.div className="absolute" style={{ left: -60, right: -60, top: -60, height: CY + 500 * k + 180, filter: 'blur(14px)', background: grad, transformOrigin: `50% ${CY + 60}px` }}
+            <m.div className="absolute" style={{ left: -60, right: -60, top: -60, height: CY + 500 * k + 180, filter: 'blur(14px)', willChange: 'transform', background: grad, transformOrigin: `50% ${CY + 60}px` }}
               animate={reduced ? undefined : { scale: [1, 1.045, 1] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
             <div className="absolute inset-x-0 top-0" style={{ height: CY * 2 + 280, background: rim }} />
           </div>
