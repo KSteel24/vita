@@ -4,9 +4,12 @@ import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/ui/Charts'
 import { NumberField, Segmented } from '../../components/ui/Controls'
 import { Btn, Card, Empty, PageHeader } from '../../components/ui/Glass'
-import { AuraCard, MoreFold, TextAction, Tile } from '../../components/ui/Studio'
+import { AuraCard, MoreFold, RulerPicker, Tile } from '../../components/ui/Studio'
 import { toast } from '../../components/ui/Toast'
 import { cmToIn, distanceKm, inToCm } from '../../core/calc'
+import { haptic } from '../../core/haptics'
+import { registerTake } from '../../core/takeAction'
+import { dissolve } from '../../core/takeFx'
 import { WEEKDAYS, parseDayKey, weekdayIndex } from '../../core/date'
 import { db } from '../../core/db/db'
 import { useDerived } from '../../core/derived'
@@ -25,6 +28,32 @@ export default function Steps() {
   const r = useRange(range)
   const { units, stepView, stepGoal } = settings
   const setSteps = (n: number, source: 'manual' | 'sensor' = 'manual') => db.steps.put({ day, steps: Math.max(0, Math.round(n)), source })
+  const [amount, setAmount] = useState(1000)
+  // Amounts added with the ruler today, newest last, so the undo button takes back exactly what was added.
+  const [added, setAdded] = useState<{ day: string; n: number }[]>([])
+  const mine = added.filter((a) => a.day === day)
+  const add = async (n: number) => {
+    const cur = (await db.steps.get(day))?.steps ?? 0
+    await setSteps(cur + n)
+    setAdded((a) => [...a, { day, n }])
+    haptic([10, 40, 10])
+    if (cur < stepGoal && cur + n >= stepGoal) toast('Tagesziel erreicht!')
+  }
+  const undo = async () => {
+    const last = mine[mine.length - 1]
+    if (!last) return
+    const cur = (await db.steps.get(day))?.steps ?? 0
+    await setSteps(cur - last.n)
+    setAdded((a) => { const i = a.lastIndexOf(last); return a.filter((_, k) => k !== i) })
+  }
+  const addRef = useRef(add), amountRef = useRef(amount)
+  addRef.current = add
+  amountRef.current = amount
+  const reduced = settings.reduceMotion
+  useEffect(() => {
+    registerTake(async (icon) => { await dissolve(icon, () => addRef.current(amountRef.current), reduced); return true })
+    return () => registerTake(null)
+  }, [reduced])
 
   return (
     <div className="stack flex flex-col gap-4">
@@ -35,9 +64,8 @@ export default function Steps() {
         <p className="m-0 text-center text-[13px]" style={{ opacity: 0.75 }}>{stepView === 'km' ? `${int(s.steps)} Schritte` : stepView === 'both' ? distText(s.km, units) : distText(s.km, units)}</p>
       </AuraCard>
 
-      <div className="flex justify-center gap-2">
-        {[500, 1000, 2500].map((n) => <TextAction key={n} strong label={`+${int(n)}`} onClick={() => void setSteps(s.steps + n)} />)}
-      </div>
+      <RulerPicker value={amount} onChange={setAmount} onConfirm={() => void add(amount)} onUndo={() => void undo()} undoDisabled={!mine.length}
+        min={100} max={5000} step={100} unit="Schritte" unitWord="Schritte" undoLabel="Letzte Eingabe rückgängig" tick={100} mid={500} major={1000} px={0.1} format={int} />
 
       <MoreFold>
       <div className="grid grid-cols-2 gap-3">
