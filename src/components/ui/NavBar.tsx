@@ -1,24 +1,27 @@
-import { Droplet, Home, Moon, Pill, User, Utensils, type LucideIcon } from 'lucide-react'
+import { Droplet, Footprints, Home, Moon, Pill, User, Utensils, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { haptic } from '../../core/haptics'
+import { MODES } from '../../core/modes'
 import { modeSwipe, registerNav } from '../../core/modeSwipe'
 import { triggerTake } from '../../core/takeAction'
 
-const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
+export const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Start', Icon: Home, end: true },
   { to: '/food', label: 'Essen', Icon: Utensils },
   { to: '/water', label: 'Wasser', Icon: Droplet },
+  { to: '/steps', label: 'Schritte', Icon: Footprints },
   { to: '/supplements', label: 'Supps', Icon: Pill },
   { to: '/sleep', label: 'Schlaf', Icon: Moon },
   { to: '/profile', label: 'Profil', Icon: User },
 ]
 
 /** Names and home tab for pages that are not a tab of their own. */
-const SUB: Record<string, { name: string; tab: number }> = {
-  '/steps': { name: 'Schritte', tab: 0 }, '/activity': { name: 'Training', tab: 0 }, '/burn': { name: 'Verbrannt', tab: 0 }, '/stats': { name: 'Statistik', tab: 0 },
-  '/body': { name: 'Körper', tab: 5 }, '/settings': { name: 'Einstellungen', tab: 5 }, '/achievements': { name: 'Erfolge', tab: 5 }, '/about': { name: 'Info', tab: 5 },
+const PROFILE = MODES.indexOf('/profile'), STEPS = MODES.indexOf('/steps')
+export const SUB: Record<string, { name: string; tab: number }> = {
+  '/activity': { name: 'Training', tab: STEPS }, '/burn': { name: 'Verbrannt', tab: STEPS }, '/stats': { name: 'Statistik', tab: 0 },
+  '/body': { name: 'Körper', tab: PROFILE }, '/settings': { name: 'Einstellungen', tab: PROFILE }, '/achievements': { name: 'Erfolge', tab: PROFILE }, '/about': { name: 'Info', tab: PROFILE },
 }
 
 const GAP = 26 // Grad je Bereich

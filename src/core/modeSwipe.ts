@@ -1,9 +1,7 @@
 import { useRef } from 'react'
 import type { PointerEvent as RPointerEvent, MouseEvent as RMouseEvent } from 'react'
 import { haptic } from './haptics'
-
-/** Reihenfolge der Bereiche, wie in der Navigation. */
-const MODES = ['/', '/food', '/water', '/supplements', '/sleep', '/profile']
+import { MODES } from './modes'
 
 let navigate: ((to: string) => void) | null = null
 let busy = false

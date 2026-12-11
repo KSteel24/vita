@@ -28,7 +28,7 @@ export default function Steps() {
 
   return (
     <div className="stack flex flex-col gap-4">
-      <PageHeader title="Schritte" back="/" />
+      <PageHeader title="Schritte" />
       <AuraCard
         value={s.steps / stepGoal} label="Schritte heute" valueText={`${int(s.steps)} von ${int(stepGoal)}`}
         text={stepView === 'km' ? dec2(s.km) : int(s.steps)}>
