@@ -18,6 +18,13 @@ const listIds = async (env) => (await env.KV.list({ prefix: PREFIX })).keys.map(
 const getDev = (env, id) => env.KV.get(PREFIX + id, 'json')
 const putDev = (env, id, d) => env.KV.put(PREFIX + id, JSON.stringify(d))
 const delDev = (env, id) => env.KV.delete(PREFIX + id)
+// Index {id: {due, seen}}: the minute cron reads only this one key and opens a device entry only when something is due.
+// (KV's free tier allows 1000 list operations a day, a list per minute would use them up.) Rebuilt hourly from a full list, which also heals
+// a lost update when two syncs race on the index.
+const IDX = 'idx'
+const loadIdx = async (env) => (await env.KV.get(IDX, 'json')) ?? null
+const saveIdx = (env, ix) => env.KV.put(IDX, JSON.stringify(ix))
+const dueOf = (items) => (items.length ? Math.min(...items.map((i) => i.at)) : null)
 // Old format: one 'state' entry holding all devices. Moved over once, then removed.
 async function migrate(env) {
   const old = await env.KV.get('state', 'json')
@@ -50,27 +57,32 @@ export default {
     try { body = await req.json() } catch { return json(req, { error: 'bad json' }, 400) }
     if (!validSub(body.sub)) return json(req, { error: 'bad subscription' }, 400)
     const id = await idOf(body.sub.endpoint)
-    if (url.pathname === '/unsubscribe') await delDev(env, id)
+    const ix = (await loadIdx(env)) ?? {}
+    if (url.pathname === '/unsubscribe') { await delDev(env, id); delete ix[id] }
     else {
-      const ids = await listIds(env)
-      if (!ids.includes(id) && ids.length >= MAX_DEVICES) {
+      const ids = Object.keys(ix)
+      if (!ix[id] && ids.length >= MAX_DEVICES) {
         // Full: free the slot of the device that was seen longest ago, so junk entries can never lock real devices out for good.
-        const seen = await Promise.all(ids.map(async (i) => [i, (await getDev(env, i))?.seen ?? 0]))
-        await delDev(env, seen.sort((a, b) => a[1] - b[1])[0][0])
+        const oldest = ids.sort((a, b) => (ix[a].seen ?? 0) - (ix[b].seen ?? 0))[0]
+        await delDev(env, oldest); delete ix[oldest]
       }
-      await putDev(env, id, { sub: { endpoint: body.sub.endpoint, keys: { p256dh: body.sub.keys.p256dh, auth: body.sub.keys.auth } }, items: cleanItems(body.items), seen: Date.now() })
+      const items = cleanItems(body.items), now = Date.now()
+      await putDev(env, id, { sub: { endpoint: body.sub.endpoint, keys: { p256dh: body.sub.keys.p256dh, auth: body.sub.keys.auth } }, items, seen: now })
+      ix[id] = { due: dueOf(items), seen: now }
     }
+    await saveIdx(env, ix)
     return json(req, { ok: true })
   },
 
-  async scheduled(_e, env) {
-    await migrate(env)
+  async scheduled(e, env) {
     const now = Date.now()
-    let k = null
-    for (const id of await listIds(env)) {
+    let ix = await loadIdx(env)
+    if (!ix || new Date(e?.scheduledTime ?? now).getUTCMinutes() === 0) ix = await rebuild(env, now)
+    let dirty = false, k = null
+    for (const [id, meta] of Object.entries(ix)) {
+      if (meta.due == null || meta.due > now) continue
       const d = await getDev(env, id)
-      if (!d) continue
-      if (now - (d.seen ?? now) > STALE_MS) { await delDev(env, id); continue }
+      if (!d) { delete ix[id]; dirty = true; continue }
       const retry = []
       const due = d.items.filter((i) => i.at <= now && i.at > now - LATE_MS)
       let gone = false
@@ -82,9 +94,26 @@ export default {
           if (status >= 400) retry.push(i)
         } catch { retry.push(i) }
       }
-      if (gone) { await delDev(env, id); continue }
+      if (gone) { await delDev(env, id); delete ix[id]; dirty = true; continue }
       const keep = [...d.items.filter((i) => i.at > now), ...retry]
       if (keep.length !== d.items.length) await putDev(env, id, { ...d, items: keep })
+      ix[id] = { due: dueOf(keep), seen: meta.seen }
+      dirty = true
     }
+    if (dirty) await saveIdx(env, ix)
   },
+}
+
+// Hourly (and on first run): move old data over, drop devices silent for 30 days, rebuild the index from the real entries.
+async function rebuild(env, now) {
+  await migrate(env)
+  const ix = {}
+  for (const id of await listIds(env)) {
+    const d = await getDev(env, id)
+    if (!d) continue
+    if (now - (d.seen ?? now) > STALE_MS) { await delDev(env, id); continue }
+    ix[id] = { due: dueOf(d.items), seen: d.seen ?? now }
+  }
+  await saveIdx(env, ix)
+  return ix
 }
