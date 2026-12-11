@@ -52,6 +52,33 @@ const G: Record<string, string[]> = {
   I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
   T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
   A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
+  D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01111'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  J: ['00111', '00010', '00010', '00010', '00010', '10010', '01100'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+  'Ä': ['01010', '00000', '01110', '10001', '11111', '10001', '10001'],
+  'Ö': ['01010', '00000', '01110', '10001', '10001', '10001', '01110'],
+  'Ü': ['01010', '00000', '10001', '10001', '10001', '10001', '01110'],
+  '!': ['1', '1', '1', '1', '1', '0', '1'],
+  '?': ['01110', '10001', '00001', '00010', '00100', '00000', '00100'],
 }
 
 export function DotNumber({ text, height = 64, color = 'currentColor', label }: { text: string; height?: number; color?: string; label?: string }) {
@@ -70,6 +97,46 @@ export function DotNumber({ text, height = 64, color = 'currentColor', label }: 
     <span role="img" aria-label={label ?? text} className="inline-block leading-none">
       <svg width={cells.cols * p} height={height} viewBox={`0 0 ${cells.cols * p} ${height}`} aria-hidden="true" data-dots="" style={{ display: 'block', overflow: 'visible' }}>
         {cells.dots.map((d, i) => <circle key={i} cx={d.x * p + p / 2} cy={d.y * p + p / 2} r={p * 0.36} fill={color} />)}
+      </svg>
+    </span>
+  )
+}
+
+/** Characters of `text` (upper-cased) that have no dot-matrix glyph. */
+export const missingGlyphs = (text: string) => [...new Set([...text.toUpperCase()].filter((ch) => !G[ch]))]
+
+/** Dot-matrix text on several lines (upper case, word-wrapped), one SVG so the pixel swarm treats it like any other hero number. */
+export function DotText({ text, maxWidth = 318, maxCols = 70, maxDot = 5.4, color = 'currentColor' }: { text: string; maxWidth?: number; maxCols?: number; maxDot?: number; color?: string }) {
+  const reduced = useReduced()
+  const lay = useMemo(() => {
+    const width = (s: string) => { let c = -1; for (const ch of s) c += (G[ch] ?? G[' '])[0].length + 1; return Math.max(c, 0) }
+    const lines: string[] = []
+    let cur = ''
+    for (const w of text.toUpperCase().split(/\s+/).filter(Boolean)) {
+      const next = cur ? `${cur} ${w}` : w
+      if (cur && width(next) > maxCols) { lines.push(cur); cur = w } else cur = next
+    }
+    if (cur) lines.push(cur)
+    const cols = Math.max(1, ...lines.map(width))
+    const dots: { x: number; y: number }[] = []
+    lines.forEach((ln, li) => {
+      let col = Math.floor((cols - width(ln)) / 2)
+      for (const ch of ln) {
+        const g = G[ch] ?? G[' ']
+        g.forEach((row, y) => [...row].forEach((c, x) => { if (c === '1') dots.push({ x: col + x, y: li * 10 + y }) }))
+        col += g[0].length + 1
+      }
+    })
+    return { dots, cols, rows: lines.length * 10 - 3 }
+  }, [text, maxCols])
+  const p = Math.min(maxDot, maxWidth / lay.cols)
+  return (
+    <span role="img" aria-label={text} className="inline-block leading-none">
+      <svg width={lay.cols * p} height={lay.rows * p} viewBox={`0 0 ${lay.cols * p} ${lay.rows * p}`} aria-hidden="true" data-dots="" style={{ display: 'block', overflow: 'visible' }}>
+        {lay.dots.map((d, i) => (
+          <circle key={i} cx={d.x * p + p / 2} cy={d.y * p + p / 2} r={p * 0.36} fill={color}
+            className={reduced ? undefined : 'dot-in'} style={reduced ? undefined : { animationDelay: `${Math.round(d.x * 9 + d.y * 14)}ms` }} />
+        ))}
       </svg>
     </span>
   )

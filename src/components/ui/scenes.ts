@@ -16,10 +16,12 @@ const A = (core: string, c1: string, c2: string, c3: string, c4: string, edge: s
 const mk = (id: string, aura: Aura, ringY = 0.5): Scene => ({ id, accent: '#f6f0e6', accent2: '#ffd60a', aura, ringY })
 
 const HOME = A('#1d0510', '#4f0a1c', '#b3122f', '#e8463a', '#f58f3f', '#ea6f78')
+// The home page carries a quote, not a number: no dark core, the colour opens up from the top edge colour instead.
+const HOME_OPEN = A('#a8112d', '#ab112e', '#b3122f', '#e8463a', '#f58f3f', '#ea6f78')
 
 export const SCENES: Record<string, Scene> = {
   welcome: mk('welcome', HOME),
-  home: mk('home', HOME),
+  home: mk('home', HOME_OPEN),
   steps: mk('steps', A('#04170a', '#0b4a1e', '#1c8f3f', '#58c845', '#b4e068', '#5fae4c')),
   activity: mk('activity', A('#141a02', '#47570a', '#8fb516', '#cfe030', '#eef27a', '#8aa629')),
   burn: mk('burn', A('#1c0804', '#6e1305', '#d9390e', '#ff8a1f', '#ffc067', '#e8892f')),
