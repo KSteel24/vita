@@ -10,7 +10,7 @@ clientsClaim()
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST)
 // Offline fallback: every navigation is answered with the precached app shell.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/diagnose\.html$/] }))
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
