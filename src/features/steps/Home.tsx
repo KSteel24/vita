@@ -1,11 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Utensils } from 'lucide-react'
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Check, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Sunrise, Utensils } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
 import { DotText, MoreFold, useRingAlign } from '../../components/ui/Studio'
+import { toast } from '../../components/ui/Toast'
 import { dayLevel, type DayLevel } from '../../core/dayProgress'
+import { heroAction, type HeroAction } from '../../core/heroAction'
+import { haptic } from '../../core/haptics'
 import { heroLine } from '../../core/heroLine'
 import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
@@ -63,6 +66,8 @@ function DayDot({ level }: { level?: DayLevel }) {
   return <span aria-hidden="true" data-level={level} style={style} />
 }
 
+const CHIP: CSSProperties = { background: '#f4f1ea', color: '#0b0b0d' }
+
 const look = (): CSSProperties => ({ color: '#fff' })
 
 function Tile({ to, label, icon, value, sub, delta, neutral, style, wide }: { to: string; label: string; icon: ReactNode; value: ReactNode; sub: string; delta?: number | null; neutral?: boolean; style: CSSProperties; wide?: boolean }) {
@@ -110,8 +115,29 @@ export default function Home() {
   const sleepMin = cur?.sleep ?? 0
   const waterLeft = Math.max(0, der.waterGoal - s.waterMl)
   const hour = useHour()
+  const dataReady = s.ready && sups !== undefined && intakes !== undefined
+  const sleepStart = useApp((x) => x.sleepStart)
+  const setSleepStart = useApp((x) => x.setSleepStart)
+  const busy = useRef(false)
+  const action = heroAction({ ready: dataReady, isToday, hour, waterMl: s.waterMl, waterGoal: der.waterGoal, glassMl: settings.glassMl, sleepStart })
+  const runAction = async (a: HeroAction) => {
+    if (busy.current) return
+    busy.current = true
+    try {
+      if (a.kind === 'water') {
+        const id = await db.water.add({ day: today, ts: Date.now(), ml: a.ml })
+        haptic([10, 40, 10])
+        const reached = s.waterMl < der.waterGoal && s.waterMl + a.ml >= der.waterGoal
+        toast(reached ? 'Tagesziel erreicht!' : `+${a.ml} ml Wasser`, { label: 'Rückgängig', run: () => void db.water.delete(id) })
+      } else if (a.kind === 'sleep-start') {
+        setSleepStart(Date.now())
+        haptic(10)
+        toast('Gute Nacht. Schlaf gut!', { label: 'Rückgängig', run: () => setSleepStart(null) })
+      }
+    } finally { setTimeout(() => { busy.current = false }, 400) }
+  }
   const hero = heroLine({
-    ready: s.ready && sups !== undefined && intakes !== undefined, isToday, hour, fallback: quote(sel),
+    ready: dataReady, isToday, hour, fallback: quote(sel),
     steps: s.steps, stepGoal: settings.stepGoal, waterMl: s.waterMl, waterGoal: der.waterGoal,
     dosesDue: due, dosesTaken: taken, sleepGoalMin: settings.sleepGoalMin,
   })
@@ -157,6 +183,17 @@ export default function Home() {
           </div>
         </div>
       </Link>
+
+      <div className="flex min-h-[48px] items-center justify-center">
+        {action?.kind === 'sleep-end'
+          ? <Link to="/sleep" className="press inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold no-underline" style={CHIP}><Sunrise size={18} aria-hidden="true" />Guten Morgen</Link>
+          : action && (
+            <button type="button" onClick={() => void runAction(action)} className="press inline-flex min-h-[44px] items-center gap-2 rounded-full border-0 px-5 text-sm font-semibold" style={CHIP}
+              aria-label={action.kind === 'water' ? `${action.ml} ml Wasser eintragen` : 'Gute Nacht sagen und Schlaf starten'}>
+              {action.kind === 'water' ? <><Droplet size={18} aria-hidden="true" />+{action.ml} ml</> : <><Moon size={18} aria-hidden="true" />Gute Nacht</>}
+            </button>
+          )}
+      </div>
 
       <MoreFold>
       <div className="grid grid-cols-2 gap-3">
