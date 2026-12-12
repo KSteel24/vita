@@ -18,6 +18,8 @@ export interface HeroInput {
   dosesDue: number
   dosesTaken: number
   sleepGoalMin: number
+  /** True while "Gute Nacht" was tapped and the night has not been saved yet. */
+  sleeping?: boolean
 }
 
 const STEP_HINT_FROM = 12
@@ -51,6 +53,7 @@ export function heroLine(i: HeroInput): string {
   const dosesOpen = Math.max(0, i.dosesDue - i.dosesTaken)
 
   if (stepsLeft === 0 && !waterOpen && dosesOpen === 0) return 'Heute alles geschafft.'
+  if (i.hour >= BEDTIME_FROM && i.sleeping) return 'Gute Nacht. Schlaf gut.'
   if (i.hour >= BEDTIME_FROM && i.sleepGoalMin > 0) return `Bald ins Bett. Ziel: ${sleepGoalText(i.sleepGoalMin)} Std.`
   if (i.hour >= STEP_HINT_FROM && stepsLeft > 0) return `Noch ${thousands(stepsLeft)} ${stepsLeft === 1 ? 'Schritt' : 'Schritte'} bis zum Ziel.`
   if (i.hour >= CARE_HINT_FROM && dosesOpen > 0) return `Noch ${dosesOpen} ${dosesOpen === 1 ? 'Einnahme' : 'Einnahmen'} offen.`

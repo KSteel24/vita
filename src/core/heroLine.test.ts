@@ -68,6 +68,22 @@ describe('heroLine: boundaries', () => {
   })
 })
 
+describe('heroLine: a night that is already running', () => {
+  it('says good night instead of "bald ins Bett" from 21 h', () => {
+    expect(line({ hour: 22, sleeping: true })).toBe('Gute Nacht. Schlaf gut.')
+    expect(line({ hour: 21, sleeping: true })).toBe('Gute Nacht. Schlaf gut.')
+  })
+  it('does not change anything before 21 h or when not sleeping', () => {
+    expect(line({ hour: 20, sleeping: true })).toBe('Noch 10.000 Schritte bis zum Ziel.')
+    expect(line({ hour: 22, sleeping: false })).toBe('Bald ins Bett. Ziel: 8 Std.')
+    expect(line({ hour: 22 })).toBe('Bald ins Bett. Ziel: 8 Std.')
+  })
+  it('all goals reached still wins', () => { expect(line({ ...done, hour: 22, sleeping: true })).toBe('Heute alles geschafft.') })
+  it('a missing sleep goal does not matter while sleeping', () => {
+    expect(line({ hour: 22, sleeping: true, sleepGoalMin: 0 })).toBe('Gute Nacht. Schlaf gut.')
+  })
+})
+
 describe('heroLine: time gates', () => {
   it('steps hint starts at noon', () => {
     expect(line({ hour: 11, waterMl: 2500 })).toBe('FALLBACK')

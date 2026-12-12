@@ -139,7 +139,7 @@ export default function Home() {
   const hero = heroLine({
     ready: dataReady, isToday, hour, fallback: quote(sel),
     steps: s.steps, stepGoal: settings.stepGoal, waterMl: s.waterMl, waterGoal: der.waterGoal,
-    dosesDue: due, dosesTaken: taken, sleepGoalMin: settings.sleepGoalMin,
+    dosesDue: due, dosesTaken: taken, sleepGoalMin: settings.sleepGoalMin, sleeping: sleepStart != null,
   })
   const dateText = parseDayKey(sel).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -164,9 +164,9 @@ export default function Home() {
             : undefined
           const dayName = parseDayKey(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
           return (
-            <div key={d} className="flex flex-col items-center gap-1">
+            <div key={d} className="flex min-w-0 flex-col items-center gap-1">
               <button type="button" role="radio" aria-checked={on} aria-label={level ? `${dayName}, ${LEVEL_TEXT[level]}` : dayName} onClick={() => setPicked(d)}
-                className="grid h-11 w-11 place-items-center rounded-full text-sm font-semibold transition-colors"
+                className="grid aspect-square w-11 max-w-full place-items-center rounded-full text-sm font-semibold transition-colors"
                 style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.88)', border: '1px solid transparent' }}>
                 {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
               </button>
@@ -184,11 +184,12 @@ export default function Home() {
         </div>
       </Link>
 
-      <div className="flex min-h-[48px] items-center justify-center">
+      {/* Overlaps the empty lower part of the hero stage (text is at most 4 lines), so short screens keep "Mehr" above the nav. */}
+      <div className="pointer-events-none relative z-10 -mt-[66px] flex min-h-[44px] items-center justify-center">
         {action?.kind === 'sleep-end'
-          ? <Link to="/sleep" className="press inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold no-underline" style={CHIP}><Sunrise size={18} aria-hidden="true" />Guten Morgen</Link>
+          ? <Link to="/sleep" className="pointer-events-auto press inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold no-underline" style={CHIP}><Sunrise size={18} aria-hidden="true" />Guten Morgen</Link>
           : action && (
-            <button type="button" onClick={() => void runAction(action)} className="press inline-flex min-h-[44px] items-center gap-2 rounded-full border-0 px-5 text-sm font-semibold" style={CHIP}
+            <button type="button" onClick={() => void runAction(action)} className="pointer-events-auto press inline-flex min-h-[44px] items-center gap-2 rounded-full border-0 px-5 text-sm font-semibold" style={CHIP}
               aria-label={action.kind === 'water' ? `${action.ml} ml Wasser eintragen` : 'Gute Nacht sagen und Schlaf starten'}>
               {action.kind === 'water' ? <><Droplet size={18} aria-hidden="true" />+{action.ml} ml</> : <><Moon size={18} aria-hidden="true" />Gute Nacht</>}
             </button>
