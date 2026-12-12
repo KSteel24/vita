@@ -141,7 +141,7 @@ export default function Home() {
             <div key={d} className="flex flex-col items-center gap-1">
               <button type="button" role="radio" aria-checked={on} aria-label={level ? `${dayName}, ${LEVEL_TEXT[level]}` : dayName} onClick={() => setPicked(d)}
                 className="grid h-11 w-11 place-items-center rounded-full text-sm font-semibold transition-colors"
-                style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid transparent' }}>
+                style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.88)', border: '1px solid transparent' }}>
                 {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
               </button>
               <DayDot level={level} />
