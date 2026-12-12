@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
 import { DotText, MoreFold, useRingAlign } from '../../components/ui/Studio'
+import { dayLevel, type DayLevel } from '../../core/dayProgress'
 import { heroLine } from '../../core/heroLine'
 import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
@@ -51,6 +52,15 @@ const greeting = () => {
 function Delta({ pct, neutral }: { pct: number | null; neutral?: boolean }) {
   if (pct == null) return null
   return <span className="text-xs font-semibold" style={{ color: neutral ? 'rgba(255,255,255,.85)' : pct >= 0 ? '#9af0bd' : '#ffb3a8' }}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)} % zum Vortag</span>
+}
+
+const LEVEL_TEXT: Record<DayLevel, string> = { full: 'alle Ziele erreicht', part: 'Ziele teilweise erreicht', none: 'Ziele noch offen' }
+
+/** Shape carries the meaning (full, half, empty), so it reads without colour; the day button's label says it in words. */
+function DayDot({ level }: { level?: DayLevel }) {
+  const style: CSSProperties = { width: 8, height: 8, borderRadius: 999, boxSizing: 'border-box', border: '1.5px solid rgba(255,255,255,.9)', visibility: level ? 'visible' : 'hidden',
+    background: level === 'full' ? '#fff' : level === 'part' ? 'linear-gradient(90deg, #fff 50%, transparent 50%)' : 'transparent' }
+  return <span aria-hidden="true" data-level={level} style={style} />
 }
 
 const look = (): CSSProperties => ({ color: '#fff' })
@@ -121,12 +131,21 @@ export default function Home() {
       <div role="radiogroup" aria-label="Tag wählen" className="flex justify-between">
         {days.map((d) => {
           const on = d === sel
+          const row = rows.find((x) => x.day === d)
+          const comp = dayCompliance(sups ?? [], intakes ?? [], d)
+          const level = row && sups !== undefined && intakes !== undefined
+            ? dayLevel({ steps: row.steps, stepGoal: settings.stepGoal, waterMl: row.water, waterGoal: der.waterGoal, dosesDue: comp.due, dosesTaken: comp.taken })
+            : undefined
+          const dayName = parseDayKey(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
           return (
-            <button key={d} type="button" role="radio" aria-checked={on} aria-label={parseDayKey(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setPicked(d)}
-              className="grid h-11 w-11 place-items-center rounded-full text-sm font-semibold transition-colors"
-              style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid transparent' }}>
-              {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
-            </button>
+            <div key={d} className="flex flex-col items-center gap-1">
+              <button type="button" role="radio" aria-checked={on} aria-label={level ? `${dayName}, ${LEVEL_TEXT[level]}` : dayName} onClick={() => setPicked(d)}
+                className="grid h-11 w-11 place-items-center rounded-full text-sm font-semibold transition-colors"
+                style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid transparent' }}>
+                {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
+              </button>
+              <DayDot level={level} />
+            </div>
           )
         })}
       </div>

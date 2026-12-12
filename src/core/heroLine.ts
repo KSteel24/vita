@@ -24,7 +24,7 @@ const STEP_HINT_FROM = 12
 const CARE_HINT_FROM = 10
 const BEDTIME_FROM = 21
 /** Under this remainder a goal counts as reached: "Noch 40 ml" is noise, not a task. */
-const WATER_TOLERANCE_ML = 100
+export const WATER_TOLERANCE_ML = 100
 
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
