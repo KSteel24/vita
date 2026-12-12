@@ -1,10 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Utensils } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { Check, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Sunrise, Utensils } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
 import { DotText, MoreFold, useRingAlign } from '../../components/ui/Studio'
+import { toast } from '../../components/ui/Toast'
+import { dayLevel, type DayLevel } from '../../core/dayProgress'
+import { heroAction, type HeroAction } from '../../core/heroAction'
+import { haptic } from '../../core/haptics'
+import { heroLine } from '../../core/heroLine'
 import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
@@ -30,6 +35,18 @@ export const QUOTES = [
 ]
 const quote = (day: string) => QUOTES[Math.floor(parseDayKey(day).getTime() / 86400000) % QUOTES.length]
 
+/** Local hour, refreshed every minute and when the app returns to the foreground, so the hero line follows the clock. */
+function useHour() {
+  const [hour, setHour] = useState(() => new Date().getHours())
+  useEffect(() => {
+    const tick = () => setHour(new Date().getHours())
+    const t = setInterval(tick, 60_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick) }
+  }, [])
+  return hour
+}
+
 const greeting = () => {
   const h = new Date().getHours()
   return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'
@@ -39,6 +56,17 @@ function Delta({ pct, neutral }: { pct: number | null; neutral?: boolean }) {
   if (pct == null) return null
   return <span className="text-xs font-semibold" style={{ color: neutral ? 'rgba(255,255,255,.85)' : pct >= 0 ? '#9af0bd' : '#ffb3a8' }}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)} % zum Vortag</span>
 }
+
+const LEVEL_TEXT: Record<DayLevel, string> = { full: 'alle Ziele erreicht', part: 'Ziele teilweise erreicht', none: 'Ziele noch offen' }
+
+/** Shape carries the meaning (full, half, empty), so it reads without colour; the day button's label says it in words. */
+function DayDot({ level }: { level?: DayLevel }) {
+  const style: CSSProperties = { width: 8, height: 8, borderRadius: 999, boxSizing: 'border-box', border: '1.5px solid rgba(255,255,255,.9)', visibility: level ? 'visible' : 'hidden',
+    background: level === 'full' ? '#fff' : level === 'part' ? 'linear-gradient(90deg, #fff 50%, transparent 50%)' : 'transparent' }
+  return <span aria-hidden="true" data-level={level} style={style} />
+}
+
+const CHIP: CSSProperties = { background: '#f4f1ea', color: '#0b0b0d' }
 
 const look = (): CSSProperties => ({ color: '#fff' })
 
@@ -86,6 +114,33 @@ export default function Home() {
   const cur = rows[i], prev = rows[i - 1]
   const sleepMin = cur?.sleep ?? 0
   const waterLeft = Math.max(0, der.waterGoal - s.waterMl)
+  const hour = useHour()
+  const dataReady = s.ready && sups !== undefined && intakes !== undefined
+  const sleepStart = useApp((x) => x.sleepStart)
+  const setSleepStart = useApp((x) => x.setSleepStart)
+  const busy = useRef(false)
+  const action = heroAction({ ready: dataReady, isToday, hour, waterMl: s.waterMl, waterGoal: der.waterGoal, glassMl: settings.glassMl, sleepStart })
+  const runAction = async (a: HeroAction) => {
+    if (busy.current) return
+    busy.current = true
+    try {
+      if (a.kind === 'water') {
+        const id = await db.water.add({ day: today, ts: Date.now(), ml: a.ml })
+        haptic([10, 40, 10])
+        const reached = s.waterMl < der.waterGoal && s.waterMl + a.ml >= der.waterGoal
+        toast(reached ? 'Tagesziel erreicht!' : `+${a.ml} ml Wasser`, { label: 'Rückgängig', run: () => void db.water.delete(id) })
+      } else if (a.kind === 'sleep-start') {
+        setSleepStart(Date.now())
+        haptic(10)
+        toast('Gute Nacht. Schlaf gut!', { label: 'Rückgängig', run: () => setSleepStart(null) })
+      }
+    } finally { setTimeout(() => { busy.current = false }, 400) }
+  }
+  const hero = heroLine({
+    ready: dataReady, isToday, hour, fallback: quote(sel),
+    steps: s.steps, stepGoal: settings.stepGoal, waterMl: s.waterMl, waterGoal: der.waterGoal,
+    dosesDue: due, dosesTaken: taken, sleepGoalMin: settings.sleepGoalMin, sleeping: sleepStart != null,
+  })
   const dateText = parseDayKey(sel).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -102,12 +157,21 @@ export default function Home() {
       <div role="radiogroup" aria-label="Tag wählen" className="flex justify-between">
         {days.map((d) => {
           const on = d === sel
+          const row = rows.find((x) => x.day === d)
+          const comp = dayCompliance(sups ?? [], intakes ?? [], d)
+          const level = row && sups !== undefined && intakes !== undefined
+            ? dayLevel({ steps: row.steps, stepGoal: settings.stepGoal, waterMl: row.water, waterGoal: der.waterGoal, dosesDue: comp.due, dosesTaken: comp.taken })
+            : undefined
+          const dayName = parseDayKey(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
           return (
-            <button key={d} type="button" role="radio" aria-checked={on} aria-label={parseDayKey(d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setPicked(d)}
-              className="grid h-11 w-11 place-items-center rounded-full text-sm font-semibold transition-colors"
-              style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.75)', border: '1px solid transparent' }}>
-              {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
-            </button>
+            <div key={d} className="flex min-w-0 flex-col items-center gap-1">
+              <button type="button" role="radio" aria-checked={on} aria-label={level ? `${dayName}, ${LEVEL_TEXT[level]}` : dayName} onClick={() => setPicked(d)}
+                className="grid aspect-square w-11 max-w-full place-items-center rounded-full text-sm font-semibold transition-colors"
+                style={on ? { background: '#f4f1ea', color: '#0b0b0d', border: '1px solid transparent' } : { background: 'transparent', color: 'rgba(255,255,255,.88)', border: '1px solid transparent' }}>
+                {WEEKDAYS[weekdayIndex(d)].slice(0, 1)}
+              </button>
+              <DayDot level={level} />
+            </div>
           )
         })}
       </div>
@@ -115,10 +179,22 @@ export default function Home() {
       <Link to="/steps" draggable={false} aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit', touchAction: 'pan-y' }} {...swipe.handlers}>
         <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
           <div className="absolute inset-0 grid place-items-center">
-            <DotText key={sel} text={quote(sel)} color="#fff" />
+            <DotText key={`${sel}|${hero}`} text={hero} color="#fff" />
           </div>
         </div>
       </Link>
+
+      {/* Overlaps the empty lower part of the hero stage (text is at most 4 lines), so short screens keep "Mehr" above the nav. */}
+      <div className="pointer-events-none relative z-10 -mt-[66px] flex min-h-[44px] items-center justify-center">
+        {action?.kind === 'sleep-end'
+          ? <Link to="/sleep" className="pointer-events-auto press inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold no-underline" style={CHIP}><Sunrise size={18} aria-hidden="true" />Guten Morgen</Link>
+          : action && (
+            <button type="button" onClick={() => void runAction(action)} className="pointer-events-auto press inline-flex min-h-[44px] items-center gap-2 rounded-full border-0 px-5 text-sm font-semibold" style={CHIP}
+              aria-label={action.kind === 'water' ? `${action.ml} ml Wasser eintragen` : 'Gute Nacht sagen und Schlaf starten'}>
+              {action.kind === 'water' ? <><Droplet size={18} aria-hidden="true" />+{action.ml} ml</> : <><Moon size={18} aria-hidden="true" />Gute Nacht</>}
+            </button>
+          )}
+      </div>
 
       <MoreFold>
       <div className="grid grid-cols-2 gap-3">

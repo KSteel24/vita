@@ -13,7 +13,7 @@ UI auf Deutsch, Code auf Englisch. **Alle Daten bleiben lokal auf dem Gerät.** 
 | Wasser | Tagesziel (35 ml × kg, überschreibbar), Schnellwahl 150/250/500 ml, Glasgröße, animiertes Glas, Erinnerungen im Zeitfenster, Pause bei erreichtem Ziel |
 | Supplements | CRUD mit Dosis, Einheit, mehreren Uhrzeiten, Wochentagen, Farbe/Icon, Toggle „genommen" mit Zeitstempel, verpasst-Markierung, Serie, 7/30-Tage-Quote, 14-Tage-Verlauf |
 | Schlaf | „Gute Nacht"/„Guten Morgen", nachträgliche Einträge, Mitternacht- und Zeitumstellungs-korrekt, Schlafschuld, 7-Tage-Chart, Qualität 1 bis 5, Notiz, Bedtime-Reminder |
-| Start & Statistik | Begrüßung, Schritte-Hero, vier Kennzahl-Karten mit Mini-Chart und Veränderung zu gestern, Heute-noch-Routinen; eigene Seiten `/steps` (Eingabe, Schrittlänge, Sensor) und `/stats` (Woche/Monat: Schritte, Kalorien, Wasser, Schlaf) |
+| Start & Statistik | Begrüßung, Wochenleiste mit Tagespunkten (voll, halb, leer: Schritte, Wasser, Einnahmen), **Hero-Satz** aus den Tageswerten und der Uhrzeit (Spruch des Tages als Rückfall), **Aktions-Chip** mit einem Tipp für ein Glas Wasser, „Gute Nacht" oder „Guten Morgen" (mit „Rückgängig"), vier Kennzahl-Karten mit Mini-Chart und Veränderung zu gestern, Heute-noch-Routinen; eigene Seiten `/steps` (Eingabe, Schrittlänge, Sensor) und `/stats` (Woche/Monat: Schritte, Kalorien, Wasser, Schlaf) |
 | Profil | Körperdaten, Einheiten (metrisch/imperial), manuelles Kalorienziel, Bewegung reduzieren, Erfolge, JSON-Export und -Import, Demo-Modus, „Alles löschen" |
 
 ## Start
@@ -22,7 +22,7 @@ UI auf Deutsch, Code auf Englisch. **Alle Daten bleiben lokal auf dem Gerät.** 
 cd vita
 npm install
 npm run dev        # Entwicklung
-npm test           # 61 Unit-Tests (Berechnungen, Datum/DST, Reminder, Backup, Statistik)
+npm test           # 165 Unit-Tests (Berechnungen, Datum/DST, Reminder, Backup, Statistik, Start-Screen-Regeln)
 npm run lint
 npm run build      # tsc + Vite + Service Worker
 npm run preview    # Produktionsbuild lokal auf http://localhost:4173
