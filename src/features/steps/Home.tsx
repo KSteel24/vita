@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Download, Droplet, Footprints, Moon, Pill, Settings as Cog, Utensils } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
 import { DotText, MoreFold, useRingAlign } from '../../components/ui/Studio'
+import { heroLine } from '../../core/heroLine'
 import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
@@ -29,6 +30,18 @@ export const QUOTES = [
   'Du schaffst das, Schritt für Schritt.', 'Konstanz macht den Unterschied.', 'Heute wieder ein Prozent besser.',
 ]
 const quote = (day: string) => QUOTES[Math.floor(parseDayKey(day).getTime() / 86400000) % QUOTES.length]
+
+/** Local hour, refreshed every minute and when the app returns to the foreground, so the hero line follows the clock. */
+function useHour() {
+  const [hour, setHour] = useState(() => new Date().getHours())
+  useEffect(() => {
+    const tick = () => setHour(new Date().getHours())
+    const t = setInterval(tick, 60_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick) }
+  }, [])
+  return hour
+}
 
 const greeting = () => {
   const h = new Date().getHours()
@@ -86,6 +99,12 @@ export default function Home() {
   const cur = rows[i], prev = rows[i - 1]
   const sleepMin = cur?.sleep ?? 0
   const waterLeft = Math.max(0, der.waterGoal - s.waterMl)
+  const hour = useHour()
+  const hero = heroLine({
+    ready: s.ready && sups !== undefined && intakes !== undefined, isToday, hour, fallback: quote(sel),
+    steps: s.steps, stepGoal: settings.stepGoal, waterMl: s.waterMl, waterGoal: der.waterGoal,
+    dosesDue: due, dosesTaken: taken, sleepGoalMin: settings.sleepGoalMin,
+  })
   const dateText = parseDayKey(sel).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -115,7 +134,7 @@ export default function Home() {
       <Link to="/steps" draggable={false} aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit', touchAction: 'pan-y' }} {...swipe.handlers}>
         <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
           <div className="absolute inset-0 grid place-items-center">
-            <DotText key={sel} text={quote(sel)} color="#fff" />
+            <DotText key={`${sel}|${hero}`} text={hero} color="#fff" />
           </div>
         </div>
       </Link>
