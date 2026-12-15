@@ -15,12 +15,12 @@ Ausführliche Fassung mit Push-Diagramm: Claude-Doc "Vita: Fitness-PWA" (Artefak
 | Bogen-Rad (Navigation) | `src/components/ui/NavBar.tsx` |
 | Moduswechsel per Wisch | `src/core/modeSwipe.ts` |
 | Pixel-Auflösung, Form aus SVG-Geometrie | `src/core/pixelRain.ts`, `src/core/takeFx.ts`, `src/core/takeAction.ts` |
-| Tipp aufs aktive Symbol (Wasser, Essen, Schlaf, Supplements) | `registerTake` in den jeweiligen Seiten |
+| Tipp aufs aktive Symbol (Wasser, Schritte, Essen, Schlaf, Supplements) | `registerTake` in den jeweiligen Seiten |
 | Erinnerungen lokal | `src/core/notifications/useReminders.ts` |
 | Hintergrund-Erinnerungen per Web-Push | `src/core/notifications/push.ts`, `src/sw.ts`, `worker/` |
 
 ## Push-Server (Cloudflare Worker, `worker/`)
-Cron jede Minute, KV-Speicher, Verschlüsselung nach RFC 8291, VAPID nach RFC 8292. Der Server kennt nur Push-Adresse und neutrale Termine. Details: `worker/README.md`. Der API-Token liegt nur in den Umgebungseinstellungen, nie im Repo. Er läuft am 2027-03-05 ab.
+Cron jede Minute, KV-Speicher mit Index (nur ein Schlüssel je Minute gelesen), Verschlüsselung nach RFC 8291, VAPID nach RFC 8292. Der Server kennt nur Push-Adresse und neutrale Termine. Details: `worker/README.md`. Der API-Token liegt nur in den Umgebungseinstellungen, nie im Repo. Er läuft am 2027-03-05 ab.
 
 ## Stand (2026-12-15)
 Alle Modi laufen; geprüft mit 66 Unit-Tests, tsc, eslint und Playwright (simuliertes iPhone). Auf dem iPhone bestätigt: Testpush bei geschlossener App.
