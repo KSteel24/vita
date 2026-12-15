@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CountUp } from '../../components/ui/CountUp'
 import { Btn, Card } from '../../components/ui/Glass'
-import { MoreFold, useRingAlign } from '../../components/ui/Studio'
+import { DotText, MoreFold, useRingAlign } from '../../components/ui/Studio'
 import { useModeSwipe } from '../../core/modeSwipe'
 import { pctDelta } from '../../core/calc'
 import { WEEKDAYS, addDays, lastDays, parseDayKey, weekdayIndex } from '../../core/date'
@@ -18,7 +18,7 @@ import { useDaySummary, useRange } from '../../core/summary'
 import { useToday } from '../../core/today'
 import { dayCompliance } from '../supplements/stats'
 
-const QUOTES = [
+export const QUOTES = [
   'Heute zählt jeder Schritt.', 'Klein anfangen. Dranbleiben.', 'Du musst nicht perfekt sein, nur dabei.', 'Stärker als gestern.',
   'Disziplin schlägt Motivation.', 'Ein Tag nach dem anderen.', 'Dein Körper hört zu. Sprich freundlich.', 'Fortschritt, nicht Perfektion.',
   'Mach es für dein Ich von morgen.', 'Atme. Beweg dich. Wiederhole.', 'Heute ist ein guter Tag zum Starten.', 'Kleine Gewohnheiten, große Wirkung.',
@@ -115,7 +115,7 @@ export default function Home() {
       <Link to="/steps" draggable={false} aria-label="Schritte öffnen" className="flex flex-col items-center gap-3 py-3 no-underline" style={{ color: 'inherit', touchAction: 'pan-y' }} {...swipe.handlers}>
         <div ref={ring.ref} className="aura-stage relative w-full" style={ring.style}>
           <div className="absolute inset-0 grid place-items-center">
-            <p className="quote-in m-0 max-w-[230px] text-center text-[26px] font-light leading-[1.2] tracking-tight" style={{ color: '#fff', textWrap: 'balance' }}>{quote(sel)}</p>
+            <DotText key={sel} text={quote(sel)} color="#fff" />
           </div>
         </div>
       </Link>

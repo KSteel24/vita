@@ -10,6 +10,9 @@ import { dayKey } from './core/date'
 import { useMode } from './core/theme'
 import { useApp } from './core/store'
 import { useTodayTicker } from './core/today'
+import { useAura } from './components/ui/useAura'
+import { useCanvasColor } from './core/statusBar'
+import { themeVars } from './core/tokens'
 import { useReminders } from './core/notifications/useReminders'
 import { Banners } from './features/profile/Banners'
 import Home from './features/steps/Home'
@@ -28,6 +31,15 @@ const Profile = lazy(() => import('./features/profile/Profile'))
 const Settings = lazy(() => import('./features/profile/Settings'))
 const Achievements = lazy(() => import('./features/profile/Achievements'))
 const About = lazy(() => import('./features/profile/About'))
+
+/**
+ * Scrolling content melts away at both ends instead of being cut off by a hard line.
+ * Top: the fade is only as long as needed. At rest it ends just above the header (sat + 14px padding), so nothing is dimmed;
+ * --par (scroll distance, set on the shell) grows it to 30px more while content moves up under the status bar.
+ */
+// Standalone iOS paints an opaque strip over the top --sat px of the web view. The scroll fade therefore starts exactly at its lower edge:
+// content is invisible there (no hard cut against the strip) and reaches full opacity 14px (more while scrolling) below.
+const FADE = 'linear-gradient(transparent 0, transparent var(--sat), #000 calc(var(--sat) + 14px + clamp(0px, calc(var(--par, 0) * 1px), 30px)), #000 calc(100% - 22px), transparent)'
 
 /** Handles manifest shortcuts: ?action=water|meal|sleep */
 function useShortcuts(ready: boolean) {
@@ -70,22 +82,20 @@ export function App() {
   useTodayTicker()
   useShortcuts(onboarded)
 
-  useEffect(() => {
-    document.documentElement.style.background = '#0b0b0d'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0b0d')
-  }, [scene])
+  const aura = useAura(scene.aura)
+  useCanvasColor(aura.c2)
 
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
-    <div className="fixed inset-x-0 top-0 grid place-items-center sm:p-4" style={{ height: '100dvh', background: 'radial-gradient(1200px 700px at 50% 0%, #1b2a52, #070b18)' }} data-motion={reduce ? 'reduced' : 'full'}>
-      <div ref={shellRef} className="shell relative h-full w-full max-w-[430px] overflow-hidden sm:h-[min(920px,100%)] sm:rounded-[44px] sm:border sm:shadow-2xl" data-mode={mode} data-page="dark"
-        style={{ '--accent': scene.accent, '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5, borderColor: 'rgba(255,255,255,.25)' } as React.CSSProperties}>
-        <Backdrop scene={scene} />
+    <div className="fixed inset-0" style={{ background: aura.edge }} data-motion={reduce ? 'reduced' : 'full'}>
+      <div ref={shellRef}  className="shell absolute inset-0 overflow-hidden" data-mode={mode} data-page="dark"
+        style={{ ...themeVars(aura, scene.accent), '--accent-2': scene.accent2, '--ring-y': scene.ringY ?? 0.5 } as React.CSSProperties}>
+        <Backdrop aura={aura} ringY={scene.ringY} />
         <main ref={mainRef} className="scroll absolute inset-x-0 top-0" style={{
           bottom: onboarded ? 'calc(100px + var(--sab))' : 0,
-          padding: onboarded ? 'calc(var(--sat) + 14px) 16px 28px' : 'calc(var(--sat) + 14px) 16px calc(24px + var(--sab))',
-          WebkitMaskImage: onboarded ? 'linear-gradient(#000 calc(100% - 22px), transparent)' : undefined,
-          maskImage: onboarded ? 'linear-gradient(#000 calc(100% - 22px), transparent)' : undefined,
+          padding: onboarded ? 'calc(var(--sat) + 14px) var(--gutter) 28px' : 'calc(var(--sat) + 14px) var(--gutter) calc(24px + var(--sab))',
+          WebkitMaskImage: onboarded ? FADE : undefined,
+          maskImage: onboarded ? FADE : undefined,
         }}>
           {onboarded && <Banners banners={banners} />}
           <AnimatePresence mode="wait" initial={false}>

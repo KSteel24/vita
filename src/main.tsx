@@ -5,8 +5,10 @@ import { registerSW } from 'virtual:pwa-register'
 import { HashRouter } from 'react-router-dom'
 import { App } from './App'
 import './index.css'
+import { lockZoom } from './core/noZoom'
 
 if (import.meta.env.PROD) registerSW({ immediate: true })
+lockZoom()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

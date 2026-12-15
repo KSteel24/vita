@@ -3,6 +3,7 @@ import { ChevronDown, Plus, Undo2 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { haptic } from '../../core/haptics'
 import { useModeSwipe } from '../../core/modeSwipe'
+import { rulerMarks, snapTo } from '../../core/ruler'
 import { useApp } from '../../core/store'
 
 /* VITA Studio: the parts of the visual language. Black stage on top, light surface below.
@@ -48,6 +49,37 @@ const G: Record<string, string[]> = {
   '/': ['00001', '00010', '00010', '00100', '01000', '01000', '10000'],
   '-': ['0000', '0000', '0000', '1111', '0000', '0000', '0000'],
   ' ': ['00', '00', '00', '00', '00', '00', '00'],
+  V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+  I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
+  D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01111'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  J: ['00111', '00010', '00010', '00010', '00010', '10010', '01100'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+  'Ä': ['01010', '00000', '01110', '10001', '11111', '10001', '10001'],
+  'Ö': ['01010', '00000', '01110', '10001', '10001', '10001', '01110'],
+  'Ü': ['01010', '00000', '10001', '10001', '10001', '10001', '01110'],
+  '!': ['1', '1', '1', '1', '1', '0', '1'],
+  '?': ['01110', '10001', '00001', '00010', '00100', '00000', '00100'],
 }
 
 export function DotNumber({ text, height = 64, color = 'currentColor', label }: { text: string; height?: number; color?: string; label?: string }) {
@@ -66,6 +98,46 @@ export function DotNumber({ text, height = 64, color = 'currentColor', label }: 
     <span role="img" aria-label={label ?? text} className="inline-block leading-none">
       <svg width={cells.cols * p} height={height} viewBox={`0 0 ${cells.cols * p} ${height}`} aria-hidden="true" data-dots="" style={{ display: 'block', overflow: 'visible' }}>
         {cells.dots.map((d, i) => <circle key={i} cx={d.x * p + p / 2} cy={d.y * p + p / 2} r={p * 0.36} fill={color} />)}
+      </svg>
+    </span>
+  )
+}
+
+/** Characters of `text` (upper-cased) that have no dot-matrix glyph. */
+export const missingGlyphs = (text: string) => [...new Set([...text.toUpperCase()].filter((ch) => !G[ch]))]
+
+/** Dot-matrix text on several lines (upper case, word-wrapped), one SVG so the pixel swarm treats it like any other hero number. */
+export function DotText({ text, maxWidth = 318, maxCols = 70, maxDot = 5.4, color = 'currentColor' }: { text: string; maxWidth?: number; maxCols?: number; maxDot?: number; color?: string }) {
+  const reduced = useReduced()
+  const lay = useMemo(() => {
+    const width = (s: string) => { let c = -1; for (const ch of s) c += (G[ch] ?? G[' '])[0].length + 1; return Math.max(c, 0) }
+    const lines: string[] = []
+    let cur = ''
+    for (const w of text.toUpperCase().split(/\s+/).filter(Boolean)) {
+      const next = cur ? `${cur} ${w}` : w
+      if (cur && width(next) > maxCols) { lines.push(cur); cur = w } else cur = next
+    }
+    if (cur) lines.push(cur)
+    const cols = Math.max(1, ...lines.map(width))
+    const dots: { x: number; y: number }[] = []
+    lines.forEach((ln, li) => {
+      let col = Math.floor((cols - width(ln)) / 2)
+      for (const ch of ln) {
+        const g = G[ch] ?? G[' ']
+        g.forEach((row, y) => [...row].forEach((c, x) => { if (c === '1') dots.push({ x: col + x, y: li * 10 + y }) }))
+        col += g[0].length + 1
+      }
+    })
+    return { dots, cols, rows: lines.length * 10 - 3 }
+  }, [text, maxCols])
+  const p = Math.min(maxDot, maxWidth / lay.cols)
+  return (
+    <span role="img" aria-label={text} className="inline-block leading-none">
+      <svg width={lay.cols * p} height={lay.rows * p} viewBox={`0 0 ${lay.cols * p} ${lay.rows * p}`} aria-hidden="true" data-dots="" style={{ display: 'block', overflow: 'visible' }}>
+        {lay.dots.map((d, i) => (
+          <circle key={i} cx={d.x * p + p / 2} cy={d.y * p + p / 2} r={p * 0.36} fill={color}
+            className={reduced ? undefined : 'dot-in'} style={reduced ? undefined : { animationDelay: `${Math.round(d.x * 9 + d.y * 14)}ms` }} />
+        ))}
       </svg>
     </span>
   )
@@ -389,8 +461,10 @@ function flyDots(from: Element, to: Element, onArrive: () => void): number {
   return settle + asm + 220
 }
 const PX = 0.5 // Pixel je ml
-export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, hint, min = 50, max = 1000, step = 50 }: {
+export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, hint, min = 50, max = 1000, step = 50, unit = 'ml', unitWord = 'Milliliter', undoLabel = 'Letztes Glas rückgängig', tick = 10, mid = 50, major = 250, px = PX, format = String }: {
   value: number; onChange: (n: number) => void; onConfirm: () => void; onUndo: () => void; undoDisabled?: boolean; hint?: string; min?: number; max?: number; step?: number
+  /** Short unit shown next to the number, its spoken name, the undo label, tick spacing and weights, pixels per unit, number formatting. */
+  unit?: string; unitWord?: string; undoLabel?: string; tick?: number; mid?: number; major?: number; px?: number; format?: (n: number) => string
 }) {
   const reduced = useReduced()
   const drag = useRef({ x: 0, v: 0, on: false })
@@ -407,38 +481,37 @@ export function RulerPicker({ value, onChange, onConfirm, onUndo, undoDisabled, 
   }
   const [live, setLive] = useState<number | null>(null)
   const shown = live ?? value
-  const snap = (n: number) => Math.max(min, Math.min(max, Math.round(n / step) * step))
-  const set = (n: number) => { if (n !== value) { haptic(n % 250 === 0 ? 22 : 8); onChange(n) } }
-  const N = max / 10 + 1
-  const W = max * PX
+  const snap = (n: number) => snapTo(n, min, max, step)
+  const set = (n: number) => { if (n !== value) { haptic(n % major === 0 ? 22 : 8); onChange(n) } }
+  const marks = useMemo(() => rulerMarks(max, tick, mid, major), [max, tick, mid, major])
+  const W = max * px
   return (
     <div className="flex flex-col items-center gap-2">
-      <button ref={numRef} type="button" aria-label={`${value} Milliliter hinzufügen`} className="press flex items-end gap-2 border-0 bg-transparent p-0"
+      <button ref={numRef} type="button" aria-label={`${format(value)} ${unitWord} hinzufügen`} className="press flex items-end gap-2 border-0 bg-transparent p-0"
         style={{ color: '#fff', opacity: flying ? 0.12 : 1, transition: 'opacity .25s', touchAction: 'pan-y' }}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); sw.current = { y: e.clientY, swiped: false } }}
         onPointerUp={(e) => { if (sw.current.y - e.clientY > 28) { sw.current.swiped = true; send() } }}
         onClick={() => { if (sw.current.swiped) { sw.current.swiped = false; return } send() }}>
-        <DotNumber text={String(value)} height={28} label={`${value} Milliliter`} />
-        <span aria-hidden="true" className="eyebrow pb-px" style={{ color: 'rgba(255,255,255,.92)' }}>ml</span>
+        <DotNumber text={format(value)} height={28} label={`${format(value)} ${unitWord}`} />
+        <span aria-hidden="true" className="eyebrow pb-px" style={{ color: 'rgba(255,255,255,.92)' }}>{unit}</span>
       </button>
-      <div role="slider" tabIndex={0} aria-label="Menge wählen" aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value} Milliliter`}
+      <div role="slider" tabIndex={0} aria-label="Menge wählen" aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${format(value)} ${unitWord}`}
         className="relative h-[62px] w-full select-none overflow-hidden" style={{ touchAction: 'pan-y', cursor: 'grab', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)', maskImage: 'linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)' }}
         onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(snap(value + step)) } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(snap(value - step)) } }}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, v: value, on: true } }}
-        onPointerMove={(e) => { const d = drag.current; if (!d.on) return; const raw = d.v + (e.clientX - d.x) / PX * -1; setLive(Math.max(min, Math.min(max, raw))); set(snap(raw)) }}
+        onPointerMove={(e) => { const d = drag.current; if (!d.on) return; const raw = d.v + (e.clientX - d.x) / px * -1; setLive(Math.max(min, Math.min(max, raw))); set(snap(raw)) }}
         onPointerUp={() => { drag.current.on = false; setLive(null) }} onPointerCancel={() => { drag.current.on = false; setLive(null) }}>
         <svg aria-hidden="true" width={W + 2} height="64" className="pointer-events-none absolute top-0 overflow-visible"
-          style={{ left: '50%', transform: `translateX(${-shown * PX}px)`, transition: live != null || reduced ? 'none' : 'transform .18s cubic-bezier(.3,1.4,.5,1)' }}>
-          {Array.from({ length: N }, (_, i) => {
-            const ml = i * 10, major = ml % 250 === 0, mid = ml % 50 === 0
-            const near = Math.max(0, 1 - Math.abs(ml - shown) / 120)
-            return <line key={i} x1={ml * PX} x2={ml * PX} y1={major ? 10 : mid ? 18 : 26} y2="44" stroke="#fff" strokeOpacity={0.22 + near * 0.6} strokeWidth="1" />
+          style={{ left: '50%', transform: `translateX(${-shown * px}px)`, transition: live != null || reduced ? 'none' : 'transform .18s cubic-bezier(.3,1.4,.5,1)' }}>
+          {marks.map(({ at, kind }) => {
+            const near = Math.max(0, 1 - Math.abs(at - shown) / (tick * 12))
+            return <line key={at} x1={at * px} x2={at * px} y1={kind === 'major' ? 10 : kind === 'mid' ? 18 : 26} y2="44" stroke="#fff" strokeOpacity={0.22 + near * 0.6} strokeWidth="1" />
           })}
         </svg>
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[4px] -translate-x-1/2 rounded-full" style={{ width: 2.5, height: 44, background: 'var(--yellow)', boxShadow: '0 0 12px var(--yellow)' }} />
       </div>
       <div className="flex w-full items-center justify-center gap-3">
-        <button type="button" aria-label="Letztes Glas rückgängig" disabled={undoDisabled} onClick={() => { haptic(8); onUndo() }}
+        <button type="button" aria-label={undoLabel} disabled={undoDisabled} onClick={() => { haptic(8); onUndo() }}
           className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-transparent disabled:opacity-35" style={{ border: 0, color: '#fff', opacity: undoDisabled ? 0.35 : 0.9 }}><Undo2 size={17} /></button>
         {hint && <span className="text-[13px]" style={{ color: 'rgba(255,255,255,.85)' }}>{hint}</span>}
       </div>

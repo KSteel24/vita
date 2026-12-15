@@ -1,24 +1,27 @@
-import { Droplet, Home, Moon, Pill, User, Utensils, type LucideIcon } from 'lucide-react'
+import { Droplet, Footprints, Home, Moon, Pill, User, Utensils, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { haptic } from '../../core/haptics'
+import { MODES } from '../../core/modes'
 import { modeSwipe, registerNav } from '../../core/modeSwipe'
 import { triggerTake } from '../../core/takeAction'
 
-const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
+export const ITEMS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Start', Icon: Home, end: true },
   { to: '/food', label: 'Essen', Icon: Utensils },
   { to: '/water', label: 'Wasser', Icon: Droplet },
+  { to: '/steps', label: 'Schritte', Icon: Footprints },
   { to: '/supplements', label: 'Supps', Icon: Pill },
   { to: '/sleep', label: 'Schlaf', Icon: Moon },
   { to: '/profile', label: 'Profil', Icon: User },
 ]
 
 /** Names and home tab for pages that are not a tab of their own. */
-const SUB: Record<string, { name: string; tab: number }> = {
-  '/steps': { name: 'Schritte', tab: 0 }, '/activity': { name: 'Training', tab: 0 }, '/burn': { name: 'Verbrannt', tab: 0 }, '/stats': { name: 'Statistik', tab: 0 },
-  '/body': { name: 'Körper', tab: 5 }, '/settings': { name: 'Einstellungen', tab: 5 }, '/achievements': { name: 'Erfolge', tab: 5 }, '/about': { name: 'Info', tab: 5 },
+const PROFILE = MODES.indexOf('/profile'), STEPS = MODES.indexOf('/steps')
+export const SUB: Record<string, { name: string; tab: number }> = {
+  '/activity': { name: 'Training', tab: STEPS }, '/burn': { name: 'Verbrannt', tab: STEPS }, '/stats': { name: 'Statistik', tab: 0 },
+  '/body': { name: 'Körper', tab: PROFILE }, '/settings': { name: 'Einstellungen', tab: PROFILE }, '/achievements': { name: 'Erfolge', tab: PROFILE }, '/about': { name: 'Info', tab: PROFILE },
 }
 
 const GAP = 26 // Grad je Bereich
@@ -104,12 +107,12 @@ export function NavBar() {
   const shownLabel = shown === home ? label : ITEMS[shown].label
 
   return (
-    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30" style={{ bottom: 'var(--sab)', height: 100, color: '#fff' }}>
+    <nav aria-label="Hauptnavigation" className="dark-scope absolute inset-x-0 z-30 mx-auto" style={{ bottom: 'var(--sab)', height: 100, maxWidth: 560, color: '#fff' }}>
       {/* Screenreader und Tastatur erreichen alle Bereiche immer */}
       <ul className="sr-only">{ITEMS.map(({ to, label: l, end }) => <li key={to}><NavLink to={to} end={end}>{l}</NavLink></li>)}</ul>
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ touchAction: 'none', cursor: 'grab' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { setDrag(false); g.current.moved = false; setPos(home) }}>
-        <div className="pointer-events-none absolute left-1/2 rounded-full" style={{ width: 2 * R, height: 2 * R, top: APEX, transform: 'translateX(-50%)', border: '.75px solid rgba(255,255,255,.4)' }} />
+        <div className="pointer-events-none absolute left-1/2 rounded-full" style={{ width: 2 * R, height: 2 * R, top: APEX, transform: 'translateX(-50%)', border: '.75px solid var(--border-strong)' }} />
         {ITEMS.map(({ to, Icon }, i) => {
           const d = i - pos, a = d * GAP, rad = (a * Math.PI) / 180
           const near = Math.max(0, 1 - Math.abs(d))

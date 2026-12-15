@@ -3,6 +3,9 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { execSync } from 'node:child_process'
+
+const BUILD = (() => { try { return execSync('git rev-parse --short HEAD').toString().trim() } catch { return 'dev' } })()
 
 // Strict CSP, applied to production builds only (dev server needs inline scripts for HMR).
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://vita-push.vita-b81403.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'"
@@ -13,6 +16,7 @@ const cspPlugin = (): Plugin => ({
 })
 
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify(BUILD) },
   base: process.env.VITA_BASE ?? '/',
   plugins: [
     react(),
@@ -34,8 +38,8 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0e1a33',
-        theme_color: '#0e1a33',
+        background_color: '#b3122f',
+        theme_color: '#b3122f', // explicit: vite-plugin-pwa otherwise injects its default #42b883
         categories: ['health', 'fitness', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -55,6 +59,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['src/test-setup.ts'],
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'worker/**/*.test.js'],
   },
 })
